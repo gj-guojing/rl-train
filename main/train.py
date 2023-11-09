@@ -1,0 +1,51 @@
+# import
+from MyRobotGym import MyRobotGym
+from utils import *
+from stable_baselines3 import TD3, PPO
+import argparse
+from eval import *
+
+def main(args):
+
+    # 评估模式
+    if args.eval:
+        eval(args.task_name)
+
+    # 训练模式
+    else:   
+        # 初始化matlab 
+        matlab_init()       
+        # 定义环境
+        env = MyRobotGym()
+        env.make('myRobotNoAgent')
+
+        # 定义模型并训练
+        # model = TD3(
+        #     "MlpPolicy", 
+        #     env=env,
+        #     # policy_kwargs={"net_arch" : [256, 256]},
+        #     verbose=1,
+        #     tensorboard_log='./logs'
+        # )
+        model = PPO(
+            "MlpPolicy", 
+            env=env, 
+            policy_kwargs={"net_arch" : [64, 64]},
+            verbose=1,
+            tensorboard_log="./logs"
+        )
+        model.learn(total_timesteps=args.step_num)
+        
+        save_model(model, args.task_name)
+
+
+if __name__ == '__main__':
+
+    # 解析命令行参数
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--eval', type=bool, default=False, help='evaluating mode')
+    parser.add_argument('--task_name', type=str, help='task name of training')
+    parser.add_argument('--step_num', type=int, default=100000, help='total number of steps of training')
+    args = parser.parse_args()
+
+    main(args)
