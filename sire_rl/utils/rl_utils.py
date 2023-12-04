@@ -5,10 +5,10 @@ import torch
 # 用于部署actor网络
 class ActorMLP(torch.nn.Module):
 
-    def __init__(self, net_dim):
+    def __init__(self, observation_space_dim, net_dim):
 
         super(ActorMLP, self).__init__()
-        self.fc1 = torch.nn.Linear(12, net_dim[0])
+        self.fc1 = torch.nn.Linear(observation_space_dim, net_dim[0])
         self.relu1 = torch.nn.ReLU()
         self.fc2 = torch.nn.Linear(net_dim[0], net_dim[1])
         self.relu2 = torch.nn.ReLU()
@@ -31,7 +31,7 @@ class ActorMLP(torch.nn.Module):
 # 根据state计算policy网络输出action
 class Policy:
 
-    def __init__(self, trained_actor, net_dim):
+    def __init__(self, trained_actor, observation_space_dim, net_dim):
         # 赋值
         self.state_dict = {}
         self.state_dict['fc1.weight'] = trained_actor['state_dict']['mu.0.weight']
@@ -41,7 +41,7 @@ class Policy:
         self.state_dict['fc3.weight'] = trained_actor['state_dict']['mu.4.weight']
         self.state_dict['fc3.bias'] = trained_actor['state_dict']['mu.4.bias']
         # 部署actor网络
-        self.my_actor = ActorMLP(net_dim)
+        self.my_actor = ActorMLP(observation_space_dim, net_dim)
         self.my_actor.load_state_dict(self.state_dict)  # 将trained_actor参数传到my_actor中
 
     def state_to_action(self, state):

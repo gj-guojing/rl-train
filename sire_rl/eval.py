@@ -12,24 +12,26 @@ def eval(env, task_name, net_dim):
     
     # 加载训练好的模型
     trained_actor = torch.load('./actor/' + task_name + '.pt')    
-    policy = Policy(trained_actor, net_dim)
+    policy = Policy(trained_actor, env.observation_space_dim, net_dim)
 
     # 测试
+    # action = [0, 0]  # 1 step delay
     while not isdone:
         step += 1
-        # action = policy.state_to_action(state)  # 自定义actor网络前向传播
-        action = [0.01, 0]
+        action = policy.state_to_action(state)  # 自定义actor网络前向传播
         state, reward, isdone, truncated, info = env.step(action=action)
-
+    
+        # action = [-0.01, 0]
         print('\nstep: ', step)
         print('state: ', state)
         print('action: ', action)
-        
+
         score += reward
+        # action = [-0.01, 0]  # 1 step daley
     env.close()
 
-env = SireGymEnv()
-env.make(frame_skip=25)
-task_name = '1128_td3_2e5_25f'
-net_dim = [128, 128]
-eval(env, task_name, net_dim)
+# env = SireGymEnv()
+# env.make(frame_skip=25)
+# task_name = '1204_25f'
+# net_dim = [64, 64]
+# eval(env, task_name, net_dim)

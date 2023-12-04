@@ -2,6 +2,7 @@
 import gymnasium as gym
 from gymnasium import spaces
 import websocket as ws
+import webbrowser as wb
 import numpy as np
 
 from utils.cmd_utils import *
@@ -19,21 +20,21 @@ class SireGymEnv(gym.Env):
         # time
         self.total_time = 5   
 
-        pass
-
-    def make(self, frame_skip=25):
+    def make(self, frame_skip=25, render_mode=False):
         
         # websocket connect
         self.websocket = ws.WebSocket()
-        self.websocket.connect("ws://127.0.0.1:5867")
+        self.websocket.connect("ws://127.0.0.1:5868")
         self.rws = RobotSocket(self.websocket)      
         # set frame skip and time
         self.frame_skip = frame_skip
-        self.step_time = 0.001 * frame_skip  
-        self.step_max = int(self.total_time / self.step_time)
+        self.step_max = int(1000 * self.total_time / frame_skip)
         self.step_reward = 0.25  # to be modified
         # set max torque
         self.torque = 10
+        # render
+        if render_mode:
+            self.render()
 
         return None
 
@@ -60,7 +61,7 @@ class SireGymEnv(gym.Env):
 # obs = [general_motion_x, general_motion_y, general_motion_yaw,
 #        general_motion_v_x, general_motion_v_y, general_motion_w_z,
 #        joint_1_p, joint_2_p, joint_1_v, joint_2_v,
-#        (joint_1_a, joint_2_a/ joint_1_f, joint_2_f)]
+#        joint_1_f, joint_2_f]
 
 # init_obs = [0.0, 1.2, 1.570796326794896, 
 #             0.0, 0.0, 0.0, 
@@ -84,9 +85,6 @@ class SireGymEnv(gym.Env):
         height_penalty = - 0.5 * (obs[1] - 1.2)**2 
         torque_penalty =  - 0.05 * (action[0]**2 + action[1]**2)
         reward = rpy_penalty + height_penalty + torque_penalty + self.step_reward
-
-        # print(rpy_penalty, height_penalty, torque_penalty, self.step_reward)
- 
          
         return reward
 
@@ -113,8 +111,7 @@ class SireGymEnv(gym.Env):
         # add last action to the observation list:
         # can significantly improve the efficiency of training
         # WHY?
-        obs[10] = action[0]
-        obs[11] = action[1]
+        obs[10:12] = action[0:2]
         reward = self.cal_reward(obs, action)
         self.epi_reward += reward
         isdone = self.cal_isdone(obs)   
@@ -123,7 +120,9 @@ class SireGymEnv(gym.Env):
         
     def render(self):   
 
-        return None  
+        # wb.open('localhost:8001')
+
+        return None
 
     def close(self):  
 

@@ -3,13 +3,15 @@ from stable_baselines3 import TD3, PPO
 import argparse
 
 from SireGymEnv import SireGymEnv
+from TargetGymEnv import TargetGymEnv
 from utils.rl_utils import *
 from eval import *
 
 def main(args):
 
     # define env
-    env = SireGymEnv()
+    # env = SireGymEnv()
+    env = TargetGymEnv()
     env.make(frame_skip=args.frame_skip)
 
     # 评估模式

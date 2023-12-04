@@ -32,8 +32,7 @@ class RobotSocket:
         self.websocket = ws
         self.cmd_map = dict()
         self.cmd_reserved1 = 1000
-    
-    def connect(self):
+
         self.cmd_map = dict()
         self.cmd_reserved1 = time.time()
 

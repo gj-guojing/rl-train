@@ -11,7 +11,7 @@ from utils.cmd_utils import *
 def cmd_test():
 
     websocket = ws.WebSocket()
-    websocket.connect("ws://127.0.0.1:5867")
+    websocket.connect("ws://127.0.0.1:5868")
     rws = RobotSocket(websocket)
     a = [1,1]
     s = 25
