@@ -10,8 +10,10 @@ from eval import *
 def main(args):
 
     # define env
-    # env = SireGymEnv()
-    env = TargetGymEnv()
+    if args.task == 'balance':
+        env = SireGymEnv()
+    elif args.task == 'target':
+        env = TargetGymEnv()
     env.make(frame_skip=args.frame_skip)
 
     # 评估模式
@@ -26,7 +28,7 @@ def main(args):
             model = TD3.load('./model/' + args.task_name + '.pkl', env)  
             
             model.learn(total_timesteps=args.step_num)
-            save_model(model, args.task_name + '_load')                                  
+            save_model(model, env.observation_space_dim, args.task_name + '_load')                                  
 
         else:
             # define model
@@ -39,7 +41,7 @@ def main(args):
             )
 
             model.learn(total_timesteps=args.step_num)
-            save_model(model, args.task_name)
+            save_model(model, env.observation_space_dim, args.task_name)
 
 
 if __name__ == '__main__':
@@ -50,6 +52,7 @@ if __name__ == '__main__':
     parser.add_argument('--iseval', type=bool, default=False, help='evaluating mode')
     parser.add_argument('--isload', type=bool, default=False, help='train with trained model')
     
+    parser.add_argument('--task', type=str, default='balance', help='training task')
     parser.add_argument('--task_name', type=str, help='task name')
     parser.add_argument('--step_num', type=int, default=100000, help='total number of steps of training')
     parser.add_argument('--frame_skip', type=int, default=25, help='step length of training')

@@ -52,13 +52,13 @@ class Policy:
         return action
 
 # main函数中保存模型
-def save_model(model, task_name):
+def save_model(model, observation_space_dim, task_name):
         
     # 保存模型和网络
     model.save('./model/' + task_name + '.pkl')
     model.actor.save('./actor/'+ task_name + '.pt')
 
     # 保存jit.trace模型
-    example = torch.randn(1, 12)  # 设置trace的example
+    example = torch.randn(1, observation_space_dim)  # 设置trace的example
     traced_actor = torch.jit.trace(model.actor, example)
     traced_actor.save('./actor/'+ task_name + '_traced.pt')

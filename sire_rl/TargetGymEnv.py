@@ -35,6 +35,11 @@ class TargetGymEnv(gym.Env):
         # render
         if render_mode:
             self.render()
+        # set target
+        self.isRandTarget = True
+        if target != None:
+            [self.x_target, self.y_target] = target
+            self.isRandTarget = False
 
         return None
 
@@ -68,25 +73,35 @@ class TargetGymEnv(gym.Env):
 #             0.0, 0.0, 0.0, 0.0, 
 #             0.0, 0.0]
 
+    def set_target(self, target):
+
+        theta = np.random.uniform(0, 2 * np.pi)
+        self.x_target = 0.2 * np.cos(theta)
+        self.y_target = 1 + 0.2 * np.sin(theta)
+
+        return None
+
     def reset(self, seed=None):
 
         self.step_num = 0
         self.epi_reward = 0
-        obs = np.array(self.rws.sendCmd(cmd(reset=1), success_callback))\
-            .astype(np.float32)  # reset sire
+        obs = self.rws.sendCmd(cmd(reset=1), success_callback)  # reset sire
         obs[10:12] = [0, 0]
         # random target
-        theta = np.random.uniform(0, 2 * np.pi)
-        self.x_target = 0.2 * np.cos(theta)
-        self.y_target = 1 + 0.2 * np.sin(theta)
+        if self.isRandTarget:
+            self.set_target()
+        print([self.x_target, self.y_target])
         # 将target加入state
-        obs = [*obs, self.x_target, self.y_target]
+        obs = np.array([*obs, self.x_target, self.y_target]).astype(np.float32)
 
         return obs, {}
 
     def cal_reward(self, obs, action):
 
-        target_difference_penalty = - 0.25 * ((obs[0] - 0.1)**2 + (obs[1] - 1.1)**2) 
+        target_difference_penalty = - 0.25 * ((obs[0] - self.x_target)**2 + \
+                                              (obs[1] - self.y_target)**2) 
+        # target_difference_penalty = np.exp(-((obs[0] - self.x_target)**2 + \
+        #                                      (obs[1] - self.y_target)**2))
         torque_penalty =  - 0.05 * (action[0]**2 + action[1]**2)
         reward = target_difference_penalty + torque_penalty + self.step_reward
      
@@ -110,14 +125,13 @@ class TargetGymEnv(gym.Env):
 
         self.step_num += 1
         action_ = self.torque * action  # real torque
-        obs = np.array(self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback))\
-            .astype(np.float32)  # simu with sire
+        obs = self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback)  # simu with sire
         # add last action to the observation list:
         # can significantly improve the efficiency of training
         # WHY?
         obs[10:12] = action[0:2]
         # 将target加入state
-        obs = [*obs, self.x_target, self.y_target]  
+        obs = np.array([*obs, self.x_target, self.y_target]).astype(np.float32)
         reward = self.cal_reward(obs, action)
         self.epi_reward += reward
         isdone = self.cal_isdone(obs)   
