@@ -54,23 +54,24 @@ zmqmsg = Zmqmsg()
 # load model
 task_name = '1204_25f'
 trained_actor = torch.load('./actor/' + task_name + '.pt')         
-policy = Policy(trained_actor, observation_space_dim=14, net_dim=[64, 64])
+policy = Policy(trained_actor, observation_space_dim=12, net_dim=[64, 64])
 
 torque = 10
 total_reward = 0
 step = 0
 
 state = zmqmsg.get_request()  # init
+action = policy.state_to_action(state)
 
 while True:
 
     step += 1
-    
-    if(step % 25 == 1):  # 每25次1ms更新一次策略
-    # action = [-0.01, 0]    
+    if(step % 25 == 0):  # 每25次1ms更新一次策略
+        # action = [-0.01, 0]    
         action = policy.state_to_action(state)
         zmqmsg.msg_buffer = action  # update last action
-        print('\nstep: ', int(step / 25) + 1)
+        print('\nstep: ', int(step / 25))
+        print(step)
         print('state: ', state)
         print('action: ', action)
     
