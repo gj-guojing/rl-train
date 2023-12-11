@@ -30,8 +30,8 @@ def eval(env, task_name, net_dim):
         # action = [-0.01, 0]  # 1 step daley
     env.close()
 
-env = SireGymEnv()
-env.make(frame_skip=25)
-task_name = '1204_25f'
-net_dim = [64, 64]
-eval(env, task_name, net_dim)
+# env = SireGymEnv()
+# env.make(frame_skip=25)
+# task_name = '1204_25f'
+# net_dim = [64, 64]
+# eval(env, task_name, net_dim)

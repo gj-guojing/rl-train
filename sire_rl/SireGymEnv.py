@@ -15,8 +15,8 @@ class SireGymEnv(gym.Env):
         self.action_space_dim = 2
         self.observation_space_dim = 12
         # spaces
-        self.action_space = spaces.Box(low=-1, high=1, shape=(2, ), dtype=np.float32)
-        self.observation_space = spaces.Box(low=-np.inf, high=np.inf, shape=(12, ), dtype=np.float32)  
+        self.action_space = spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
+        self.observation_space = spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)  
         # time
         self.total_time = 5   
 
