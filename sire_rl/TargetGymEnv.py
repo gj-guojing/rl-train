@@ -13,10 +13,10 @@ class TargetGymEnv(gym.Env):
 
         # dims    
         self.action_space_dim = 2
-        self.observation_space_dim = 14
+        self.observation_space_dim = 12
         # spaces
-        self.action_space = spaces.Box(low=-1, high=1, shape=(2, ), dtype=np.float32)
-        self.observation_space = spaces.Box(low=-np.inf, high=np.inf, shape=(14, ), dtype=np.float32)  
+        self.action_space = spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
+        self.observation_space = spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)  
         # time
         self.total_time = 5   
 
@@ -29,7 +29,7 @@ class TargetGymEnv(gym.Env):
         # set frame skip and time
         self.frame_skip = frame_skip
         self.step_max = int(1000 * self.total_time / frame_skip)
-        self.step_reward = 0.25  # to be modified
+        self.step_reward = 0.5  # to be modified
         # set max torque
         self.torque = 10
         # render
@@ -85,26 +85,35 @@ class TargetGymEnv(gym.Env):
 
         self.step_num = 0
         self.epi_reward = 0
-        obs = self.rws.sendCmd(cmd(reset=1), success_callback)  # reset sire
+        obs = np.array(self.rws.sendCmd(cmd(reset=1), success_callback))\
+            .astype(np.float32) # reset sire
         obs[10:12] = [0, 0]
         # random target
         if self.isRandTarget:
             self.set_target()
         print([self.x_target, self.y_target])
         # 将target加入state
-        obs = np.array([*obs, self.x_target, self.y_target]).astype(np.float32)
+        # obs = np.array([*obs, self.x_target, self.y_target]).astype(np.float32)
+        self.action_buffer = np.array([0, 0])
 
         return obs, {}
 
     def cal_reward(self, obs, action):
+        
+        # target_difference_penalty = - 0.5 * ((obs[0] - self.x_target)**2 + \
+        #                                       2*(obs[1] - self.y_target)**2) 
+        target_difference_penalty = np.exp(- 50 * ((obs[0] - self.x_target) ** 2)) * \
+                                    np.exp(- 50 * ((obs[1] - self.y_target) ** 2))
+        # torque_penalty =  - 0.05 * (action[0]**2 + action[1]**2)
+        torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
+        # torque_change_penalty = -0.02 * ((action[0] - self.action_buffer[0])**2 + \
+        #                                  (action[1] - self.action_buffer[1])**2)
+        velocity_penalty = min(0.5 + 0.5 * np.exp(- 0.1 * (obs[8] ** 2)),
+                               0.5 + 0.5 * np.exp(- 0.1 * (obs[9] ** 2)))
+        # reward = target_difference_penalty + torque_penalty + self.step_reward
+        reward = self.step_reward * target_difference_penalty *  torque_penalty * velocity_penalty
+        print(target_difference_penalty, torque_penalty, velocity_penalty)
 
-        target_difference_penalty = - 0.25 * ((obs[0] - self.x_target)**2 + \
-                                              (obs[1] - self.y_target)**2) 
-        # target_difference_penalty = np.exp(-((obs[0] - self.x_target)**2 + \
-        #                                      (obs[1] - self.y_target)**2))
-        torque_penalty =  - 0.05 * (action[0]**2 + action[1]**2)
-        reward = target_difference_penalty + torque_penalty + self.step_reward
-     
         return reward
 
     def cal_isdone(self, obs):
@@ -125,14 +134,16 @@ class TargetGymEnv(gym.Env):
 
         self.step_num += 1
         action_ = self.torque * action  # real torque
-        obs = self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback)  # simu with sire
+        obs = np.array(self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback))\
+            .astype(np.float32)  # simu with sire
         # add last action to the observation list:
         # can significantly improve the efficiency of training
         # WHY?
         obs[10:12] = action[0:2]
         # 将target加入state
-        obs = np.array([*obs, self.x_target, self.y_target]).astype(np.float32)
+        # obs = np.array([*obs, self.x_target, self.y_target]).astype(np.float32)
         reward = self.cal_reward(obs, action)
+        self.action_buffer = action
         self.epi_reward += reward
         isdone = self.cal_isdone(obs)   
 

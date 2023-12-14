@@ -6,7 +6,6 @@ from TargetGymEnv import TargetGymEnv
 
 def eval_with_target(env, task_name, net_dim):
 
-    target = [0.1, 1.1]
     state, info = env.reset()  # 初始状态
     # state_with_target = np.array([*state, *target]).astype(np.float32)
     isdone = False 
@@ -35,7 +34,7 @@ def eval_with_target(env, task_name, net_dim):
     env.close()
 
 env = TargetGymEnv()
-env.make(frame_skip=25)
-task_name = '1204_25f'
+env.make(frame_skip=25,target = [0, 1.1])
+task_name = '1211_25f_[0,1.1]_5e5_0.5_1'
 net_dim = [64, 64]
 eval_with_target(env, task_name, net_dim)

@@ -2,6 +2,7 @@ import zmq
 from utils.rl_utils import *
 import torch
 import struct
+import random
 
 def encode_double_data(data):
 
@@ -52,9 +53,9 @@ class Zmqmsg():
 zmqmsg = Zmqmsg()
 
 # load model
-task_name = '1204_25f'
+task_name = '1213_1e6_mod_rew3'
 trained_actor = torch.load('./actor/' + task_name + '.pt')         
-policy = Policy(trained_actor, observation_space_dim=14, net_dim=[64, 64])
+policy = Policy(trained_actor, observation_space_dim=12, net_dim=[64, 64])
 
 torque = 10
 total_reward = 0
@@ -68,6 +69,7 @@ while True:
     
     if(step % 25 == 1):  # 每25次1ms更新一次策略
     # action = [-0.01, 0]    
+        # action = policy.state_to_action(state*random.gauss(1,0.2))*random.gauss(1,0.2)
         action = policy.state_to_action(state)
         zmqmsg.msg_buffer = action  # update last action
         print('\nstep: ', int(step / 25) + 1)
