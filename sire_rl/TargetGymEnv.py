@@ -35,10 +35,11 @@ class TargetGymEnv(gym.Env):
         # render
         if render_mode:
             self.render()
+
         # set target
         self.isRandTarget = True
         if target != None:
-            [self.x_target, self.y_target] = target
+            self.x_target, self.y_target = target[0], target[1]
             self.isRandTarget = False
 
         return None
@@ -73,7 +74,7 @@ class TargetGymEnv(gym.Env):
 #             0.0, 0.0, 0.0, 0.0, 
 #             0.0, 0.0]
 
-    def set_target(self, target):
+    def set_rand_target(self, target):
 
         theta = np.random.uniform(0, 2 * np.pi)
         self.x_target = 0.2 * np.cos(theta)
@@ -90,11 +91,11 @@ class TargetGymEnv(gym.Env):
         obs[10:12] = [0, 0]
         # random target
         if self.isRandTarget:
-            self.set_target()
+            self.set_rand_target()
         print([self.x_target, self.y_target])
         # 将target加入state
         # obs = np.array([*obs, self.x_target, self.y_target]).astype(np.float32)
-        self.action_buffer = np.array([0, 0])
+        # self.action_buffer = np.array([0, 0])
 
         return obs, {}
 
@@ -143,7 +144,7 @@ class TargetGymEnv(gym.Env):
         # 将target加入state
         # obs = np.array([*obs, self.x_target, self.y_target]).astype(np.float32)
         reward = self.cal_reward(obs, action)
-        self.action_buffer = action
+        # self.action_buffer = action
         self.epi_reward += reward
         isdone = self.cal_isdone(obs)   
 

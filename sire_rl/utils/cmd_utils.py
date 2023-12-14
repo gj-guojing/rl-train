@@ -50,28 +50,42 @@ class RobotSocket:
         except:
            print("send failed")
 
-# 发给sire的指令
 def cmd(action=[0, 0], step=25, reset=0):
+    """to transfer number to command sent to sire
 
+    Args:
+        action (list, optional): a. Defaults to [0, 0].
+        step (int, optional): s. Defaults to 25.
+        reset (int, optional): r. Defaults to 0.
+
+    Returns:
+        str: command sent to sire
+    """
     cmd = "sim_act -a={%f,%f} -s=%d -r=%f" % (action[0], action[1], step, reset)   
 
     return cmd
 
-# 解析sire返回的指令
 def success_callback(msg):
+    """to parse information returned from sire 
 
-    # 解析json字符串
+    Args:
+        msg (str): observation in json format sent by sire
+
+    Returns:
+        list: list of observation
+    """
+    # parse json string
     data_dict = json.loads(msg.data.decode('utf-8'))
     # print(data_dict)
 
-    # 解析字典
+    # parse dict
     general_motion_p = data_dict['general_motion_p'][0] 
     general_motion_v = data_dict['general_motion_v'][0]
     motors_p = data_dict['motors_p']
     motors_v = data_dict['motors_v']
     motors_f = data_dict['motors_a']
 
-    # 合并列表（取不为0的值）
+    # merge the list of all obs
     gm_p = [general_motion_p[0], general_motion_p[1], general_motion_p[3]]
     gm_v = [general_motion_v[0], general_motion_v[1], general_motion_v[5]]
     obs_list = gm_p + gm_v + motors_p + motors_v + motors_f

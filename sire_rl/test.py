@@ -53,17 +53,27 @@ def check_my_env():
     
     env = SireGymEnv()
     env.make()
-    check_env(env)
+    check_env(env) 
 
-def load_net():
-    task_name = '1128_td3_2e5_25f'
-    net_dim = [128, 128]
-    trained_actor = torch.load('./actor/' + task_name + '.pt')    
+# 12.11：安装gpu版本的pytorch
+def gpu_torch_test():
 
+    import torch   
+
+    print(torch.__version__)
+    # '1.8.0'   
+    print(torch.cuda.is_available())  
+    # True   
+    print(torch.cuda.device(0))   
+    # <torch.cuda.device object at 0x0000014CCCDD4788>
+    print(torch.cuda.device_count()) 
+    # 1
+    print(torch.cuda.get_device_name(0))
+    # 'GeForce GTX 1650'  
 
 if __name__ == "__main__":
 
     # cmd_test()
     # random_action_test()
     # check_my_env()
-    load_net()
+    gpu_torch_test()

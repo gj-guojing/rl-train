@@ -4,8 +4,15 @@ import torch
 import struct
 import random
 
-def encode_double_data(data):
+def encode_binary_data(data):
+    """to encode action to binary data
 
+    Args:
+        data (numpy.array): action data from policy net
+
+    Returns:
+        str: encoded data in string format
+    """
     data_len = len(data)
     header = struct.pack('I', data_len)
     data_bytes = struct.pack(f'{data_len}d', *data)
@@ -14,9 +21,11 @@ def encode_double_data(data):
     return encoded_data
 
 class Zmqmsg():
-
+    """to communicate with zmq
+    """
     def __init__(self) -> None:
-
+        """to init Zmqmsg
+        """
         port = '8099'
         socket_addr = 'tcp://*:' + port
         context = zmq.Context()
@@ -34,7 +43,11 @@ class Zmqmsg():
 #       joint_1_f, joint_2_f]
 
     def get_request(self):
+        """to recieve and parse message from zmq
 
+        Returns:
+            np.array: parsed state data
+        """
         message = self.socket.recv()
         # print('message: ', message)
         s = list(struct.unpack('d'*18, message[4:148]))
@@ -43,9 +56,13 @@ class Zmqmsg():
         return state
 
     def send_msg(self, data):
+        """to send encoded binary data of action
 
+        Args:
+            data (np.array): _description_
+        """
         # packed_data = struct.pack('dd', *data)
-        packed_data = encode_double_data(10 * data)
+        packed_data = encode_binary_data(10 * data)
         # print('send: ', packed_data)
         self.socket.send(packed_data)
 
@@ -67,9 +84,9 @@ while True:
 
     step += 1
     
-    if(step % 25 == 1):  # 每25次1ms更新一次策略
-    # action = [-0.01, 0]    
-        action = policy.state_to_action(state*random.gauss(1,0.2))*random.gauss(1,0.2)
+    if(step % 25 == 1):  # update action every 25 ms
+        # action = [-0.01, 0]    
+        action = policy.state_to_action(state*random.gauss(1,0.2))*random.gauss(1,0.2)  # add gaussian noise
         zmqmsg.msg_buffer = action  # update last action
         print('\nstep: ', int(step / 25) + 1)
         print('state: ', state)
