@@ -4,12 +4,13 @@ import numpy as np
 from stable_baselines3.common.env_checker import check_env 
 import torch
 
-from SireGymEnv import SireGymEnv
-from utils.cmd_utils import *
+from envs.balance import BalanceEnv
+from envs.target import TargetEnv
+from utils.cmd import *
 
-# 11.21：测试用websocket与sire通信，修改了success_callback函数
 def cmd_test():
-
+    """11.21: Tests with websocket to communicate with sire and modified success_callback() function
+    """
     websocket = ws.WebSocket()
     websocket.connect("ws://127.0.0.1:5868")
     rws = RobotSocket(websocket)
@@ -20,11 +21,10 @@ def cmd_test():
         obs = rws.sendCmd(cmd(a, s), success_callback)
     websocket.close()
 
-
-# 11.23：完成SireGymEnv框架，设置随机action测试
 def random_action_test():
-    
-    env = SireGymEnv()
+    """11.23: Completes BalanceEnv framework and set up a random action test
+    """
+    env = BalanceEnv()
     env.make(frame_skip=25)
     reward_ep = 0
     
@@ -48,18 +48,16 @@ def random_action_test():
                 print('episode ends, reward_ep = ', reward_ep)
                 break
 
-# 11.24：使用sb3的check_env函数检测gym环境
 def check_my_env():
-    
-    env = SireGymEnv()
+    """11.24: Uses check_env function of sb3 to check gym environment
+    """
+    env = BalanceEnv()
     env.make()
     check_env(env) 
 
-# 12.11：安装gpu版本的pytorch
 def gpu_torch_test():
-
-    import torch   
-
+    """12.11: Installs gpu version of pytorch
+    """
     print(torch.__version__)
     # '1.8.0'   
     print(torch.cuda.is_available())  
@@ -72,7 +70,6 @@ def gpu_torch_test():
     # 'GeForce GTX 1650'  
 
 if __name__ == "__main__":
-
     # cmd_test()
     # random_action_test()
     # check_my_env()

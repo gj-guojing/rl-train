@@ -51,7 +51,7 @@ class RobotSocket:
            print("send failed")
 
 def cmd(action=[0, 0], step=25, reset=0):
-    """to transfer number to command sent to sire
+    """Transfers number to command sent to sire
 
     Args:
         action (list, optional): a. Defaults to [0, 0].
@@ -66,7 +66,7 @@ def cmd(action=[0, 0], step=25, reset=0):
     return cmd
 
 def success_callback(msg):
-    """to parse information returned from sire 
+    """Parses information returned from sire 
 
     Args:
         msg (str): observation in json format sent by sire
@@ -85,7 +85,7 @@ def success_callback(msg):
     motors_v = data_dict['motors_v']
     motors_f = data_dict['motors_a']
 
-    # merge the list of all obs
+    # merge list of all obs
     gm_p = [general_motion_p[0], general_motion_p[1], general_motion_p[3]]
     gm_v = [general_motion_v[0], general_motion_v[1], general_motion_v[5]]
     obs_list = gm_p + gm_v + motors_p + motors_v + motors_f

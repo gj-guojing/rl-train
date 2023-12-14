@@ -1,11 +1,13 @@
+# import
 import zmq
-from utils.rl_utils import *
 import torch
 import struct
 import random
 
+from utils.net import *
+
 def encode_binary_data(data):
-    """to encode action to binary data
+    """Encodes action to binary data
 
     Args:
         data (numpy.array): action data from policy net
@@ -21,10 +23,10 @@ def encode_binary_data(data):
     return encoded_data
 
 class Zmqmsg():
-    """to communicate with zmq
+    """Communicates with zmq
     """
     def __init__(self) -> None:
-        """to init Zmqmsg
+        """Inits Zmqmsg
         """
         port = '8099'
         socket_addr = 'tcp://*:' + port
@@ -43,7 +45,7 @@ class Zmqmsg():
 #       joint_1_f, joint_2_f]
 
     def get_request(self):
-        """to recieve and parse message from zmq
+        """Receives and parse message from zmq
 
         Returns:
             np.array: parsed state data
@@ -56,42 +58,43 @@ class Zmqmsg():
         return state
 
     def send_msg(self, data):
-        """to send encoded binary data of action
+        """Sends encoded binary data of action
 
         Args:
-            data (np.array): _description_
+            data (np.array): action data from policy net in [-1, 1]
         """
         # packed_data = struct.pack('dd', *data)
-        packed_data = encode_binary_data(10 * data)
+        torque = 10  # scaling
+        packed_data = encode_binary_data(torque * data)
         # print('send: ', packed_data)
         self.socket.send(packed_data)
 
-# zmq
-zmqmsg = Zmqmsg()
+if __name__ == '__main__':
+    # zmq
+    zmqmsg = Zmqmsg()
 
-# load model
-task_name = '1213_1e6_mod_rew3'
-trained_actor = torch.load('./actor/' + task_name + '.pt')         
-policy = Policy(trained_actor, observation_space_dim=12, net_dim=[64, 64])
+    # load model
+    task_name = '1213_1e6_mod_rew3'
+    trained_actor = torch.load('./saves/actor/' + task_name + '.pt')         
+    policy = Policy(trained_actor, observation_space_dim=12, net_dim=[64, 64])
 
-torque = 10
-total_reward = 0
-step = 0
-
-state = zmqmsg.get_request()  # init
-
-while True:
-
-    step += 1
-    
-    if(step % 25 == 1):  # update action every 25 ms
-        # action = [-0.01, 0]    
-        action = policy.state_to_action(state*random.gauss(1,0.2))*random.gauss(1,0.2)  # add gaussian noise
-        zmqmsg.msg_buffer = action  # update last action
-        print('\nstep: ', int(step / 25) + 1)
-        print('state: ', state)
-        print('action: ', action)
-    
-    zmqmsg.send_msg(action)
+    # init
+    total_reward = 0
+    step = 0
     state = zmqmsg.get_request()
-    
+
+    while True:
+
+        step += 1
+        
+        if(step % 25 == 1):  # update action every 25 ms
+            # action = [-0.01, 0]    
+            action = policy.state_to_action(state*random.gauss(1,0.2))*random.gauss(1,0.2)  # add gaussian noise
+            zmqmsg.msg_buffer = action  # update last action
+            print('\nstep: ', int(step / 25) + 1)
+            print('state: ', state)
+            print('action: ', action)
+        
+        zmqmsg.send_msg(action)
+        state = zmqmsg.get_request()
+        

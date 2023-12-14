@@ -5,9 +5,9 @@ import websocket as ws
 import webbrowser as wb
 import numpy as np
 
-from utils.cmd_utils import *
+from utils.cmd import *
 
-class SireGymEnv(gym.Env):
+class BalanceEnv(gym.Env):
 
     def __init__(self, render_mode=None):
 

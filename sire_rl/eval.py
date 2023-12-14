@@ -1,11 +1,12 @@
 # import
-from utils.rl_utils import *
+from utils.net import *
 import matplotlib.pyplot as plt
-from SireGymEnv import SireGymEnv
-from TargetGymEnv import TargetGymEnv
+
+from envs.balance import BalanceEnv
+from envs.target import TargetEnv
 
 def eval(env, task_name, net_dim):
-    """to evaluate the performance of the trained model in sire
+    """Evaluates performance of trained model in sire
 
     Args:
         env (obj): instance of Env class
@@ -18,7 +19,7 @@ def eval(env, task_name, net_dim):
     step = 0
     
     # load trained model
-    trained_actor = torch.load('./actor/' + task_name + '.pt')    
+    trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
     policy = Policy(trained_actor, 
                     env.observation_space_dim, 
                     net_dim)
@@ -81,9 +82,9 @@ def eval(env, task_name, net_dim):
     env.close()
 
 if __name__ == '__main__':
-    # env = SireGymEnv()
+    # env = BalanceEnv()
     # env.make(frame_skip=25)
-    env = TargetGymEnv()
+    env = TargetEnv()
     env.make(frame_skip=25, target = [0, 1.1])
     task_name = '1213_1e6_mod_rew3'
     net_dim = [64, 64]
