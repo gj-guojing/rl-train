@@ -62,6 +62,7 @@ total_reward = 0
 step = 0
 
 state = zmqmsg.get_request()  # init
+action = policy.state_to_action(state)
 
 while True:
 
@@ -69,10 +70,10 @@ while True:
     
     if(step % 25 == 1):  # 每25次1ms更新一次策略
     # action = [-0.01, 0]    
-        # action = policy.state_to_action(state*random.gauss(1,0.2))*random.gauss(1,0.2)
         action = policy.state_to_action(state)
         zmqmsg.msg_buffer = action  # update last action
-        print('\nstep: ', int(step / 25) + 1)
+        print('\nstep: ', int(step / 25))
+        print(step)
         print('state: ', state)
         print('action: ', action)
     
