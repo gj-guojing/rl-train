@@ -4,12 +4,11 @@ import numpy as np
 from stable_baselines3.common.env_checker import check_env 
 import torch
 
-from envs.balance import BalanceEnv
-from envs.target import TargetEnv
+from envs.base import BaseEnv
 from utils.cmd import *
 
 def cmd_test():
-    """11.21: Tests with websocket to communicate with sire and modified success_callback() function
+    """ 11.21: Tests websocket to communicate with sire and modifies success_callback method
     """
     websocket = ws.WebSocket()
     websocket.connect("ws://127.0.0.1:5868")
@@ -22,9 +21,9 @@ def cmd_test():
     websocket.close()
 
 def random_action_test():
-    """11.23: Completes BalanceEnv framework and set up a random action test
+    """ 11.23: Completes BalanceEnv framework and set up a random action test
     """
-    env = BalanceEnv()
+    env = BaseEnv()
     env.make(frame_skip=25)
     reward_ep = 0
     
@@ -49,14 +48,14 @@ def random_action_test():
                 break
 
 def check_my_env():
-    """11.24: Uses check_env function of sb3 to check gym environment
+    """ 11.24: Uses check_env method of sb3 to check gym environment
     """
-    env = BalanceEnv()
+    env = BaseEnv()
     env.make()
     check_env(env) 
 
 def gpu_torch_test():
-    """12.11: Installs gpu version of pytorch
+    """ 12.11: Installs gpu version of pytorch
     """
     print(torch.__version__)
     # '1.8.0'   
@@ -72,5 +71,5 @@ def gpu_torch_test():
 if __name__ == "__main__":
     # cmd_test()
     # random_action_test()
-    # check_my_env()
-    gpu_torch_test()
+    check_my_env()
+    # gpu_torch_test()

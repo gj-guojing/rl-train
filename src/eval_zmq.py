@@ -3,17 +3,16 @@ import zmq
 import torch
 import struct
 import random
-
 from utils.net import *
 
 def encode_binary_data(data):
-    """Encodes action to binary data
+    """ Encodes action to binary data
 
     Args:
         data (numpy.array): action data from policy net
 
     Returns:
-        str: encoded data in string format
+        encoded_data (str): encoded data in string format
     """
     data_len = len(data)
     header = struct.pack('I', data_len)
@@ -23,10 +22,10 @@ def encode_binary_data(data):
     return encoded_data
 
 class Zmqmsg():
-    """Communicates with zmq
+    """ Communicates with zmq
     """
     def __init__(self) -> None:
-        """Inits Zmqmsg
+        """ Inits Zmqmsg
         """
         port = '8099'
         socket_addr = 'tcp://*:' + port
@@ -38,17 +37,17 @@ class Zmqmsg():
 
         pass
         
-# data: [joint1, joint2, joint3, w1, w2, w3, x, y, angle, vx, vy, wz, ax, ay, bz, ja1, ja2, ja3]
+# zmq data: [joint1, joint2, joint3, w1, w2, w3, x, y, angle, vx, vy, wz, ax, ay, bz, ja1, ja2, ja3]
 # obs: [general_motion_x, general_motion_y, general_motion_yaw,
 #       general_motion_v_x, general_motion_v_y, general_motion_w_z,
 #       joint_1_p, joint_2_p, joint_1_v, joint_2_v,
 #       joint_1_f, joint_2_f]
 
     def get_request(self):
-        """Receives and parse message from zmq
+        """ Receives and parse message from zmq
 
         Returns:
-            np.array: parsed state data
+            state (np.array): parsed state data
         """
         message = self.socket.recv()
         # print('message: ', message)
@@ -58,7 +57,7 @@ class Zmqmsg():
         return state
 
     def send_msg(self, data):
-        """Sends encoded binary data of action
+        """ Sends encoded binary data of action
 
         Args:
             data (np.array): action data from policy net in [-1, 1]

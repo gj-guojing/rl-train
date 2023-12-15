@@ -1,6 +1,6 @@
 # import
 import json
-from struct import *
+from struct import unpack
 import time
 
 class Msg:
@@ -51,7 +51,7 @@ class RobotSocket:
            print("send failed")
 
 def cmd(action=[0, 0], step=25, reset=0):
-    """Transfers number to command sent to sire
+    """ Transfers number to command sent to sire
 
     Args:
         action (list, optional): a. Defaults to [0, 0].
@@ -59,20 +59,20 @@ def cmd(action=[0, 0], step=25, reset=0):
         reset (int, optional): r. Defaults to 0.
 
     Returns:
-        str: command sent to sire
+        cmd (str): command sent to sire
     """
     cmd = "sim_act -a={%f,%f} -s=%d -r=%f" % (action[0], action[1], step, reset)   
 
     return cmd
 
 def success_callback(msg):
-    """Parses information returned from sire 
+    """ Parses information returned from sire 
 
     Args:
         msg (str): observation in json format sent by sire
 
     Returns:
-        list: list of observation
+        obs_list (list): list of observation
     """
     # parse json string
     data_dict = json.loads(msg.data.decode('utf-8'))

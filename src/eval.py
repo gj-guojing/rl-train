@@ -1,12 +1,10 @@
 # import
-from utils.net import *
 import matplotlib.pyplot as plt
-
-from envs.balance import BalanceEnv
-from envs.target import TargetEnv
+from utils.net import *
+from utils.registry import *
 
 def eval(env, task_name, net_dim):
-    """Evaluates performance of trained model in sire
+    """ Evaluates performance of trained model in sire
 
     Args:
         env (obj): instance of Env class
@@ -20,9 +18,7 @@ def eval(env, task_name, net_dim):
     
     # load trained model
     trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
-    policy = Policy(trained_actor, 
-                    env.observation_space_dim, 
-                    net_dim)
+    policy = Policy(trained_actor, env.observation_space_dim, net_dim)
 
     # test with simulink
     # action = [0, 0]  # 1 step delay
@@ -82,10 +78,8 @@ def eval(env, task_name, net_dim):
     env.close()
 
 if __name__ == '__main__':
-    # env = BalanceEnv()
-    # env.make(frame_skip=25)
-    env = TargetEnv()
-    env.make(frame_skip=25, target = [0, 1.1])
+    # register env
+    env = env_registry('target', target=[0, 1.1])
     task_name = '1213_1e6_mod_rew3'
     net_dim = [64, 64]
     eval(env, task_name, net_dim)

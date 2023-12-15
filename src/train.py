@@ -1,21 +1,11 @@
 # import
 from stable_baselines3 import TD3, PPO
 import argparse
-
-from envs.balance import BalanceEnv
-from envs.target import TargetEnv
-from utils.net import *
 from eval import *
 
 def main(args):
-    # define env
-    if args.task == 'balance':
-        env = BalanceEnv()
-        env.make(frame_skip=args.frame_skip)
-    elif args.task == 'target':
-        env = TargetEnv()
-        env.make(frame_skip=args.frame_skip, target=[0, 1.1])
-
+    # registry env
+    env = env_registry(args.task, frame_skip=args.frame_skip)
     # evaluation mode
     if args.iseval:
         eval(env, args.task_name, args.net_dim)
@@ -23,12 +13,9 @@ def main(args):
     else:     
         if args.isload:
             # load model from saves
-            model = TD3.load('./saves/model/' + args.task_name + '.pkl', env)  
-            
+            model = TD3.load('./saves/model/' + args.task_name + '.pkl', env)        
             model.learn(total_timesteps=args.step_num)
-            save_model(model, 
-                       env.observation_space_dim, 
-                       args.task_name + '_load')                                  
+            save_model(model, env.observation_space_dim, args.task_name + '_load')                                  
         else:
             # define model
             model = TD3(
@@ -39,7 +26,6 @@ def main(args):
                 tensorboard_log='./logs',
                 device=args.device
             )
-
             model.learn(total_timesteps=args.step_num)
             save_model(model, env.observation_space_dim, args.task_name)
 
