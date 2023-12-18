@@ -32,7 +32,7 @@ def eval(env, task_name, net_dim):
     while not isdone:
         step += 1
         action = policy.state_to_action(state)  # actor net forward propagation
-        state, reward, isdone, truncated, info = env.step(action=action)
+        state, reward, isdone, truncated, info = env.step(action)
 
         # action = [-0.01, 0]
         print('\nstep: ', step)
@@ -41,9 +41,9 @@ def eval(env, task_name, net_dim):
 
         # print action
         r.append(reward)
-        t.append(step*0.025)
+        t.append(step * env.frame_skip / 1000)
         s_list.append(state)
-        a_list.append(10*action)
+        a_list.append(action * env.torque)
 
         score += reward
         # action = [-0.01, 0]  # 1 step daley

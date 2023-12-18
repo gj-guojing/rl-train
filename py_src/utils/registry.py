@@ -2,6 +2,7 @@
 from envs.base import BaseEnv
 from envs.target import TargetEnv
 from envs.target_com import TargetComEnv
+from envs.traj import TrajectoryEnv
 
 def env_registry(task, frame_skip=25, target=[0.2, 1]):
     """ Registers reinforcement learning environment.
@@ -22,7 +23,10 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
         env.make(frame_skip=frame_skip, target=target)
     elif task == 'target_com':
         env = TargetComEnv()
-        env.make(frame_skip=frame_skip, target=target)        
+        env.make(frame_skip=frame_skip, target=target)   
+    elif task == 'traj':
+        env = TrajectoryEnv()
+        env.make(frame_skip=frame_skip, target=target)
     else:
         print('Invalid task')
     return env

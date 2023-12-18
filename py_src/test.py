@@ -6,7 +6,10 @@ import torch
 
 from envs.base import BaseEnv
 from envs.target_com import TargetComEnv
+from envs.traj import TrajectoryEnv
+
 from utils.cmd import *
+from utils.plan import Trajectory
 
 def cmd_test():
     """ 11.21: Tests websocket to communicate with sire and modifies success_callback method.
@@ -29,13 +32,7 @@ def random_action_test():
     reward_ep = 0
     
     for episode in range(10):
-
-        print('########################')
-        print('##                    ##')
-        print('##       reset!       ##')
-        print('##                    ##')
-        print('########################')
-
+        print('reset!')
         init_state, _ = env.reset()
         print(init_state)
         for step in range(env.step_max):
@@ -52,7 +49,7 @@ def check_my_env():
     """ 11.24: Uses check_env method of sb3 to check gym environment.
     """
     env = TargetComEnv()
-    env.make(target=[0.2,1])
+    env.make(target=[0.2, 1])
     check_env(env) 
 
 def gpu_torch_test():
@@ -69,8 +66,21 @@ def gpu_torch_test():
     print(torch.cuda.get_device_name(0))
     # 'GeForce GTX 1650'  
 
+def test_traj_env():
+    """ 12.18: Tests TrajectoryEnv
+    """
+    trajenv = TrajectoryEnv(stable_time=3)
+    trajenv.make(target=[0.2,1])
+    trajenv.reset()
+
+    isdone = False
+    while not isdone:
+        action = [0, 0]
+        state, reward, isdone, truncated, info = trajenv.step(action)
+
 if __name__ == "__main__":
     # cmd_test()
     # random_action_test()
-    check_my_env()
+    # check_my_env()
     # gpu_torch_test()
+    test_traj_env()

@@ -43,7 +43,7 @@ class ActorMLP(torch.nn.Module):
 
         return x
 
-class Policy:
+class Policy():
     """ Implements function of policy net.
     """
     def __init__(self, trained_actor, observation_space_dim, net_dim):

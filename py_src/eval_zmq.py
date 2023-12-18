@@ -34,8 +34,6 @@ class Zmqmsg():
         self.socket.bind(socket_addr)
         print('connect')
         self.msg_buffer = [0, 0]  # last action
-
-        pass
         
 # zmq data: [joint1, joint2, joint3, w1, w2, w3, x, y, angle, vx, vy, wz, ax, ay, bz, ja1, ja2, ja3]
 # obs: [general_motion_x, general_motion_y, general_motion_yaw,
