@@ -77,7 +77,7 @@ class Trajectory():
             _isdisp (bool, optional): whether to display figures of plan. Defaults to False.
 
         Returns:
-            trajectory (list): list of joint angle, velocity and acceleration arrays
+            trajectory (list): list of joint angle, velocity, acceleration and end arrays
         """
         t = self.stable_time
         time = np.arange(0, t + self.dt, self.dt)
@@ -98,8 +98,11 @@ class Trajectory():
             # interpolation 
             joint_angle[:, i] = self.poly(time, coef)
             joint_velo[:, i] = self.dpoly(time, coef)
-            joint_acce[:, i] = self.ddpoly(time, coef)        
-        trajectory = [joint_angle, joint_velo, joint_acce]
+            joint_acce[:, i] = self.ddpoly(time, coef)  
+        # calculate end traj
+        end_traj = self.tip_model.forward_kinematics(joint_angle[:,0], joint_angle[:,1], joint_angle[:,2])
+        trajectory = [joint_angle, joint_velo, joint_acce, *end_traj]
+        # print(trajectory)
         # display traj curves
         if _isdisp:
             plt.figure(figsize=(10, 10))
@@ -141,5 +144,5 @@ if __name__ == "__main__":
     traj.set_target(target=[0.2, 1])
     # print('init: ', traj.get_init_q())
     # print('des:  ', traj.get_desired_q())
-    # traj.plan(_isdisp=True)
-    traj.disp_trajectory()
+    traj.plan(_isdisp=True)
+    # traj.disp_trajectory()

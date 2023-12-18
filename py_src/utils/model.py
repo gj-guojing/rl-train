@@ -132,9 +132,7 @@ class TIPModel():
         Q0 = [np.pi / 2, 0, 0]  # init value
         Q = fsolve(self.f, Q0)
         Q = adjust_angle(Q)     # q in [-pi, pi)
-        q1 = Q[0]
-        q2 = Q[1]
-        q3 = Q[2]
+        q1, q2, q3 = Q
         isclose = np.allclose(self.f(Q), [0, 0, 0])
         # display all information
         if _isdisp:
@@ -190,8 +188,8 @@ def test_kinematics():
     """ Tests methods in Model class.
     """
     # test fk and com using data in sire
-    q =  1.9351656252081944
-    q2 = -0.6519394986580177
+    q = 1.9351656252081944
+    q2 = - 0.6519394986580177
     q3 = 0.8226950126085573
     q1 = q - q2 - q3
     tip_model = TIPModel()

@@ -35,7 +35,9 @@ class TrajectoryEnv(TargetEnv):
         self.traj = Trajectory(self.stable_time)
         self.traj.set_target(target)
         # get traj of joint angle
-        self.q_traj = self.traj.plan()[0]  # shape: (len(traj), 3)
+        self.q_traj = self.traj.plan()[0]  # ([q,v,a,x,y,theta])
+        self.x_traj = self.traj.plan()[3] 
+        self.y_traj = self.traj.plan()[4] 
         self.stable_step = len(self.q_traj)
     
     def set_rand_target(self):
@@ -51,25 +53,32 @@ class TrajectoryEnv(TargetEnv):
             # self.target has been randomized in super.reset
             self.traj.set_target(self.target)
             # update traj of joint angle
-            self.q_traj = self.traj.plan()[0]
+            # TODO: random + traj
 
         return obs, {}
     
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
-        # getn desired joint angle 
+        # get desired joint angles and positions
         if self.step_num < self.stable_step:
-            q1_d, q2_d, q3_d = self.q_traj[self.step_num]
+            _q1_d, _q2_d, _q3_d = self.q_traj[self.step_num]
+            _x_d = self.x_traj[self.step_num]
+            _y_d = self.y_traj[self.step_num]
         else:
-            q1_d, q2_d, q3_d = self.q_traj[-1]
-        print('\n', self.step_num, q1_d, q2_d, q3_d)  
+            _q1_d, _q2_d, _q3_d = self.q_traj[-1]
+            _x_d = self.x_traj[-1]
+            _y_d = self.y_traj[-1]
+        print('\n', self.step_num)
+        print(_q1_d, _q2_d, _q3_d, _x_d, _y_d)  
+        print((obs[2] - obs[6] - obs[7]), obs[6], obs[7], obs[0], obs[1])
+        
         # calculate reward
-        joint_penalty = (0.8 + 0.2 * np.exp(- 10 * (((obs[2] - obs[6] - obs[7]) - q1_d) ** 2))) * \
-                        (0.8 + 0.2 * np.exp(- 10 * ((obs[6] - q2_d) ** 2))) * \
-                        (0.8 + 0.2 * np.exp(- 10 * ((obs[7] - q3_d) ** 2)))
-        target_difference_penalty = (0.7 + 0.3 * np.exp(- 10 * ((obs[0] - self.target[0]) ** 2))) * \
-                                    (0.7 + 0.3 * np.exp(- 10 * ((obs[1] - self.target[1]) ** 2)))
+        joint_penalty = (0.8 + 0.2 * np.exp(- 50 * (((obs[2] - obs[6] - obs[7]) - _q1_d) ** 2))) * \
+                        (0.8 + 0.2 * np.exp(- 50 * ((obs[6] - _q2_d) ** 2))) * \
+                        (0.8 + 0.2 * np.exp(- 50 * ((obs[7] - _q3_d) ** 2)))
+        target_difference_penalty = (0.7 + 0.3 * np.exp(- 50 * ((obs[0] - _x_d) ** 2))) * \
+                                    (0.7 + 0.3 * np.exp(- 50 * ((obs[1] - _y_d) ** 2)))
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.1 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.1 * (obs[9] ** 2)))
