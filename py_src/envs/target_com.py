@@ -47,11 +47,11 @@ class TargetComEnv(TargetEnv):
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
-        joint_penalty = (0.8 + 0.2 * np.exp(- 10 * (((obs[2] - obs[6] - obs[7]) - self.q1_d) ** 2))) * \
-                        (0.8 + 0.2 * np.exp(- 10 * ((obs[6] - self.q2_d) ** 2))) * \
-                        (0.8 + 0.2 * np.exp(- 10 * ((obs[7] - self.q3_d) ** 2)))
-        target_difference_penalty = (0.7 + 0.3 * np.exp(- 10 * ((obs[0] - self.x_target) ** 2))) * \
-                                    (0.7 + 0.3 * np.exp(- 10 * ((obs[1] - self.y_target) ** 2)))
+        joint_penalty = (0.8 + 0.2 * np.exp(- 50 * (((obs[2] - obs[6] - obs[7]) - self.q1_d) ** 2))) * \
+                        (0.8 + 0.2 * np.exp(- 50 * ((obs[6] - self.q2_d) ** 2))) * \
+                        (0.8 + 0.2 * np.exp(- 50 * ((obs[7] - self.q3_d) ** 2)))
+        target_difference_penalty = (0.7 + 0.3 * np.exp(- 50 * ((obs[0] - self.x_target) ** 2))) * \
+                                    (0.7 + 0.3 * np.exp(- 50 * ((obs[1] - self.y_target) ** 2)))
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.1 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.1 * (obs[9] ** 2)))

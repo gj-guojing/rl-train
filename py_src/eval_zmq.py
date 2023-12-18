@@ -72,7 +72,7 @@ if __name__ == '__main__':
     # zmq
     zmqmsg = Zmqmsg()
     # load model
-    task_name = '1213_1e6_mod_rew3'
+    task_name = '1217_com_1e6_[0.2,1]'
     trained_actor = torch.load('./saves/actor/' + task_name + '.pt')         
     policy = Policy(trained_actor, observation_space_dim=12, net_dim=[64, 64])
     # init
@@ -85,7 +85,7 @@ if __name__ == '__main__':
         # update action every 25 ms
         if(step % 25 == 1):
             # action = [-0.01, 0]    
-            action = policy.state_to_action(state*random.gauss(1,0.2))*random.gauss(1,0.2)  # add gaussian noise
+            action = policy.state_to_action(state)  # add gaussian noise
             zmqmsg.msg_buffer = action  # update last action
             print('\nstep: ', int(step / 25) + 1)
             print('state: ', state)
