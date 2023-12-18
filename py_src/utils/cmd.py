@@ -77,14 +77,12 @@ def success_callback(msg):
     # parse json string
     data_dict = json.loads(msg.data.decode('utf-8'))
     # print(data_dict)
-
     # parse dict
     general_motion_p = data_dict['general_motion_p'][0] 
     general_motion_v = data_dict['general_motion_v'][0]
     motors_p = data_dict['motors_p']
     motors_v = data_dict['motors_v']
     motors_f = data_dict['motors_a']
-
     # merge list of all obs
     gm_p = [general_motion_p[0], general_motion_p[1], general_motion_p[3]]
     gm_v = [general_motion_v[0], general_motion_v[1], general_motion_v[5]]

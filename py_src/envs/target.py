@@ -25,7 +25,7 @@ class TargetEnv(BaseEnv):
         super().make(frame_skip, render_mode)
         # set target
         if target != None:
-            self.x_target, self.y_target = target[0], target[1]
+            self.target = target
             self.isRandTarget = False
         else:
             self.isRandTarget = True
@@ -34,8 +34,9 @@ class TargetEnv(BaseEnv):
         """ Sets random target if target is not given.
         """
         theta = np.random.uniform(0, 2 * np.pi)
-        self.x_target = 0.2 * np.cos(theta)
-        self.y_target = 1 + 0.2 * np.sin(theta)
+        _x = 0.2 * np.cos(theta)
+        _y = 1 + 0.2 * np.sin(theta)
+        self.target = [_x, _y]
 
     def reset(self, seed=None):
         """ Overrides super.reset method.
@@ -48,19 +49,19 @@ class TargetEnv(BaseEnv):
         # random target
         if self.isRandTarget:
             self.set_rand_target()
-        print([self.x_target, self.y_target])
+        print(self.target)
 
         return obs, {}
 
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
-        # target_difference_penalty = - 0.5 * ((obs[0] - self.x_target)**2 + \
-        #                                       2*(obs[1] - self.y_target)**2) 
+        # target_difference_penalty = - 0.5 * ((obs[0] - self.target[0])**2 + \
+        #                                       2*(obs[1] - self.target[1])**2) 
         # torque_penalty =  - 0.05 * (action[0]**2 + action[1]**2)
         # reward = target_difference_penalty + torque_penalty + self.step_reward
-        target_difference_penalty = np.exp(- 50 * ((obs[0] - self.x_target) ** 2)) * \
-                                    np.exp(- 50 * ((obs[1] - self.y_target) ** 2))
+        target_difference_penalty = np.exp(- 50 * ((obs[0] - self.target[0]) ** 2)) * \
+                                    np.exp(- 50 * ((obs[1] - self.target[1]) ** 2))
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.5 + 0.5 * np.exp(- 0.1 * (obs[8] ** 2)),
                                0.5 + 0.5 * np.exp(- 0.1 * (obs[9] ** 2)))

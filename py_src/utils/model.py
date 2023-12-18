@@ -19,12 +19,13 @@ def adjust_angle(angle):
     for a in angle:
         a_ = a - np.floor((a + np.pi) / (2 * np.pi)) * (2 * np.pi)
         angle_.append(a_)
+
     return angle_
 
 class TIPModel():
     """ Calculates kinematics of TIP model.
     """
-    def __init__(self, l1, l2, l3, m1, m2, m3) -> None:
+    def __init__(self, l1=0.4, l2=0.4, l3=0.4, m1=1, m2=1, m3=1) -> None:
         """ Inits physical parameters of each link.
 
         Args:
@@ -61,6 +62,7 @@ class TIPModel():
         q = q1 + q2 + q3
         x = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) + self.l3 * np.cos(q)
         y = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) + self.l3 * np.sin(q)
+        
         return x, y, q
 
     def get_com(self, q1, q2, q3):
@@ -88,21 +90,20 @@ class TIPModel():
         # com of system
         xcom = (self.m1 * xcom1 + self.m2 * xcom2 + self.m3 * xcom3) / self.ms
         ycom = (self.m1 * ycom1 + self.m2 * ycom2 + self.m3 * ycom3) / self.ms
+        
         return xcom, ycom
     
-    def set_target(self, x_target, y_target):
+    def set_target(self, target):
         """ Sets target position of end.
 
         Args:
-            x_target (double): target x position
-            y_target (double): target y position
+            target (list): target x and y position
         """
-        self.x_target = x_target
-        self.y_target = y_target
+        self.target = target
     
-    def ik_com_func(self, Q):
+    def f(self, Q):
         """ Provides relationship of joint angles between end position and center of mass.
-        Is called by solve_ik_com_func method to solve result of desired joint angles.
+        Is called by inverse_kinematics method to solve result of desired joint angles.
 
         Args:
             Q (list): list of joint angles [q1, q2, q3]
@@ -110,16 +111,18 @@ class TIPModel():
         Returns:
             (list): end position and center of mass
         """
-        q1 = Q[0]
-        q2 = Q[1]
-        q3 = Q[2]
-        return [self.forward_kinematics(q1, q2, q3)[0] - self.x_target,
-                self.forward_kinematics(q1, q2, q3)[1] - self.y_target,
+        q1, q2, q3 = Q
+
+        return [self.forward_kinematics(q1, q2, q3)[0] - self.target[0],
+                self.forward_kinematics(q1, q2, q3)[1] - self.target[0],
                 self.get_com(q1, q2, q3)[0]]
 
-    def solve_ik_com_func(self):
-        """ Solves equation 'ik_com_func = 0' to get desired joint angles. 
+    def inverse_kinematics(self, _isdisp=False):
+        """ Solves equation 'f = 0' numerically to get desired joint angles. 
         
+        Args:
+            _isdisp (bool, optional): whether to display IK figure. Defaults to False.
+
         Returns:
             q1 (double): solution of first joint
             q2 (double): solution of second joint
@@ -127,19 +130,23 @@ class TIPModel():
             isclose (bool):  whether all solutions are close
         """
         Q0 = [np.pi / 2, 0, 0]  # init value
-        Q = fsolve(self.ik_com_func, Q0)
-        Q = adjust_angle(Q)
-        print('solution: ', Q)
+        Q = fsolve(self.f, Q0)
+        Q = adjust_angle(Q)     # q in [-pi, pi)
         q1 = Q[0]
         q2 = Q[1]
         q3 = Q[2]
-        print('result: ', [self.forward_kinematics(q1, q2, q3)[0],
-                           self.forward_kinematics(q1, q2, q3)[1],
-                           self.get_com(q1, q2, q3)[0]])
-        print('target: ', [self.x_target, self.y_target, 0])
-        isclose = np.allclose(self.ik_com_func(Q), [0, 0, 0])
-        print('isclose: ', isclose)
-        self.disp_model(q1, q2, q3)
+        isclose = np.allclose(self.f(Q), [0, 0, 0])
+        # display all information
+        if _isdisp:
+            print('solution: ', Q)
+            print('result: ', [self.forward_kinematics(q1, q2, q3)[0],
+                            self.forward_kinematics(q1, q2, q3)[1],
+                            self.get_com(q1, q2, q3)[0]])
+            print('target: ', [*self.target, 0])
+            print('isclose: ', isclose)
+            plt.figure(figsize=(5, 5))
+            self.disp_model(q1, q2, q3)
+            plt.show()
         
         return q1, q2, q3, isclose
     
@@ -151,7 +158,7 @@ class TIPModel():
             q2 (double): solution of second joint
             q3 (double): solution of third joint
         """
-        plt.figure(figsize=(5, 5))
+        # plt.figure(figsize=(5, 5))
         # link 1
         _l1x = [0, self.l1 * np.cos(q1)]
         _l1y = [0, self.l1 * np.sin(q1)]
@@ -177,7 +184,7 @@ class TIPModel():
         plt.xlabel('x (m)')
         plt.ylabel('y (m)')
         plt.title('TIP')
-        plt.show()
+        # plt.show()
 
 def test_kinematics(): 
     """ Tests methods in Model class.
@@ -187,13 +194,13 @@ def test_kinematics():
     q2 = -0.6519394986580177
     q3 = 0.8226950126085573
     q1 = q - q2 - q3
-    tip_model = TIPModel(l1=0.4, l2=0.4, l3=0.4, m1=1, m2=1, m3=1)
+    tip_model = TIPModel()
     print('end: ', tip_model.forward_kinematics(q1, q2, q3))  
     # real end: [-0.04252769537756705, 1.1249834280695845, 1.9351656252081944]
     print('com: ', tip_model.get_com(q1, q2, q3))
     # test ik solution
-    tip_model.set_target(0.2, 1)
-    tip_model.solve_ik_com_func()
+    tip_model.set_target([0.2, 1])
+    tip_model.inverse_kinematics(True)
 
 def disp_end_workspace():
     """ Displays workspace of end
@@ -201,11 +208,11 @@ def disp_end_workspace():
     # figure
     plt.figure()
     # model
-    tip_model = TIPModel(l1=0.4, l2=0.4, l3=0.4, m1=1, m2=1, m3=1)
+    tip_model = TIPModel()
     for i in np.arange(-0.5, 0.5, 0.02):      # x
         for j in np.arange(0.0, 1.22, 0.02):  # y
-            tip_model.set_target(i, j)
-            q1, q2, q3, isclose = tip_model.solve_ik_com_func()
+            tip_model.set_target([i, j])
+            q1, q2, q3, isclose = tip_model.inverse_kinematics()
             if isclose:
                 plt.plot(i, j, 'k.')  # plot reachable point
 
@@ -216,9 +223,8 @@ def disp_end_workspace():
 
 def disp_model_video():
     """ Builds a DEMO to display model figures continuously.
-    Comments 'plt.figure(figsize=(5, 5))' in Model.disp_model before running.
     """
-    tip_model = TIPModel(l1=0.4, l2=0.4, l3=0.4, m1=1, m2=1, m3=1)
+    tip_model = TIPModel()
     plt.figure(figsize=(5, 5))
     plt.ion()
     for q3 in np.arange(-np.pi, np.pi, 0.1):
@@ -227,7 +233,7 @@ def disp_model_video():
         plt.pause(0.001)
 
 if __name__ == "__main__":
-    test_kinematics()
     # print(adjust_angle([-7, -4, -3, 3, 4, 7]))
+    test_kinematics()
     # disp_end_workspace()
     # disp_model_video()
