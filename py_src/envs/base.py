@@ -24,7 +24,7 @@ class BaseEnv(gym.Env):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)  
         # time
-        self.total_time = 5
+        self.total_time = 20
 
     def make(self, frame_skip=25, render_mode=False):
         """ Connects with sire and set parameters of dynamics simulation.

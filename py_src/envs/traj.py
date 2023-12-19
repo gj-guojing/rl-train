@@ -34,7 +34,7 @@ class TrajectoryEnv(TargetEnv):
         # set traj and target
         self.traj = Trajectory(self.stable_time)
         self.traj.set_target(target)
-        # get traj of joint angle
+        # get traj of joint angle and end
         self.q_traj = self.traj.plan()[0]  # ([q,v,a,x,y,theta])
         self.x_traj = self.traj.plan()[3] 
         self.y_traj = self.traj.plan()[4] 
@@ -69,10 +69,10 @@ class TrajectoryEnv(TargetEnv):
             _q1_d, _q2_d, _q3_d = self.q_traj[-1]
             _x_d = self.x_traj[-1]
             _y_d = self.y_traj[-1]
-        print('\n', self.step_num)
-        print(_q1_d, _q2_d, _q3_d, _x_d, _y_d)  
-        print((obs[2] - obs[6] - obs[7]), obs[6], obs[7], obs[0], obs[1])
-        
+        # print('\n', self.step_num)
+        # print(_q1_d, _q2_d, _q3_d, _x_d, _y_d)  
+        # print((obs[2] - obs[6] - obs[7]), obs[6], obs[7], obs[0], obs[1])
+
         # calculate reward
         joint_penalty = (0.8 + 0.2 * np.exp(- 50 * (((obs[2] - obs[6] - obs[7]) - _q1_d) ** 2))) * \
                         (0.8 + 0.2 * np.exp(- 50 * ((obs[6] - _q2_d) ** 2))) * \
