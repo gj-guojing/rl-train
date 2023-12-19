@@ -10,6 +10,7 @@ from envs.traj import TrajectoryEnv
 
 from utils.cmd import *
 from utils.plan import Trajectory
+from utils.registry import *
 
 def cmd_test():
     """ 11.21: Tests websocket to communicate with sire and modifies success_callback method.

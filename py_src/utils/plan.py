@@ -85,6 +85,8 @@ class Trajectory():
         joint_angle = np.zeros((len(time), 3))
         joint_velo = np.zeros((len(time), 3))
         joint_acce = np.zeros((len(time), 3))
+        q_0 = self.get_init_q()
+        q_d = self.get_desired_q()
         for i in range(3):
             # solve coef of poly
             # q(0) = q_0, q(t) = q_d, v(0) = v(t) = a(0) = a(t) = 0
@@ -94,7 +96,7 @@ class Trajectory():
                                     [5*t**4, 4*t**3, 3*t**2, 2*t, 1, 0],
                                     [0, 0, 0, 2, 0, 0],
                                     [20*t**3, 12*t**2, 6*t, 2, 0, 0]],
-                                    [self.get_init_q()[i], self.get_desired_q()[i], 0, 0, 0, 0])
+                                    [q_0[i], q_d[i], 0, 0, 0, 0])
             # interpolation 
             joint_angle[:, i] = self.poly(time, coef)
             joint_velo[:, i] = self.dpoly(time, coef)
@@ -102,7 +104,6 @@ class Trajectory():
         # calculate end traj
         end_traj = self.tip_model.forward_kinematics(joint_angle[:,0], joint_angle[:,1], joint_angle[:,2])
         trajectory = [joint_angle, joint_velo, joint_acce, *end_traj]
-        # print(trajectory)
         # display traj curves
         if _isdisp:
             plt.figure(figsize=(10, 10))

@@ -32,12 +32,13 @@ class TrajectoryEnv(TargetEnv):
         # superclass implement
         super().make(frame_skip, render_mode, target)
         # set traj and target
-        self.traj = Trajectory(self.stable_time)
-        self.traj.set_target(target)
+        self.trajectory = Trajectory(self.stable_time)
+        self.trajectory.set_target(target)
         # get traj of joint angle and end
-        self.q_traj = self.traj.plan()[0]  # ([q,v,a,x,y,theta])
-        self.x_traj = self.traj.plan()[3] 
-        self.y_traj = self.traj.plan()[4] 
+        _traj = self.trajectory.plan()
+        self.q_traj = _traj[0]  # ([q,v,a,x,y,theta])
+        self.x_traj = _traj[3] 
+        self.y_traj = _traj[4] 
         self.stable_step = len(self.q_traj)
     
     def set_rand_target(self):
@@ -51,7 +52,7 @@ class TrajectoryEnv(TargetEnv):
         # calculate desired joint angles of random target
         if self.isRandTarget:  
             # self.target has been randomized in super.reset
-            self.traj.set_target(self.target)
+            self.trajectory.set_target(self.target)
             # update traj of joint angle
             # TODO: random + traj
 

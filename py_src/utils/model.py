@@ -114,7 +114,7 @@ class TIPModel():
         q1, q2, q3 = Q
 
         return [self.forward_kinematics(q1, q2, q3)[0] - self.target[0],
-                self.forward_kinematics(q1, q2, q3)[1] - self.target[0],
+                self.forward_kinematics(q1, q2, q3)[1] - self.target[1],
                 self.get_com(q1, q2, q3)[0]]
 
     def inverse_kinematics(self, _isdisp=False):
@@ -188,10 +188,11 @@ def test_kinematics():
     """ Tests methods in Model class.
     """
     # test fk and com using data in sire
-    q = 1.9351656252081944
-    q2 = - 0.6519394986580177
-    q3 = 0.8226950126085573
-    q1 = q - q2 - q3
+    # q = 1.9351656252081944
+    # q2 = - 0.6519394986580177
+    # q3 = 0.8226950126085573
+    # q1 = q - q2 - q3
+    q1, q2, q3 = 2.0924707110595753, -1.3647087376190954, 0.5886315312364262
     tip_model = TIPModel()
     print('end: ', tip_model.forward_kinematics(q1, q2, q3))  
     # real end: [-0.04252769537756705, 1.1249834280695845, 1.9351656252081944]
