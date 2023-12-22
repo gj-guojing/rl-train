@@ -1,9 +1,6 @@
 # log
 log/
-rl_src/logs/
-
-# save
-logs/saves/
+logs/
 
 # cache
 __pycache__/
