@@ -1,9 +1,9 @@
 # log
-log
-logs
+log/
+logs/
 
 # save
-saves
+saves/
 
 # cache
-__pycache__
+__pycache__/
