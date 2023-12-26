@@ -83,5 +83,5 @@ if __name__ == "__main__":
     # cmd_test()
     # random_action_test()
     # check_my_env()
-    # gpu_torch_test()
-    test_traj_env()
+    gpu_torch_test()
+    # test_traj_env()
