@@ -65,22 +65,21 @@ class TrajectoryEnv(TargetEnv):
         """
         _index = min(self.time_step, self.stable_step - 1)
 
-        print('\n', self.time_step)
-        print(*self.q_traj[_index], self.x_traj[_index], self.y_traj[_index])  
-        print((obs[2] - obs[6] - obs[7]), obs[6], obs[7], obs[0], obs[1])
+        # print('\n', self.time_step)
+        # print(*self.q_traj[_index], self.x_traj[_index], self.y_traj[_index])  
+        # print((obs[2] - obs[6] - obs[7]), obs[6], obs[7], obs[0], obs[1])
 
         # calculate reward
         joint_penalty = (0.7 + 0.3 * np.exp(- 50 * (((obs[2] - obs[6] - obs[7]) - self.q_traj[_index][0]) ** 2))) * \
                         (0.7 + 0.3 * np.exp(- 50 * ((obs[6] - self.q_traj[_index][1]) ** 2))) * \
                         (0.7 + 0.3 * np.exp(- 50 * ((obs[7] - self.q_traj[_index][2]) ** 2)))
-        target_difference_penalty = (0.7 + 0.3 * np.exp(- 50 * ((obs[0] - self.x_traj[_index]) ** 2))) * \
-                                    (0.7 + 0.3 * np.exp(- 50 * ((obs[1] - self.y_traj[_index]) ** 2)))
+        # target_difference_penalty = (0.7 + 0.3 * np.exp(- 50 * ((obs[0] - self.x_traj[_index]) ** 2))) * \
+        #                             (0.7 + 0.3 * np.exp(- 50 * ((obs[1] - self.y_traj[_index]) ** 2)))
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.1 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.1 * (obs[9] ** 2)))
         reward = self.step_reward * \
                  joint_penalty * \
-                 target_difference_penalty * \
                  torque_penalty * \
                  velocity_penalty
         # print(joint_penalty, target_difference_penalty, torque_penalty, velocity_penalty)
