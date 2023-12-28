@@ -96,3 +96,8 @@ def save_model(model, observation_space_dim, task_name):
     example = torch.randn(1, observation_space_dim)  # set example of trace
     traced_actor = torch.jit.trace(model.actor, example)
     traced_actor.save('./saves/actor/'+ task_name + '_traced.pt')
+
+    # save last task name
+    with open('./saves/task_name.txt', 'a') as f:
+        f.write(task_name)
+        f.write('\n')

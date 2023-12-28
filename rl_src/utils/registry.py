@@ -3,6 +3,8 @@ from envs.base import BaseEnv
 from envs.target import TargetEnv
 from envs.target_com import TargetComEnv
 from envs.traj import TrajectoryEnv
+from datetime import datetime
+import json
 
 def env_registry(task, frame_skip=25, target=[0.2, 1]):
     """ Registers reinforcement learning environment.
@@ -10,7 +12,7 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
     Args:
         task (str): task name of reinforcement learning environment
         frame_skip (int, optional): length of a time step. Defaults to 25. 
-        target (list, optional): given target of end. Defaults to None.
+        target (list, optional): given target of end. Defaults to [0.2, 1].
 
     Returns:
     env (obj): registered environment
@@ -30,3 +32,19 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
     else:
         print('Invalid task')
     return env
+
+def save_json(args):
+    """ Saves all information of Env and RL.
+
+    Args:
+        args (Namespace): input arguments
+    """
+    info_dict = {}
+    info_dict['time'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    info_dict.update(vars(args))
+    del info_dict['iseval']
+    info_json = json.dumps(info_dict, indent=4)
+    print(info_json)
+    with open('./saves/task_history.json', 'a') as f:
+        f.write(info_json)
+        f.write('\n')

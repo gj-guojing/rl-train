@@ -55,7 +55,9 @@ def eval(env, task_name, net_dim):
     plt.subplot(221)
     plt.plot(t, s_list[:,0])
     plt.plot(t, s_list[:,1])
-    plt.legend(['x', 'y'])
+    plt.axhline(y=env.target[0], c='g', ls='--')  
+    plt.axhline(y=env.target[1], c='r', ls='--')
+    plt.legend(['x', 'y', 'x_target', 'y_target'])
     plt.xlabel('time (s)')
     plt.ylabel('end (m)')
     plt.subplot(222)
@@ -81,7 +83,7 @@ def eval(env, task_name, net_dim):
 
 if __name__ == '__main__':
     # register env
-    env = env_registry('target', target=[0, 1.1])
-    task_name = '1213_1e6_mod_rew3'
+    env = env_registry('target_com', target=[0.2, 1])
+    task_name = '1227_[0.2,1]_tar_com_2e6'
     net_dim = [64, 64]
     eval(env, task_name, net_dim)

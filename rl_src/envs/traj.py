@@ -56,7 +56,7 @@ class TrajectoryEnv(TargetEnv):
             self.trajectory.set_target(self.target)
             # update traj of joint angle
             # TODO: random + traj
-        print(self.trajectory.get_desired_q())
+        # print(self.trajectory.get_desired_q())
 
         return obs, {}
     

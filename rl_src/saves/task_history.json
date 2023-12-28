@@ -1,0 +1,13 @@
+{
+    "time": "2023-12-28 17:47:30",
+    "isload": false,
+    "task": "traj",
+    "task_name": "1226_traj_2e6_[0.2,1]",
+    "device": "cpu",
+    "step_num": 100,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}

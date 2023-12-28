@@ -11,6 +11,7 @@ from envs.traj import TrajectoryEnv
 from utils.cmd import *
 from utils.plan import Trajectory
 from utils.registry import *
+from utils.net import Policy
 
 def cmd_test():
     """ 11.21: Tests websocket to communicate with sire and modifies success_callback method.
@@ -79,9 +80,31 @@ def test_traj_env():
         action = [0, 0]
         state, reward, isdone, truncated, info = trajenv.step(action)
 
+def test_net_time():
+    """ 1225: Tests time of Policy forward.
+    """
+    # load trained model
+    task_name = '1204_25f'
+    trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
+    policy = Policy(trained_actor, 12, [64, 64])
+    time1 = time.time()
+    for i in range(1000):
+        state = np.random.rand(1,12)
+        time11 = time.time()
+        action = policy.state_to_action(state)
+        time22 = time.time()
+        print(state, action, time22-time11)
+    time2 = time.time()
+    print(time2 - time1)
+
+def list_files_in_directory():
+    """ 12.28: Saves txt.
+    """
+    import os   
+    files = os.listdir('./saves/model')
+    with open('./saves/task_name.txt', 'w') as f:
+        for file_name in files:
+            f.write(file_name + '\n')
+
 if __name__ == "__main__":
-    # cmd_test()
-    # random_action_test()
-    # check_my_env()
-    gpu_torch_test()
-    # test_traj_env()
+    list_files_in_directory()
