@@ -56,16 +56,16 @@ class TargetEnv(BaseEnv):
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
-        # target_difference_penalty = - 0.5 * ((obs[0] - self.target[0])**2 + \
+        # target_penalty = - 0.5 * ((obs[0] - self.target[0])**2 + \
         #                                       2*(obs[1] - self.target[1])**2) 
         # torque_penalty =  - 0.05 * (action[0]**2 + action[1]**2)
         # reward = target_difference_penalty + torque_penalty + self.step_reward
-        target_difference_penalty = (0.8 + 0.2 * np.exp(- 50 * ((obs[0] - self.target[0]) ** 2))) * \
+        target_penalty = (0.8 + 0.2 * np.exp(- 50 * ((obs[0] - self.target[0]) ** 2))) * \
                                     (0.8 + 0.2 * np.exp(- 50 * ((obs[1] - self.target[1]) ** 2)))
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.1 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.1 * (obs[9] ** 2)))
-        reward = self.step_reward * target_difference_penalty *  torque_penalty * velocity_penalty
+        reward = self.step_reward * target_penalty *  torque_penalty * velocity_penalty
         # print(target_difference_penalty, torque_penalty, velocity_penalty)
 
         return reward

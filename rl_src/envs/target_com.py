@@ -52,7 +52,7 @@ class TargetComEnv(TargetEnv):
         # joint_penalty = (0.8 + 0.2 * np.exp(- 50 * (((obs[2] - obs[6] - obs[7]) - self.q1_d) ** 2))) * \
         #                 (0.8 + 0.2 * np.exp(- 50 * ((obs[6] - self.q2_d) ** 2))) * \
         #                 (0.8 + 0.2 * np.exp(- 50 * ((obs[7] - self.q3_d) ** 2)))
-        # target_difference_penalty = (0.7 + 0.3 * np.exp(- 50 * ((obs[0] - self.target[0]) ** 2))) * \
+        # target_penalty = (0.7 + 0.3 * np.exp(- 50 * ((obs[0] - self.target[0]) ** 2))) * \
         #                             (0.7 + 0.3 * np.exp(- 50 * ((obs[1] - self.target[1]) ** 2)))
 
         xcom = self.tip_model.get_com(obs[2] - obs[6] - obs[7], obs[6], obs[7])[0]

@@ -11,7 +11,7 @@ class TrajectoryEnv(TargetEnv):
     Args:
         TargetEnv (obj): reinforcement learning environment to balanced at target point
     """
-    def __init__(self, render_mode=None, stable_time=3):
+    def __init__(self, render_mode=None, stable_time=2):
         """ Inits parameters of TrajectoryEnv.
 
         Args:
@@ -73,22 +73,27 @@ class TrajectoryEnv(TargetEnv):
         # joint_penalty = (0.7 + 0.3 * np.exp(- 50 * (((obs[2] - obs[6] - obs[7]) - self.q_traj[_index][0]) ** 2))) * \
         #                 (0.7 + 0.3 * np.exp(- 50 * ((obs[6] - self.q_traj[_index][1]) ** 2))) * \
         #                 (0.7 + 0.3 * np.exp(- 50 * ((obs[7] - self.q_traj[_index][2]) ** 2)))
-        # target_difference_penalty = (0.7 + 0.3 * np.exp(- 50 * ((obs[0] - self.x_traj[_index]) ** 2))) * \
+        # target_penalty = (0.7 + 0.3 * np.exp(- 50 * ((obs[0] - self.x_traj[_index]) ** 2))) * \
         #                             (0.7 + 0.3 * np.exp(- 50 * ((obs[1] - self.y_traj[_index]) ** 2)))
         
-        joint_penalty = (0.5 + 0.5 * np.exp(- 5 * abs((obs[2] - obs[6] - obs[7]) - self.q_traj[_index][0]))) * \
-                        (0.5 + 0.5 * np.exp(- 5 * abs(obs[6] - self.q_traj[_index][1]))) * \
-                        (0.5 + 0.5 * np.exp(- 5 * abs(obs[7] - self.q_traj[_index][2])))
+        # 1228
+        # joint_penalty = (0.5 + 0.5 * np.exp(- 5 * abs((obs[2] - obs[6] - obs[7]) - self.q_traj[_index][0]))) * \
+        #                 (0.5 + 0.5 * np.exp(- 5 * abs(obs[6] - self.q_traj[_index][1]))) * \
+        #                 (0.5 + 0.5 * np.exp(- 5 * abs(obs[7] - self.q_traj[_index][2])))
         # target_penalty = (0.5 + 0.5 * np.exp(- 10 * abs(obs[0] - self.x_traj[_index]))) * \
         #                  (0.5 + 0.5 * np.exp(- 10 * abs(obs[1] - self.y_traj[_index])))
+
+        # 1229
+        joint_penalty = np.exp(- 2 * (((obs[2] - obs[6] - obs[7]) - self.q_traj[_index][0]) ** 2 + 
+                                       (obs[6] - self.q_traj[_index][1]) ** 2 + 
+                                       (obs[7] - self.q_traj[_index][2]) ** 2))
+        target_penalty = np.exp(- 15 * ((obs[0] - self.x_traj[_index]) ** 2 + 
+                                        (obs[1] - self.y_traj[_index]) ** 2))
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
-        velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.1 * (obs[8] ** 2)),
-                               0.8 + 0.2 * np.exp(- 0.1 * (obs[9] ** 2)))
-        reward = self.step_reward * \
-                 joint_penalty * \
-                 torque_penalty * \
-                 velocity_penalty
-        # print(joint_penalty, target_penalty, torque_penalty, velocity_penalty)
+        velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.5 * (obs[8] ** 2)),
+                               0.8 + 0.2 * np.exp(- 0.5 * (obs[9] ** 2)))
+        reward = self.step_reward * target_penalty * joint_penalty * torque_penalty * velocity_penalty
+        print(joint_penalty, target_penalty, torque_penalty, velocity_penalty)
         
         return reward
     
