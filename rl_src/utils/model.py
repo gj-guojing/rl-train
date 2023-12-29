@@ -129,7 +129,7 @@ class TIPModel():
             q3 (double): solution of third joint
             isclose (bool):  whether all solutions are close
         """
-        Q0 = [np.pi / 2, 0, 0]  # init value
+        Q0 = [0, 0, 0]  # init value
         Q = fsolve(self.f, Q0)
         Q = adjust_angle(Q)     # q in [-pi, pi)
         q1, q2, q3 = Q
@@ -138,8 +138,8 @@ class TIPModel():
         if _isdisp:
             print('solution: ', Q)
             print('result: ', [self.forward_kinematics(q1, q2, q3)[0],
-                            self.forward_kinematics(q1, q2, q3)[1],
-                            self.get_com(q1, q2, q3)[0]])
+                               self.forward_kinematics(q1, q2, q3)[1],
+                               self.get_com(q1, q2, q3)[0]])
             print('target: ', [*self.target, 0])
             print('isclose: ', isclose)
             plt.figure(figsize=(5, 5))
@@ -198,7 +198,7 @@ def test_kinematics():
     # real end: [-0.04252769537756705, 1.1249834280695845, 1.9351656252081944]
     print('com: ', tip_model.get_com(q1, q2, q3))
     # test ik solution
-    tip_model.set_target([0.2, 1])
+    tip_model.set_target([0.2, 0.7])
     tip_model.inverse_kinematics(True)
 
 def disp_end_workspace():

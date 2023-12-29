@@ -59,9 +59,10 @@ class TargetComEnv(TargetEnv):
         xcom_penalty = 0.5 + 0.5 * np.exp(- 50 * (xcom ** 2))
         target_penalty = (0.5 + 0.5 * np.exp(- 10 * abs(obs[0] - self.target[0]))) * \
                          (0.5 + 0.5 * np.exp(- 10 * abs(obs[1] - self.target[1])))
+        # target_penalty = 0.5 + 0.5 * np.exp(- 10 * ((obs[0] - self.target[0]) ** 2 + (obs[1] - self.target[1]) ** 2)) 
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
-        velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.1 * (obs[8] ** 2)),
-                               0.8 + 0.2 * np.exp(- 0.1 * (obs[9] ** 2)))
+        velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.5 * (obs[8] ** 2)),
+                               0.8 + 0.2 * np.exp(- 0.5 * (obs[9] ** 2)))
         reward = self.step_reward * \
                  xcom_penalty * \
                  target_penalty * \
