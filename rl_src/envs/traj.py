@@ -84,10 +84,10 @@ class TrajectoryEnv(TargetEnv):
         #                  (0.5 + 0.5 * np.exp(- 10 * abs(obs[1] - self.y_traj[_index])))
 
         # 1229
-        joint_penalty = np.exp(- 2 * (((obs[2] - obs[6] - obs[7]) - self.q_traj[_index][0]) ** 2 + 
+        joint_penalty = np.exp(- 1 * (((obs[2] - obs[6] - obs[7]) - self.q_traj[_index][0]) ** 2 + 
                                        (obs[6] - self.q_traj[_index][1]) ** 2 + 
                                        (obs[7] - self.q_traj[_index][2]) ** 2))
-        target_penalty = np.exp(- 15 * ((obs[0] - self.x_traj[_index]) ** 2 + 
+        target_penalty = np.exp(- 10 * ((obs[0] - self.x_traj[_index]) ** 2 + 
                                         (obs[1] - self.y_traj[_index]) ** 2))
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.5 * (obs[8] ** 2)),

@@ -90,13 +90,14 @@ def eval(env, task_name, net_dim):
     plt.plot(t, r)
     plt.xlabel('time (s)')
     plt.ylabel('reward')
+    plt.savefig('./figures/' + task_name + '.png')
     plt.show()
 
     env.close()
 
 if __name__ == '__main__':
     # register env
-    env = env_registry('target_com', target=[0.2, 1])
-    task_name = '1227_tar_com_2e6_[0.2,1]'
+    env = env_registry('target', target=[0.2, 1])
+    task_name = '123103_target_[0.2,1]'
     net_dim = [64, 64]
     eval(env, task_name, net_dim)

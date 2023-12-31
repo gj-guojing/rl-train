@@ -55,19 +55,18 @@ class TargetComEnv(TargetEnv):
         # target_penalty = (0.7 + 0.3 * np.exp(- 50 * ((obs[0] - self.target[0]) ** 2))) * \
         #                             (0.7 + 0.3 * np.exp(- 50 * ((obs[1] - self.target[1]) ** 2)))
 
-        xcom = self.tip_model.get_com(obs[2] - obs[6] - obs[7], obs[6], obs[7])[0]
-        xcom_penalty = 0.5 + 0.5 * np.exp(- 50 * (xcom ** 2))
-        target_penalty = (0.5 + 0.5 * np.exp(- 10 * abs(obs[0] - self.target[0]))) * \
-                         (0.5 + 0.5 * np.exp(- 10 * abs(obs[1] - self.target[1])))
-        # target_penalty = 0.5 + 0.5 * np.exp(- 10 * ((obs[0] - self.target[0]) ** 2 + (obs[1] - self.target[1]) ** 2)) 
+        # 1228
+        # xcom = self.tip_model.get_com(obs[2] - obs[6] - obs[7], obs[6], obs[7])[0]
+        # xcom_penalty = 0.5 + 0.5 * np.exp(- 50 * (xcom ** 2))
+        # target_penalty = (0.5 + 0.5 * np.exp(- 10 * abs(obs[0] - self.target[0]))) * \
+        #                  (0.5 + 0.5 * np.exp(- 10 * abs(obs[1] - self.target[1])))
+        
+        target_penalty = np.exp(- 10 * ((obs[0] - self.target[0]) ** 2 +
+                                        (obs[1] - self.target[1]) ** 2)) 
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.5 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.5 * (obs[9] ** 2)))
-        reward = self.step_reward * \
-                 xcom_penalty * \
-                 target_penalty * \
-                 torque_penalty * \
-                 velocity_penalty
+        reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
         # print(joint_penalty, target_penalty, torque_penalty, velocity_penalty)
         
         return reward
