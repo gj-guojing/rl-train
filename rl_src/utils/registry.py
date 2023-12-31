@@ -33,7 +33,7 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
         print('Invalid task')
     return env
 
-def save_json(args):
+def save_json(args, task_name):
     """ Saves all information of Env and RL.
 
     Args:
@@ -42,6 +42,7 @@ def save_json(args):
     info_dict = {}
     info_dict['time'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     info_dict.update(vars(args))
+    info_dict['task_name'] = task_name
     info_json = json.dumps(info_dict, indent=4)
     print(info_json)
     with open('./saves/task_history.json', 'a') as f:
