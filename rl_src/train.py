@@ -5,7 +5,7 @@ from eval import *
 
 def main(args):
     # registry env
-    env = env_registry(args.task, frame_skip=args.frame_skip, target=[0.2, 1])
+    env = env_registry(args.task, frame_skip=args.frame_skip, target=[0.2, 0.7])
     if args.task_name == '':
         _task_name = datetime.now().strftime('%m%d%H') + '_' + args.task + '_[' + str(env.target[0]) + ',' + str(env.target[1]) + ']' 
     else:
@@ -25,16 +25,7 @@ def main(args):
             save_model(model, env.observation_space_dim, args.task_name + '_load')                           
         else:
             # define rl model
-            # model = TD3(
-            #     "MlpPolicy", 
-            #     env=env,
-            #     policy_kwargs={"net_arch" : args.net_dim},
-            #     verbose=1,
-            #     tensorboard_log='./logs',
-            #     stats_window_size=10,
-            #     device=args.device
-            # )
-            model = PPO(
+            model = TD3(
                 "MlpPolicy", 
                 env=env,
                 policy_kwargs={"net_arch" : args.net_dim},
@@ -43,8 +34,17 @@ def main(args):
                 stats_window_size=100,
                 device=args.device
             )
-            model.learn(total_timesteps=args.step_num,
-                        log_interval=1)
+            # model = PPO(
+            #     "MlpPolicy", 
+            #     env=env,
+            #     policy_kwargs={"net_arch" : args.net_dim},
+            #     verbose=1,
+            #     tensorboard_log='./logs',
+            #     stats_window_size=100,
+            #     learning_rate=1e-3,
+            #     device=args.device
+            # )
+            model.learn(total_timesteps=args.step_num)
 
             # autoset name of model and actor
             save_model(model, env.observation_space_dim, _task_name)

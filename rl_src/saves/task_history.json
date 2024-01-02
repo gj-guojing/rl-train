@@ -232,3 +232,199 @@
         64
     ]
 }
+{
+    "time": "2023-12-31 22:35:50",
+    "task_name": "123122_target_[0.2,1]",
+    "iseval": false,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2023-12-31 23:16:50",
+    "task_name": "123123_target_[0.2,1]",
+    "iseval": false,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-01 00:05:14",
+    "task_name": "010100_target_[0.2,0.7]",
+    "iseval": false,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-01 00:06:20",
+    "task_name": "010100_target_[0.2,0.7]",
+    "iseval": false,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-01 00:58:33",
+    "task_name": "010100_target_[0.2,0.7]",
+    "iseval": false,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-01 01:04:39",
+    "task_name": "010101_target_[0.2,0.7]",
+    "iseval": false,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-01 01:05:07",
+    "task_name": "010101_target_[0.2,0.7]",
+    "iseval": false,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 2000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-01 12:48:28",
+    "task_name": "010101_target_[0.2,0.7]",
+    "iseval": true,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-01 12:55:54",
+    "task_name": "010101_target_[0.2,0.7]",
+    "iseval": true,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-01 12:57:07",
+    "task_name": "010101_target_[0.2,0.7]",
+    "iseval": true,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-01 13:13:02",
+    "task_name": "010113_target_[0.2,0.7]",
+    "iseval": false,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 3000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-02 10:03:15",
+    "task_name": "010113_target_[0.2,0.7]",
+    "iseval": true,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-02 10:03:47",
+    "task_name": "010113_target_[0.2,0.7]",
+    "iseval": true,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}
+{
+    "time": "2024-01-02 10:04:50",
+    "task_name": "010113_target_[0.2,0.7]",
+    "iseval": true,
+    "isload": false,
+    "task": "target",
+    "device": "cpu",
+    "step_num": 1000000,
+    "frame_skip": 25,
+    "net_dim": [
+        64,
+        64
+    ]
+}

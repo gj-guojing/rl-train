@@ -69,7 +69,7 @@ class TargetEnv(BaseEnv):
         # reward = self.step_reward * target_penalty *  torque_penalty * velocity_penalty
         
         target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[0] - self.target[0]) ** 2 +
-                                            - 10 * (obs[1] - self.target[1]) ** 2) 
+                                            - 20 * (obs[1] - self.target[1]) ** 2) 
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.2 * (obs[9] ** 2)))
