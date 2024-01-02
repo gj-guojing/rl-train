@@ -122,9 +122,9 @@ class BaseEnv(gym.Env):
         """
         isdone = False
         if (
-            (abs(obs[0]) >= 0.4)                 # x offset check
-            or (obs[1] <= 0.4 )                  # y height check
-            or (abs(obs[2] - 1.5708) >= 1.5708)  # rpy check
+            (abs(obs[0]) >= 0.4)                  # x offset check
+            or (obs[1] <= 0.4 )                   # y height check
+            # or (abs(obs[2] - 1.5708) >= 1.5708)   # rpy check
             or (self.time_step >= self.step_max)  # max step check
         ):   
             isdone = True
@@ -147,8 +147,7 @@ class BaseEnv(gym.Env):
         """
         self.time_step += 1
         action_ = self.torque * action  # real torque
-        obs = np.array(self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback))\
-            .astype(np.float32)  # simu with sire
+        obs = np.array(self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback)).astype(np.float32)  # simu with sire
         # TODO: add last action to the observation list:
         # can significantly improve the efficiency of training
         # WHY?

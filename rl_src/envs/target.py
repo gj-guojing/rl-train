@@ -29,6 +29,8 @@ class TargetEnv(BaseEnv):
             self.isRandTarget = False
         else:
             self.isRandTarget = True
+        # set bonus
+        self.bonus = 0.1
 
     def set_rand_target(self):
         """ Sets random target if target is not given.
@@ -74,6 +76,9 @@ class TargetEnv(BaseEnv):
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.2 * (obs[9] ** 2)))
         reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
+        if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01):
+            target_penalty += self.bonus
+
         print(target_penalty, torque_penalty, velocity_penalty)
 
         return reward
