@@ -39,7 +39,7 @@ class BaseEnv(gym.Env):
         self.rws = RobotSocket(self.websocket)      
         # set frame skip and step
         self.frame_skip = frame_skip
-        self.step_max = int(1000 * self.total_time / frame_skip)
+        self.step_max = int(1e3 * self.total_time / frame_skip)
         self.step_reward = 1  # to be modified
         # set max torque
         self.torque = 10

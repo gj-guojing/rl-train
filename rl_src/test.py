@@ -107,4 +107,8 @@ def list_files_in_directory():
             f.write(file_name + '\n')
 
 if __name__ == "__main__":
-    list_files_in_directory()
+    # list_files_in_directory()
+    
+    env = TrajectoryEnv(stable_time=1)
+    env.end_traj_generator([0,1.2], [0.2,0.7])
+    

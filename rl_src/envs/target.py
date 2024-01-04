@@ -30,7 +30,7 @@ class TargetEnv(BaseEnv):
         else:
             self.isRandTarget = True
         # set bonus
-        self.bonus = 0.1
+        self.bonus = 0.2
 
     def set_rand_target(self):
         """ Sets random target if target is not given.
@@ -58,28 +58,16 @@ class TargetEnv(BaseEnv):
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
-        # target_penalty = - 0.5 * ((obs[0] - self.target[0])**2 + \
-        #                                       2*(obs[1] - self.target[1])**2) 
-        # torque_penalty =  - 0.05 * (action[0]**2 + action[1]**2)
-        # reward = target_difference_penalty + torque_penalty + self.step_reward
-
-        # target_penalty = (0.8 + 0.2 * np.exp(- 50 * ((obs[0] - self.target[0]) ** 2))) * \
-        #                             (0.8 + 0.2 * np.exp(- 50 * ((obs[1] - self.target[1]) ** 2)))
-        # torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
-        # velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.1 * (obs[8] ** 2)),
-        #                        0.8 + 0.2 * np.exp(- 0.1 * (obs[9] ** 2)))
-        # reward = self.step_reward * target_penalty *  torque_penalty * velocity_penalty
-        
         target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[0] - self.target[0]) ** 2 +
                                             - 20 * (obs[1] - self.target[1]) ** 2) 
+        if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01):
+            target_penalty += self.bonus
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.2 * (obs[9] ** 2)))
         reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
-        if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01):
-            target_penalty += self.bonus
 
-        print(target_penalty, torque_penalty, velocity_penalty)
+        print(target_penalty, torque_penalty, velocity_penalty, obs[0:2])
 
         return reward
     
