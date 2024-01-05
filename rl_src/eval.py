@@ -97,7 +97,7 @@ def eval(env, task_name, net_dim):
 
 if __name__ == '__main__':
     # register env
-    env = env_registry('target', target=[0.2, 1])
-    task_name = '123103_target_[0.2,1]'
+    env = env_registry('traj', target=[0.2, 0.7])
+    task_name = '010411_traj_[0.2,0.7]'
     net_dim = [64, 64]
     eval(env, task_name, net_dim)

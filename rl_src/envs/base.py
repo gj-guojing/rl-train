@@ -122,10 +122,10 @@ class BaseEnv(gym.Env):
         """
         isdone = False
         if (
-            (abs(obs[0]) >= 0.4)                  # x offset check
-            or (obs[1] <= 0.4 )                   # y height check
-            # or (abs(obs[2] - 1.5708) >= 1.5708)   # rpy check
-            or (self.time_step >= self.step_max)  # max step check
+            (abs(obs[0]) >= 0.6)                   # x offset check
+            or (obs[1] <= 0.2)                     # y height check
+            # or (abs(obs[2] - 1.5708) >= 1.5708)  # rpy check
+            or (self.time_step >= self.step_max)   # max step check
         ):   
             isdone = True
             print('epi_step:', self.time_step, '  epi_reward:', self.epi_reward)

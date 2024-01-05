@@ -58,6 +58,7 @@ class TargetEnv(BaseEnv):
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
+        # 0105
         target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[0] - self.target[0]) ** 2 +
                                             - 20 * (obs[1] - self.target[1]) ** 2) 
         if (abs(obs[0] - self.target[0]) < 0.02) and (abs(obs[1] - self.target[1]) < 0.02):
@@ -69,6 +70,14 @@ class TargetEnv(BaseEnv):
                                0.8 + 0.2 * np.exp(- 0.2 * (obs[9] ** 2)))
         reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
 
+        # target_penalty =  - 0.5 * ((obs[0] - self.target[0]) ** 2 + (obs[1] - self.target[1]) ** 2)
+        # if (abs(obs[0] - self.target[0]) < 0.02) and (abs(obs[1] - self.target[1]) < 0.02):
+        #     target_penalty += self.bonus
+        # if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01):
+        #     target_penalty += self.bonus
+        # torque_penalty = - 0.05 * (action[0] ** 2 + action[1] ** 2)
+        # velocity_penalty = - 0.01 * (obs[8] ** 2 + obs[9] ** 2)
+        reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
         print(target_penalty, torque_penalty, velocity_penalty, obs[0:2])
 
         return reward

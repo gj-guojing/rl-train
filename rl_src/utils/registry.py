@@ -42,7 +42,7 @@ def save_json(args, task_name):
     info_dict = {}
     info_dict['time'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     info_dict.update(vars(args))
-    info_dict['task_name'] = task_name
+    info_dict['name'] = task_name
     info_json = json.dumps(info_dict, indent=4)
     print(info_json)
     with open('./saves/task_history.json', 'a') as f:

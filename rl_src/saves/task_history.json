@@ -722,3 +722,35 @@
         64
     ]
 }
+{
+    "time": "2024-01-05 11:39:13",
+    "eval": false,
+    "load": true,
+    "name": "'010311_target_[0.2,0.7]'",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.0003,
+    "n": "'010311_target_[0.2,0.7]'"
+}
+{
+    "time": "2024-01-05 11:42:31",
+    "eval": false,
+    "load": true,
+    "name": "010311_target_[0.2,0.7]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.0003,
+    "n": "010311_target_[0.2,0.7]"
+}

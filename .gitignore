@@ -1,5 +1,10 @@
 # log
 log/
+logs/
+
+# task
+task_history.json
+task_name.txt
 
 # cache
 __pycache__/
