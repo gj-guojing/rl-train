@@ -753,4 +753,48 @@
     ],
     "lr": 0.0003,
     "n": "010311_target_[0.2,0.7]"
+}{
+    "time": "2024-01-05 17:53:56",
+    "eval": false,
+    "load": false,
+    "name": "010517_real_target_[0,1.2]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 200000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-05 20:57:30",
+    "eval": true,
+    "load": false,
+    "name": "010517_real_target_[0,1.2]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-05 20:58:37",
+    "eval": false,
+    "load": false,
+    "name": "010520_real_target_[0,1.2]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 200000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
 }

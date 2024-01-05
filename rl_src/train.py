@@ -5,7 +5,7 @@ from eval import *
 
 def main(args):
     # registry env
-    env = env_registry(args.task, frame_skip=args.fs, target=[0.2, 0.7])
+    env = env_registry(args.task, frame_skip=args.fs, target=[0, 1.2])
     if args.name == '':
         _task_name = datetime.now().strftime('%m%d%H') + '_' + args.task + '_[' + str(env.target[0]) + ',' + str(env.target[1]) + ']' 
     else:

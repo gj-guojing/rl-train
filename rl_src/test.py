@@ -7,11 +7,14 @@ import torch
 from envs.base import BaseEnv
 from envs.target_com import TargetComEnv
 from envs.traj import TrajectoryEnv
+from envs.real import RealEnv
+from envs.real_target import RealTargetEnv
 
 from utils.cmd import *
 from utils.plan import Trajectory
 from utils.registry import *
 from utils.net import Policy
+from utils.model import TIPModel
 
 def cmd_test():
     """ 11.21: Tests websocket to communicate with sire and modifies success_callback method.
@@ -23,18 +26,20 @@ def cmd_test():
     s = 25
 
     for i in range(10):
-        obs = rws.sendCmd(cmd(a, s), success_callback)
+        obs = rws.sendCmd(cmd(a, s), success_callback_new)
+        model = TIPModel()
+        print(model.forward_kinematics(*obs[0:3])[0:2])
     websocket.close()
 
 def random_action_test():
     """ 11.23: Completes BalanceEnv framework and set up a random action test.
     """
-    env = BaseEnv()
+    env = RealTargetEnv()
     env.make(frame_skip=25)
-    reward_ep = 0
     
-    for episode in range(10):
+    for episode in range(2):
         print('reset!')
+        reward_ep = 0
         init_state, _ = env.reset()
         print(init_state)
         for step in range(env.step_max):
@@ -50,8 +55,8 @@ def random_action_test():
 def check_my_env():
     """ 11.24: Uses check_env method of sb3 to check gym environment.
     """
-    env = TargetComEnv()
-    env.make(target=[0.2, 1])
+    env = RealTargetEnv()
+    env.make(target=[0.2, 0.7])
     check_env(env) 
 
 def gpu_torch_test():
@@ -109,6 +114,6 @@ def list_files_in_directory():
 if __name__ == "__main__":
     # list_files_in_directory()
     
-    env = TrajectoryEnv(stable_time=1)
-    env.end_traj_generator([0,1.2], [0.2,0.7])
-    
+    # env = TrajectoryEnv(stable_time=1)
+    # env.end_traj_generator([0,1.2], [0.2,0.7])
+    random_action_test()

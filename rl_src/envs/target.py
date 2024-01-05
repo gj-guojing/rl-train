@@ -77,8 +77,8 @@ class TargetEnv(BaseEnv):
         #     target_penalty += self.bonus
         # torque_penalty = - 0.05 * (action[0] ** 2 + action[1] ** 2)
         # velocity_penalty = - 0.01 * (obs[8] ** 2 + obs[9] ** 2)
-        reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
-        print(target_penalty, torque_penalty, velocity_penalty, obs[0:2])
+        # reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
+        # print(target_penalty, torque_penalty, velocity_penalty, obs[0:2])
 
         return reward
     
