@@ -16,13 +16,14 @@ class TrajectoryEnv(TargetEnv):
 
         Args:
             render_mode (str, optional): mode of render. Defaults to None.
-            stable_time (int, optional): time to reach stable state. Defaults to 2.
+            stable_time (int, optional): time to reach stable state. Defaults to 1.
         """
         super().__init__(render_mode)
         self.stable_time = stable_time
 
-    def end_traj_generator(self, init, target):
-        self.traj = np.linspace(init, target, int(1e3 * self.stable_time/25) + 1)
+    def end_traj_generator(self, _init, _target):
+        # generate linear traj
+        self.traj = np.linspace(_init, _target, int(1e3 * self.stable_time/self.frame_skip) + 1)
         self.stable_step = len(self.traj) 
 
         return self.traj
@@ -47,7 +48,7 @@ class TrajectoryEnv(TargetEnv):
         # self.x_traj = _traj[3]
         # self.y_traj = _traj[4]
         # # print(self.q_traj, self.x_traj, self.y_traj)
-        self.end_traj_generator(init=[0,1.2], target=target)
+        self.end_traj_generator(_init=[0,1.2], _target=self.target)
     
     def set_rand_target(self):
         return super().set_rand_target()
@@ -60,7 +61,7 @@ class TrajectoryEnv(TargetEnv):
         # calculate desired joint angles of random target
         if self.isRandTarget:  
             # self.target has been randomized in super.reset
-            self.trajectory.set_target(self.target)
+            self.traj = self.end_traj_generator(_init=[0,1.2], _target=self.target)
             # update traj of joint angle
             # TODO: random + traj
         # print(self.trajectory.get_desired_q())
@@ -82,15 +83,15 @@ class TrajectoryEnv(TargetEnv):
         # velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.5 * (obs[8] ** 2)),
         #                        0.8 + 0.2 * np.exp(- 0.5 * (obs[9] ** 2)))
         # reward = self.step_reward * target_penalty * joint_penalty * torque_penalty * velocity_penalty
-        target_penalty = 0.2 + 0.8 * np.exp(- 50 * (obs[0] - self.traj[_index][0]) ** 2 +
-                                            - 50 * (obs[1] - self.traj[_index][1]) ** 2) 
+        target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[0] - self.traj[_index][0]) ** 2 +
+                                            - 20 * (obs[1] - self.traj[_index][1]) ** 2) 
         if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01):
             target_penalty += self.bonus
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.2 * (obs[9] ** 2)))
         reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
-        print(target_penalty, torque_penalty, velocity_penalty)
+        print(target_penalty, torque_penalty, velocity_penalty, self.traj[_index], obs[0:2])
         
         return reward
     

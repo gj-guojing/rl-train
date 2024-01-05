@@ -60,6 +60,8 @@ class TargetEnv(BaseEnv):
         """
         target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[0] - self.target[0]) ** 2 +
                                             - 20 * (obs[1] - self.target[1]) ** 2) 
+        if (abs(obs[0] - self.target[0]) < 0.02) and (abs(obs[1] - self.target[1]) < 0.02):
+            target_penalty += self.bonus
         if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01):
             target_penalty += self.bonus
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
