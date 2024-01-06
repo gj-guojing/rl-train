@@ -43,40 +43,39 @@ class RealTargetEnv(RealEnv):
         _y = 1 + 0.2 * np.sin(theta)
         self.target = [_x, _y]
 
-# obs = [j0p, j1p, j2p, j0v, j1v, j2v, j1f, j2f]
+# obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, j1f, j2f]
         
     def reset(self, seed=None):
         """ Overrides super.reset method.
         """
         self.time_step = 0
         self.epi_reward = 0
-        obs_list = self.rws.sendCmd(cmd(reset=1), success_callback_new)  # reset sire
-        obs = np.array([*obs_list, 0, 0]).astype(np.float32)
+        # msg = [j0p, j1p, j2p, j0v, j1v, j2v], dim=6
+        msg = self.rws.sendCmd(cmd(reset=1), success_callback_new)  # reset sire
+        # FK to get all state
+        self.x, self.y, self.q = self.tip_model.forward_kinematics(*msg[0:3])
+        self.obs = [*msg, self.x, self.y, self.q, 0, 0]  # dim=11
+        state = np.array([*self.obs, *self.obs]).astype(np.float32)  # dim=22
         # random target
         if self.isRandTarget:
             self.set_rand_target()
         print(self.target)
 
-        return obs, {}
+        return state, {}
 
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
-        # target_penalty = 0.2 + 0.8 * np.exp(- 20 * (self.x - self.target[0]) ** 2 +
-        #                                     - 20 * (self.y - self.target[1]) ** 2) 
-        # if (abs(self.x - self.target[0]) < 0.02) and (abs(self.y - self.target[1]) < 0.02):
-        #     target_penalty += self.bonus
-        # if (abs(self.x - self.target[0]) < 0.01) and (abs(self.y - self.target[1]) < 0.01):
-        #     target_penalty += self.bonus
-        # torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
-        # velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[4] ** 2)),
-        #                        0.8 + 0.2 * np.exp(- 0.2 * (obs[5] ** 2)))
-        # reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
-        rpy_penalty = - 0.1 * (self.q - 1.5708)**2    
-        height_penalty = - 0.5 * (self.y - 1.2)**2 
-        torque_penalty =  - 0.05 * (action[0]**2 + action[1]**2)
-        reward = rpy_penalty + height_penalty + torque_penalty + self.step_reward
-        
+        target_penalty = 0.2 + 0.8 * np.exp(- 20 * (self.x - self.target[0]) ** 2 +
+                                            - 20 * (self.y - self.target[1]) ** 2) 
+        if (abs(self.x - self.target[0]) < 0.01) and (abs(self.y - self.target[1]) < 0.01):
+            target_penalty += self.bonus
+        torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
+        velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[4] ** 2)),
+                               0.8 + 0.2 * np.exp(- 0.2 * (obs[5] ** 2)))
+        reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
+        print(target_penalty, torque_penalty, velocity_penalty, [self.x, self.y, self.q])
+
         return reward
 
     def cal_isdone(self, obs):
@@ -84,8 +83,8 @@ class RealTargetEnv(RealEnv):
         """
         isdone = False
         if (
-            (abs(self.x) >= 0.4)                 # x offset check
-            or (self.y <= 0.4)                  # y height check
+            (abs(self.x) >= 0.6)                 # x offset check
+            or (self.y <= 0.2)                  # y height check
             # or (abs(obs[2] - 1.5708) >= 1.5708)  # rpy check
             or (self.time_step >= self.step_max)  # max step check
         ):   
@@ -95,22 +94,24 @@ class RealTargetEnv(RealEnv):
         return isdone    
     
     def step(self, action):
-        """ Overrides super.cal_isdone method.
+        """ Overrides super.cal_step method.
         """
+        # send action and get obs msg from sire
         self.time_step += 1
         action_ = self.torque * action  # real torque
-        obs_list = self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback_new)  # simu with sire
-        obs = np.array([*obs_list, *action]).astype(np.float32)
-        # TODO: add last action to the observation list:
-        # can significantly improve the efficiency of training
-        # WHY?
-        self.x, self.y, self.q = self.tip_model.forward_kinematics(*obs[0:3])
-        print(self.x, self.y)
-        reward = self.cal_reward(obs, action)
+        msg = self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback_new)  # simu with sire
+        # FK to get all state
+        self.x, self.y, self.q = self.tip_model.forward_kinematics(*msg[0:3])
+        self.obs_ = [*msg, self.x, self.y, self.q, *action]  # new obs, dim=11
+        # state = [obs_latest, obs_last]
+        state = np.array([*self.obs_, *self.obs]).astype(np.float32)  # dim=22
+        reward = self.cal_reward(state, action)
         self.epi_reward += reward
-        isdone = self.cal_isdone(obs)   
+        isdone = self.cal_isdone(state)   
+        # update to save obs buffer
+        self.obs = self.obs_
 
-        return obs, reward, isdone, False, {}
+        return state, reward, isdone, False, {}
     
     def render(self):
         return super().render()

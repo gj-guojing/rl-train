@@ -19,7 +19,9 @@ class RealEnv(gym.Env):
         """
         # dims    
         self.action_space_dim = 2
-        self.observation_space_dim = 8
+        # self.observation_space_dim = 8
+        self.observation_space_dim = 22
+
         # spaces
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)  
@@ -75,7 +77,7 @@ class RealEnv(gym.Env):
             seed (int, optional): random seed. Defaults to None.
 
         Returns:
-            obs_ (np.array): midified state of the initial state
+            obs_ (np.array): modified state of the initial state
             info (dict): auxiliary diagnostic information. Defaults to {}. 
         """
         self.time_step = 0

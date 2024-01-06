@@ -139,11 +139,3 @@ class Trajectory():
             plt.ylim([0, 1.3])
             plt.pause(0.001)
         plt.show()
-    
-if __name__ == "__main__":
-    traj = Trajectory()
-    traj.set_target(target=[0.2, 0.7])
-    # print('init: ', traj.get_init_q())
-    # print('des:  ', traj.get_desired_q())
-    traj.plan(_isdisp=True)
-    # traj.disp_trajectory()

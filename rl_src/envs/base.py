@@ -3,6 +3,7 @@ import gymnasium as gym
 import websocket as ws
 import numpy as np
 from utils.cmd import *
+from utils.model import adjust_angle
 
 class BaseEnv(gym.Env):
     """ Inherits gym environment class.
@@ -151,6 +152,7 @@ class BaseEnv(gym.Env):
         # TODO: add last action to the observation list:
         # can significantly improve the efficiency of training
         # WHY?
+        obs[2] = adjust_angle(obs[2])
         obs[10:12] = action[0:2]
         reward = self.cal_reward(obs, action)
         self.epi_reward += reward

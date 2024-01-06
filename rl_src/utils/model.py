@@ -6,9 +6,8 @@ import matplotlib.pyplot as plt
 # end_yaw = q1 + q2 + q3
 # init: [q1, q2, q3] = [np.pi / 2, 0 deg, 0 deg], end_yaw = np.pi / 2
 
-def adjust_angle(angle):
-    """ Converts angle to [-pi, pi).
-
+def adjust_angle(angle, min=-0.5):
+    """ Converts angle to [-0.5pi, 1.5pi)
     Args:
         angle (list): unadjusted angles
 
@@ -17,7 +16,7 @@ def adjust_angle(angle):
     """
     angle_ = []
     for a in angle:
-        a_ = a - np.floor((a + np.pi) / (2 * np.pi)) * (2 * np.pi)
+        a_ = a - np.floor((a - min * np.pi) / (2 * np.pi)) * (2 * np.pi)
         angle_.append(a_)
 
     return angle_
@@ -232,7 +231,7 @@ def disp_model_video():
         plt.pause(0.001)
 
 if __name__ == "__main__":
-    # print(adjust_angle([-7, -4, -3, 3, 4, 7]))
-    test_kinematics()
+    print(adjust_angle([-7, -4, -3, 3, 4, 7, 0.1, 6.2], -1))
+    # test_kinematics()
     # disp_end_workspace()
     # disp_model_video()
