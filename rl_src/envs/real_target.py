@@ -83,10 +83,10 @@ class RealTargetEnv(RealEnv):
         """
         isdone = False
         if (
-            (abs(self.x) >= 0.6)                 # x offset check
-            or (self.y <= 0.2)                  # y height check
+            (abs(self.x) >= 0.6)                   # x offset check
+            or (self.y <= 0.2)                     # y height check
             # or (abs(obs[2] - 1.5708) >= 1.5708)  # rpy check
-            or (self.time_step >= self.step_max)  # max step check
+            or (self.time_step >= self.step_max)   # max step check
         ):   
             isdone = True
             print('epi_step:', self.time_step, '  epi_reward:', self.epi_reward)

@@ -61,7 +61,7 @@ class TIPModel():
             y (double): y position of end
             q (double): angle of end
         """
-        q = q1 + q2 + q3
+        q = adjust_angle(q1 + q2 + q3)
         x = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) + self.l3 * np.cos(q)
         y = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) + self.l3 * np.sin(q)
         
