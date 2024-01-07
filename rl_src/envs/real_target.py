@@ -31,10 +31,12 @@ class RealTargetEnv(RealEnv):
         else:
             self.isRandTarget = True
         # set bonus
-        self.bonus = 0.1
+        self.bonus = 0.2
         # set model
         self.tip_model = TIPModel()
- 
+        # total time step 
+        self.tts = 0
+
     def set_rand_target(self):
         """ Sets random target if target is not given.
         """
@@ -66,9 +68,14 @@ class RealTargetEnv(RealEnv):
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
+        # update tts
+        self.tts += 1
         target_penalty = 0.2 + 0.8 * np.exp(- 20 * (self.x - self.target[0]) ** 2 +
                                             - 20 * (self.y - self.target[1]) ** 2) 
-        if (abs(self.x - self.target[0]) < 0.01) and (abs(self.y - self.target[1]) < 0.01):
+        # precision bonus
+        if (abs(self.x - self.target[0]) < 0.02) and (abs(self.y - self.target[1]) < 0.02) and (self.tts <= 1e6):
+            target_penalty += self.bonus
+        if (abs(self.x - self.target[0]) < 0.01) and (abs(self.y - self.target[1]) < 0.01) and (self.tts > 1e6):
             target_penalty += self.bonus
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[4] ** 2)),
