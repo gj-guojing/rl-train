@@ -30,7 +30,7 @@ class TargetEnv(BaseEnv):
         else:
             self.isRandTarget = True
         # set bonus
-        self.bonus = 0.2
+        self.bonus = 0.1
 
     def set_rand_target(self):
         """ Sets random target if target is not given.

@@ -7,17 +7,20 @@ import matplotlib.pyplot as plt
 # init: [q1, q2, q3] = [np.pi / 2, 0 deg, 0 deg], end_yaw = np.pi / 2
 
 def adjust_angle(angle, min=-0.5):
-    """ Converts angle to [-0.5pi, 1.5pi)
+    """ Converts angle to [-0.5pi, 1.5pi) or other range
     Args:
-        angle (list): unadjusted angles
+        angle (any): unadjusted angles
 
     Returns:
         angle_ (list): adjusted angles
     """
     angle_ = []
-    for a in angle:
-        a_ = a - np.floor((a - min * np.pi) / (2 * np.pi)) * (2 * np.pi)
-        angle_.append(a_)
+    if isinstance(angle, list):
+        for a in angle:
+            a_ = a - np.floor((a - min * np.pi) / (2 * np.pi)) * (2 * np.pi)
+            angle_.append(a_)
+    else:
+        angle_ = angle - np.floor((angle - min * np.pi) / (2 * np.pi)) * (2 * np.pi)
 
     return angle_
 

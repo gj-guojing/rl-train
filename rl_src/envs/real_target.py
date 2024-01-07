@@ -31,7 +31,7 @@ class RealTargetEnv(RealEnv):
         else:
             self.isRandTarget = True
         # set bonus
-        self.bonus = 0.2
+        self.bonus = 0.1
         # set model
         self.tip_model = TIPModel()
  
