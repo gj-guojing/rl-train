@@ -11,8 +11,9 @@ class RealTargetEnv(RealEnv):
     Args:
         RealEnv (obj): basic reinforcement learning environment class
     """      
-    def __init__(self, render_mode=None):
+    def __init__(self, render_mode=None, stable_time=1):
         super().__init__(render_mode)
+        self.stable_time = stable_time
 
     def make(self, frame_skip=25, render_mode=False, target=None):
         """ Connects with sire and set parameters of dynamics simulation.
@@ -32,10 +33,11 @@ class RealTargetEnv(RealEnv):
             self.isRandTarget = True
         # set bonus
         self.bonus = 0.1
-        # set model
-        self.tip_model = TIPModel()
-        # total time step 
-        self.tts = 0
+        # # set model
+        # self.tip_model = TIPModel()
+        # # total time step 
+        # self.tts = 0
+        self.end_traj_generator(_init=[0,1.2], _target=self.target)
 
     def set_rand_target(self):
         """ Sets random target if target is not given.
@@ -67,23 +69,34 @@ class RealTargetEnv(RealEnv):
 
         return state, {}
 
+    def end_traj_generator(self, _init, _target):
+        # generate linear traj
+        self.traj = np.linspace(_init, _target, int(1e3 * self.stable_time/self.frame_skip) + 1)
+        self.stable_step = len(self.traj) 
+
+        return self.traj
+
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
-        # update tts
-        self.tts += 1
-        target_penalty = 0.2 + 0.8 * np.exp(- 20 * (self.x - self.target[0]) ** 2 +
-                                            - 20 * (self.y - self.target[1]) ** 2) 
-        # precision bonus
-        if (abs(self.x - self.target[0]) < 0.02) and (abs(self.y - self.target[1]) < 0.02):
-            target_penalty += self.bonus
-        if (abs(self.x - self.target[0]) < 0.01) and (abs(self.y - self.target[1]) < 0.01) and (self.tts > 1e6):
-            target_penalty += self.bonus
+        _index = min(self.time_step, self.stable_step - 1)
+        # # update tts
+        # self.tts += 1
+        # target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[6] - self.target[0]) ** 2 +
+        #                                     - 20 * (obs[7] - self.target[1]) ** 2) 
+        target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[6] - self.traj[_index][0]) ** 2 +
+                                            - 20 * (obs[7] - self.traj[_index][1]) ** 2) 
+        # # precision bonus
+        # if (abs(obs[6] - self.target[0]) < 0.02) and (abs(obs[7] - self.target[1]) < 0.02):
+        #     target_penalty += self.bonus
+        # if (abs(obs[6] - self.target[0]) < 0.01) and (abs(obs[7] - self.target[1]) < 0.01) and (self.tts > 1e6):
+        #     target_penalty += self.bonus
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
-        velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[4] ** 2)),
+        velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[3] ** 2)),
+                               0.8 + 0.2 * np.exp(- 0.2 * (obs[4] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.2 * (obs[5] ** 2)))
         reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty
-        print(target_penalty, torque_penalty, velocity_penalty, [self.x, self.y, self.q])
+        print(target_penalty, torque_penalty, velocity_penalty, obs[6:9])
 
         return reward
 
@@ -92,8 +105,8 @@ class RealTargetEnv(RealEnv):
         """
         isdone = False
         if (
-            (abs(self.x) >= 0.6)                   # x offset check
-            or (self.y <= 0.2)                     # y height check
+            (abs(obs[6]) >= 0.6)                   # x offset check
+            or (obs[7] <= 0.2)                     # y height check
             # or (abs(obs[2] - 1.5708) >= 1.5708)  # rpy check
             or (self.time_step >= self.step_max)   # max step check
         ):   

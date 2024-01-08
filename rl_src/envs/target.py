@@ -29,10 +29,10 @@ class TargetEnv(BaseEnv):
             self.isRandTarget = False
         else:
             self.isRandTarget = True
-        # set bonus
-        self.bonus = 0.1
-        # total time step 
-        self.tts = 0
+        # # set bonus
+        # self.bonus = 0.1
+        # # total time step 
+        # self.tts = 0
 
     def set_rand_target(self):
         """ Sets random target if target is not given.
@@ -61,14 +61,14 @@ class TargetEnv(BaseEnv):
         """ Overrides super.cal_reward method.
         """
         # update tts 
-        self.tts += 1
+        # self.tts += 1
         target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[0] - self.target[0]) ** 2 +
                                             - 20 * (obs[1] - self.target[1]) ** 2) 
-        # precision bonus
-        if (abs(obs[0] - self.target[0]) < 0.02) and (abs(obs[1] - self.target[1]) < 0.02):
-            target_penalty += self.bonus
-        if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01) and (self.tts > 1e6):
-            target_penalty += self.bonus
+        # # precision bonus
+        # if (abs(obs[0] - self.target[0]) < 0.02) and (abs(obs[1] - self.target[1]) < 0.02):
+        #     target_penalty += self.bonus
+        # if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01) and (self.tts > 1e6):
+        #     target_penalty += self.bonus
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[8] ** 2)),
                                0.8 + 0.2 * np.exp(- 0.2 * (obs[9] ** 2)))
@@ -76,10 +76,6 @@ class TargetEnv(BaseEnv):
 
         # 0105
         # target_penalty =  - 0.5 * ((obs[0] - self.target[0]) ** 2 + (obs[1] - self.target[1]) ** 2)
-        # if (abs(obs[0] - self.target[0]) < 0.02) and (abs(obs[1] - self.target[1]) < 0.02):
-        #     target_penalty += self.bonus
-        # if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01):
-        #     target_penalty += self.bonus
         # torque_penalty = - 0.05 * (action[0] ** 2 + action[1] ** 2)
         # velocity_penalty = - 0.01 * (obs[8] ** 2 + obs[9] ** 2)
         # reward = self.step_reward * target_penalty * torque_penalty * velocity_penalty

@@ -27,8 +27,9 @@ def cmd_test():
 
     for i in range(10):
         obs = rws.sendCmd(cmd(a, s), success_callback_new)
-        model = TIPModel()
-        print(model.forward_kinematics(*obs[0:3])[0:2])
+        # model = TIPModel()
+        # print(model.forward_kinematics(*obs[0:3])[0:2])
+        print(obs)
     websocket.close()
 
 def random_action_test():
