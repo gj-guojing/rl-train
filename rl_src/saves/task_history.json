@@ -1052,3 +1052,63 @@
     ],
     "lr": 0.001
 }
+{
+    "time": "2024-01-07 13:50:53",
+    "eval": false,
+    "load": false,
+    "name": "010713_target_[0.2,0.7]",
+    "task": "target",
+    "device": "cpu",
+    "step": 2000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-08 01:26:08",
+    "eval": true,
+    "load": false,
+    "name": "010713_target_[0.2,0.7]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-08 01:27:18",
+    "eval": true,
+    "load": false,
+    "name": "010713_target_[0.2,0.7]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-08 02:04:36",
+    "eval": false,
+    "load": false,
+    "name": "010802_target_[0.2,0.7]",
+    "task": "target",
+    "device": "cpu",
+    "step": 3000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}

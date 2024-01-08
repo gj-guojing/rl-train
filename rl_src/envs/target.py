@@ -30,7 +30,7 @@ class TargetEnv(BaseEnv):
         else:
             self.isRandTarget = True
         # set bonus
-        self.bonus = 0.2
+        self.bonus = 0.1
         # total time step 
         self.tts = 0
 
@@ -65,7 +65,7 @@ class TargetEnv(BaseEnv):
         target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[0] - self.target[0]) ** 2 +
                                             - 20 * (obs[1] - self.target[1]) ** 2) 
         # precision bonus
-        if (abs(obs[0] - self.target[0]) < 0.02) and (abs(obs[1] - self.target[1]) < 0.02) and (self.tts <= 1e6):
+        if (abs(obs[0] - self.target[0]) < 0.02) and (abs(obs[1] - self.target[1]) < 0.02):
             target_penalty += self.bonus
         if (abs(obs[0] - self.target[0]) < 0.01) and (abs(obs[1] - self.target[1]) < 0.01) and (self.tts > 1e6):
             target_penalty += self.bonus
