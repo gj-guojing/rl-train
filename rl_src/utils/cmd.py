@@ -91,6 +91,7 @@ def success_callback(msg):
 
     return obs_list
 
+# obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 def success_callback_new(msg):
     """ Parses information returned from sire.
 
@@ -108,8 +109,12 @@ def success_callback_new(msg):
     joint_v = data_dict['joint_v'][5]
     motors_p = data_dict['motors_p']
     motors_v = data_dict['motors_v']
+    general_motion_p = data_dict['general_motion_p'][0] 
+    general_motion_v = data_dict['general_motion_v'][0]
     # merge list of all obs
-    obs_list = [joint_p, *motors_p, joint_v, *motors_v]
+    gm_p = [general_motion_p[0], general_motion_p[1], general_motion_p[3]]
+    gm_v = [general_motion_v[0], general_motion_v[1], general_motion_v[5]]
+    obs_list = [joint_p, *motors_p, joint_v, *motors_v, *gm_p, *gm_v]
     # print(obs_list)
 
     return obs_list

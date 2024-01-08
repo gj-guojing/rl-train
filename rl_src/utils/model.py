@@ -49,7 +49,7 @@ class TIPModel():
         self.ms = m1 + m2 + m3
 
     def forward_kinematics(self, q1, q2, q3):
-        """ Calculate forward kinematics.
+        """ Calculates forward kinematics.
 
         Args:
             q1 (double): angle of first joint
@@ -66,6 +66,29 @@ class TIPModel():
         y = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) + self.l3 * np.sin(q)
         
         return x, y, q
+    
+    def forward_kinematics_vel(self, jq, jv):
+        """ Calculates forward kinematics.
+
+        Args:
+            q (list): list of joint angles
+            v (list): list of joint velocities
+
+        Returns:
+            endv: list of velocity of [x, y, q]
+        """
+        J11 = - self.l3 * np.sin(jq[0] + jq[1] + jq[2]) - self.l2 * np.sin(jq[0] + jq[1]) - self.l1 * np.sin(jq[0])
+        J12 = - self.l3 * np.sin(jq[0] + jq[1] + jq[2]) - self.l2 * np.sin(jq[0] + jq[1])
+        J13 = - self.l3 * np.sin(jq[0] + jq[1] + jq[2])
+        J21 = self.l3 * np.cos(jq[0] + jq[1] + jq[2]) + self.l2 * np.cos(jq[0] + jq[1]) + self.l1 * np.cos(jq[0])
+        J22 = self.l3 * np.cos(jq[0] + jq[1] + jq[2]) + self.l2 * np.cos(jq[0] + jq[1])
+        J23 = self.l3 * np.cos(jq[0] + jq[1] + jq[2])
+        endv = [J11 * jv[0] + J12 * jv[1] + J13 * jv[2],
+                J21 * jv[0] + J22 * jv[1] + J23 * jv[2],
+                np.sum(jv)]
+
+        return endv
+
 
     def get_com(self, q1, q2, q3):
         """ Calculates center of mass of system.

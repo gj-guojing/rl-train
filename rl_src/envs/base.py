@@ -91,6 +91,7 @@ class BaseEnv(gym.Env):
         self.epi_reward = 0
         obs = np.array(self.rws.sendCmd(cmd(reset=1), success_callback))\
             .astype(np.float32)  # reset sire
+        obs[2] = adjust_angle(obs[2])
         obs[10:12] = [0, 0]
 
         return obs, {}

@@ -31,7 +31,7 @@ class RealTargetEnv(RealEnv):
         else:
             self.isRandTarget = True
         # set bonus
-        self.bonus = 0.2
+        self.bonus = 0.1
         # set model
         self.tip_model = TIPModel()
         # total time step 
@@ -45,7 +45,7 @@ class RealTargetEnv(RealEnv):
         _y = 1 + 0.2 * np.sin(theta)
         self.target = [_x, _y]
 
-# obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, j1f, j2f]
+# obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
         
     def reset(self, seed=None):
         """ Overrides super.reset method.
@@ -55,9 +55,11 @@ class RealTargetEnv(RealEnv):
         # msg = [j0p, j1p, j2p, j0v, j1v, j2v], dim=6
         msg = self.rws.sendCmd(cmd(reset=1), success_callback_new)  # reset sire
         # FK to get all state
-        self.x, self.y, self.q = self.tip_model.forward_kinematics(*msg[0:3])
-        self.obs = [*msg, self.x, self.y, self.q, 0, 0]  # dim=11
-        state = np.array([*self.obs, *self.obs]).astype(np.float32)  # dim=22
+        # self.x, self.y, self.q = self.tip_model.forward_kinematics(*msg[0:3])
+        # _endv = self.tip_model.forward_kinematics_vel(msg[0:3], msg[3:6])
+        # self.obs = [*msg, self.x, self.y, self.q, *_endv, 0, 0]  # dim=14
+        self.obs = [*msg, 0, 0]  # dim=14
+        state = np.array([*self.obs, *self.obs]).astype(np.float32)  # dim=28
         # random target
         if self.isRandTarget:
             self.set_rand_target()
@@ -73,7 +75,7 @@ class RealTargetEnv(RealEnv):
         target_penalty = 0.2 + 0.8 * np.exp(- 20 * (self.x - self.target[0]) ** 2 +
                                             - 20 * (self.y - self.target[1]) ** 2) 
         # precision bonus
-        if (abs(self.x - self.target[0]) < 0.02) and (abs(self.y - self.target[1]) < 0.02) and (self.tts <= 1e6):
+        if (abs(self.x - self.target[0]) < 0.02) and (abs(self.y - self.target[1]) < 0.02):
             target_penalty += self.bonus
         if (abs(self.x - self.target[0]) < 0.01) and (abs(self.y - self.target[1]) < 0.01) and (self.tts > 1e6):
             target_penalty += self.bonus
@@ -108,10 +110,11 @@ class RealTargetEnv(RealEnv):
         action_ = self.torque * action  # real torque
         msg = self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback_new)  # simu with sire
         # FK to get all state
-        self.x, self.y, self.q = self.tip_model.forward_kinematics(*msg[0:3])
-        self.obs_ = [*msg, self.x, self.y, self.q, *action]  # new obs, dim=11
-        # state = [obs_latest, obs_last]
-        state = np.array([*self.obs_, *self.obs]).astype(np.float32)  # dim=22
+        # self.x, self.y, self.q = self.tip_model.forward_kinematics(*msg[0:3])
+        # _endv = self.tip_model.forward_kinematics_vel(msg[0:3], msg[3:6])
+        # self.obs_ = [*msg, self.x, self.y, self.q, *_endv, *action]  # new obs, dim=14
+        self.obs_ = [*msg, *action]  # dim=14
+        state = np.array([*self.obs_, *self.obs]).astype(np.float32)  # dim=28
         reward = self.cal_reward(state, action)
         self.epi_reward += reward
         isdone = self.cal_isdone(state)   
