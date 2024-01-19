@@ -1112,3 +1112,138 @@
     ],
     "lr": 0.001
 }
+{
+    "time": "2024-01-08 17:50:06",
+    "eval": false,
+    "load": false,
+    "name": "010817_real_target_[0.2,0.7]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 3000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-08 17:53:10",
+    "eval": false,
+    "load": false,
+    "name": "010817_real_target_[0.2,0.7]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 3000000,
+    "fs": 25,
+    "net": [
+        256,
+        256
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-08 19:05:58",
+    "eval": false,
+    "load": false,
+    "name": "010819_real_target_[0.2,0.7]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 3000000,
+    "fs": 25,
+    "net": [
+        256,
+        256
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-08 20:37:54",
+    "eval": false,
+    "load": false,
+    "name": "010820_real_target_[0.2,0.7]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 3000000,
+    "fs": 25,
+    "net": [
+        256,
+        256
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-09 19:22:40",
+    "eval": true,
+    "load": false,
+    "name": "010820_real_target_[0.2,0.7]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        256,
+        256
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-09 19:23:54",
+    "eval": true,
+    "load": false,
+    "name": "010820_real_target_[0.2,0.7]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        256,
+        256
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-09 19:29:47",
+    "eval": false,
+    "load": false,
+    "name": "010919_real_target_[0.2,0.7]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 3000000,
+    "fs": 25,
+    "net": [
+        256,
+        256
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-09 19:30:07",
+    "eval": false,
+    "load": false,
+    "name": "010919_real_target_[0.2,0.7]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 3000000,
+    "fs": 25,
+    "net": [
+        256,
+        256
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-10 17:41:00",
+    "eval": true,
+    "load": false,
+    "name": "010919_real_target_[0.2,0.7]",
+    "task": "real_target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        256,
+        256
+    ],
+    "lr": 0.001
+}

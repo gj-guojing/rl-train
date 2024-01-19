@@ -70,7 +70,7 @@ if __name__ == '__main__':
     # zmq
     zmqmsg = Zmqmsg()
     # load model
-    task_name = '1217_com_1e6_[0.2,1]'
+    task_name = '010622_target_[0.2,0.7]'
     trained_actor = torch.load('./saves/actor/' + task_name + '.pt')         
     policy = Policy(trained_actor, observation_space_dim=12, net_dim=[64, 64])
     # init

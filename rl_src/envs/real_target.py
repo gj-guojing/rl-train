@@ -79,17 +79,17 @@ class RealTargetEnv(RealEnv):
     def cal_reward(self, obs, action):
         """ Overrides super.cal_reward method.
         """
-        _index = min(self.time_step, self.stable_step - 1)
+        # # _index = min(self.time_step, self.stable_step - 1)
         # # update tts
         # self.tts += 1
-        # target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[6] - self.target[0]) ** 2 +
-        #                                     - 20 * (obs[7] - self.target[1]) ** 2) 
-        target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[6] - self.traj[_index][0]) ** 2 +
-                                            - 20 * (obs[7] - self.traj[_index][1]) ** 2) 
+        target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[6] - self.target[0]) ** 2 +
+                                            - 20 * (obs[7] - self.target[1]) ** 2) 
+        # target_penalty = 0.2 + 0.8 * np.exp(- 20 * (obs[6] - self.traj[_index][0]) ** 2 +
+        #                                     - 20 * (obs[7] - self.traj[_index][1]) ** 2) 
         # # precision bonus
         # if (abs(obs[6] - self.target[0]) < 0.02) and (abs(obs[7] - self.target[1]) < 0.02):
         #     target_penalty += self.bonus
-        # if (abs(obs[6] - self.target[0]) < 0.01) and (abs(obs[7] - self.target[1]) < 0.01) and (self.tts > 1e6):
+        # if (abs(obs[6] - self.target[0]) < 0.01) and (abs(obs[7] - self.target[1]) < 0.01) and (self.tts > 2e6):
         #     target_penalty += self.bonus
         torque_penalty = (1 - 0.2 * action[0] ** 2) * (1 - 0.2 * action[1] ** 2)
         velocity_penalty = min(0.8 + 0.2 * np.exp(- 0.2 * (obs[3] ** 2)),

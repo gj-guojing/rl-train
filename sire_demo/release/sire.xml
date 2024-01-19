@@ -234,7 +234,7 @@
 		</PhysicsEngine>
 		<SimulatorModules __prop_name__="simulator_modules">
 			<IntegratorPoolObject __prop_name__="integrator_pool">
-				<ExplicitEulerIntegrator/>
+				<SemiImplicitEulerIntegrator/>
 			</IntegratorPoolObject>
 			<SireSensorPoolObject __prop_name__="sensor_pool"/>
 		</SimulatorModules>
