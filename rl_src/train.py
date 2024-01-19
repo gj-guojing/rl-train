@@ -25,15 +25,15 @@ def main(args):
             save_model(model, env.observation_space_dim, args.name + '_retrain')                           
         else:
             # define rl model
-            model = TD3(
+            model = PPO(
                 "MlpPolicy", 
                 env=env,
                 policy_kwargs={"net_arch" : args.net},
                 verbose=1,
                 tensorboard_log='./logs',
-                stats_window_size=100,
-                device=args.device,
-                learning_rate=args.lr
+                # stats_window_size=100,
+                device=args.device
+                # learning_rate=args.lr
             )
             model.learn(total_timesteps=args.step)
             save_model(model, env.observation_space_dim, _task_name)

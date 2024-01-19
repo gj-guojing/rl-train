@@ -58,12 +58,14 @@ def eval(env, task_name, net_dim):
     plt.axhline(y=env.target[0], c='g', ls='--')  
     plt.axhline(y=env.target[1], c='r', ls='--')
     plt.legend(['x', 'y', 'x_target', 'y_target'])
+    plt.legend(['x', 'y'])
     plt.xlabel('time (s)')
     plt.ylabel('end position (m)')
     plt.subplot(322)
     plt.plot(t, s_list[:,3])
     plt.plot(t, s_list[:,4])
     plt.legend(['x', 'y'])
+    plt.ylim([-5,5])
     plt.xlabel('time (s)')
     plt.ylabel('end velocity (m/s)')
     plt.subplot(323)
@@ -78,18 +80,21 @@ def eval(env, task_name, net_dim):
     plt.plot(t, s_list[:,8])
     plt.plot(t, s_list[:,9])
     plt.legend(['joint 0', 'joint 1', 'joint 2'])
+    plt.ylim([-20,20])
     plt.xlabel('time (s)')
     plt.ylabel('joint velocity (rad/s)')
     plt.subplot(325)
     plt.plot(t, a_list[:,0])
     plt.plot(t, a_list[:,1])
     plt.legend(['joint 1', 'joint 2'])
+    plt.ylim([-10,10])
     plt.xlabel('time (s)')
     plt.ylabel('joint torque (Nm)')
     plt.subplot(326)
     plt.plot(t, r)
     plt.xlabel('time (s)')
     plt.ylabel('reward')
+    plt.ylim([0,1])
     plt.savefig('./figures/' + task_name + '.png')
     plt.show()
     # s_list = np.array(s_list)
@@ -140,7 +145,7 @@ def eval(env, task_name, net_dim):
 
 if __name__ == '__main__':
     # register env
-    env = env_registry('traj', target=[0.2, 0.7])
-    task_name = '010411_traj_[0.2,0.7]'
+    env = env_registry('target', target=[0.2, 0.7])
+    task_name = '010622_target_[0.2,0.7]]'
     net_dim = [64, 64]
     eval(env, task_name, net_dim)
