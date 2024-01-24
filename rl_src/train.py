@@ -5,7 +5,7 @@ from eval import *
 
 def main(args):
     # registry env
-    env = env_registry(args.task, frame_skip=args.fs, target=[0.2,0.7])
+    env = env_registry(args.task, frame_skip=args.fs, target=[0,1])
     if args.name == '':
         _task_name = datetime.now().strftime('%m%d%H') + '_' + args.task + '_[' + str(env.target[0]) + ',' + str(env.target[1]) + ']' 
     else:
@@ -25,14 +25,14 @@ def main(args):
             save_model(model, env.observation_space_dim, args.name + '_retrain')                           
         else:
             # define rl model
-            model = PPO(
+            model = TD3(
                 "MlpPolicy", 
                 env=env,
                 policy_kwargs={"net_arch" : args.net},
                 verbose=1,
                 tensorboard_log='./logs',
-                # stats_window_size=100,
                 device=args.device
+                # stats_window_size=100,
                 # learning_rate=args.lr
             )
             model.learn(total_timesteps=args.step)

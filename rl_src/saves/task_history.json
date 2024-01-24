@@ -1637,3 +1637,123 @@
     ],
     "lr": 0.001
 }
+{
+    "time": "2024-01-19 17:11:45",
+    "eval": false,
+    "load": false,
+    "name": "011917_target_[0.2,1.0]",
+    "task": "target",
+    "device": "cpu",
+    "step": 2000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-20 13:18:43",
+    "eval": true,
+    "load": false,
+    "name": "011917_target_[0.2,1.0]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-20 13:19:36",
+    "eval": false,
+    "load": false,
+    "name": "012013_target_[0.3,0.8]",
+    "task": "target",
+    "device": "cpu",
+    "step": 2000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-21 13:00:59",
+    "eval": true,
+    "load": false,
+    "name": "012013_target_[0.3,0.8]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-21 13:02:01",
+    "eval": false,
+    "load": false,
+    "name": "012113_target_[0,1.1]",
+    "task": "target",
+    "device": "cpu",
+    "step": 2000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-22 12:58:20",
+    "eval": true,
+    "load": false,
+    "name": "012113_target_[0,1.1]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-22 12:59:06",
+    "eval": false,
+    "load": false,
+    "name": "012212_target_[0,1]",
+    "task": "target",
+    "device": "cpu",
+    "step": 2000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-24 10:00:12",
+    "eval": true,
+    "load": false,
+    "name": "012212_target_[0,1]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
