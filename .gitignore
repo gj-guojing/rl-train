@@ -8,3 +8,7 @@ task_name.txt
 
 # cache
 __pycache__/
+
+# cpp
+.vs
+out

@@ -2,43 +2,43 @@
 	<Model name="object" time="0">
 		<Environment __prop_name__="environment" gravity="{0,-9.81,0,0,0,0}"/>
 		<VariablePoolElement __prop_name__="variable_pool"/>
-    	<PartPoolElement __prop_name__="part_pool">
-    	    <Part name="ground" active="true" pe="{0,0,0,-0,0,-0}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1,0,0,0,1,1,1,0,0,0}">
-    	        <MarkerPoolElement __prop_name__="marker_pool">
-    	            <Marker name="joint_0_j" active="true" pe="{0,0,0,0.785398163397448,0,0.785398163397448}"/>
-    	            <Marker name="general_motion_0_j" active="true" pe="{0,0,0,-0,0,-0}"/>
-    	        </MarkerPoolElement>
-    	        <GeometryPoolElement __prop_name__="geometry_pool">
+		<PartPoolElement __prop_name__="part_pool">
+			<Part name="ground" active="true" pe="{0,0,0,-0,0,-0}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1,0,0,0,1,1,1,0,0,0}">
+				<MarkerPoolElement __prop_name__="marker_pool">
+					<Marker name="joint_0_j" active="true" pe="{0,0,0,0.785398163397448,0,0.785398163397448}"/>
+					<Marker name="general_motion_0_j" active="true" pe="{0,0,0,-0,0,-0}"/>
+				</MarkerPoolElement>
+				<GeometryPoolElement __prop_name__="geometry_pool">
 					<BoxGeometry id="0" part_id="0" is_dynamic="false" side="{1, 0.1, 1}" pm="{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}"/>
 				</GeometryPoolElement>
-    	    </Part>
-    	    <Part name="part_1" active="true" pe="{0,0.2,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{2,0,0,0,0.000833333333333878,0.0271,0.0271,0,0,0}">
-    	        <MarkerPoolElement __prop_name__="marker_pool">
-    	            <Marker name="joint_0_i" active="true" pe="{-0.2,-1.22464679914735e-17,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
-    	            <Marker name="joint_1_j" active="true" pe="{0.2,1.22464679914735e-17,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
-    	        </MarkerPoolElement>
+			</Part>
+			<Part name="part_1" active="true" pe="{0,0.245436,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1.915,0,0,0,0,0,0.025720752,0,0,0}">
+				<MarkerPoolElement __prop_name__="marker_pool">
+					<Marker name="joint_0_i" active="true" pe="{-0.245436,-1.50286205897765e-17,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
+					<Marker name="joint_1_j" active="true" pe="{0.079564,4.871889896368e-18,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
+				</MarkerPoolElement>
 				<GeometryPoolElement __prop_name__="geometry_pool"> 
-					<BoxGeometry id="1" part_id="1" is_dynamic="true" side="{0.4, 0.05, 0.05}" pm="{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}"/> 
+					<BoxGeometry id="1" part_id="1" is_dynamic="true" side="{0.325, 0.05, 0.05}" pm="{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}"/> 
 				</GeometryPoolElement> 
-    	    </Part>
-    	    <Part name="part_2" active="true" pe="{0,0.6,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{2,0,0,0,0.000833333333333878,0.0271,0.0271,0,0,0}">
-    	        <MarkerPoolElement __prop_name__="marker_pool">
-    	            <Marker name="joint_1_i" active="true" pe="{-0.2,-1.22464679914735e-17,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
-    	            <Marker name="joint_2_j" active="true" pe="{0.2,1.22464679914735e-17,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
-    	        </MarkerPoolElement>
+			</Part>
+			<Part name="part_2" active="true" pe="{0,0.490468,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1.469,0,0,0,0,0,0.007667511,0,0,0}">
+				<MarkerPoolElement __prop_name__="marker_pool">
+					<Marker name="joint_1_i" active="true" pe="{-0.165468,-1.01319928280657e-17,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
+					<Marker name="joint_2_j" active="true" pe="{0.034532,2.11447516340782e-18,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
+				</MarkerPoolElement>
     	        <GeometryPoolElement __prop_name__="geometry_pool">
-					<BoxGeometry id="2" part_id="2" is_dynamic="true" side="{0.4, 0.05, 0.05}" pm="{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}"/>
+					<BoxGeometry id="2" part_id="2" is_dynamic="true" side="{0.2, 0.05, 0.05}" pm="{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}"/>
 				</GeometryPoolElement>
-    	    </Part>
-    	    <Part name="part_3" active="true" pe="{0,1,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{2,0,0,0,0.000833333333333878,0.0271,0.0271,0,0,0}">
-    	        <MarkerPoolElement __prop_name__="marker_pool">
-    	            <Marker name="joint_2_i" active="true" pe="{-0.2,-1.22464679914735e-17,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
-    	            <Marker name="general_motion_0_i" active="true" pe="{0.2,1.22464679914735e-17,0,-0,0,-0}"/>
-    	        </MarkerPoolElement>
+			</Part>
+			<Part name="part_3" active="true" pe="{0,0.688706,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{2.285,0,0,0,0,0,0.008719303,0,0,0}">
+				<MarkerPoolElement __prop_name__="marker_pool">
+					<Marker name="joint_2_i" active="true" pe="{-0.163706,-1.00241014450608e-17,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
+					<Marker name="general_motion_0_i" active="true" pe="{0.036294,2.2223665464127e-18,0,-0,0,-0}"/>
+				</MarkerPoolElement>
     	        <GeometryPoolElement __prop_name__="geometry_pool">
-					<BoxGeometry id="3" part_id="3" is_dynamic="true" side="{0.4, 0.05, 0.05}" pm="{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}"/>
+					<BoxGeometry id="3" part_id="3" is_dynamic="true" side="{0.2, 0.05, 0.05}" pm="{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}"/>
 				</GeometryPoolElement>
-    	    </Part>
+			</Part>
     	</PartPoolElement>
 		<MotionPoolElement __prop_name__="motion_pool">
 			<Motion name="motion_0" active="true" prt_m="part_2" prt_n="part_1" mak_i="joint_1_i" mak_j="joint_1_j" cf="{0}" component="5" rotate_range="0" mp_offset="0" mp_factor="1" mp="{0}" mv="0" ma="0" frc_coe="{0,0,0}"/>
