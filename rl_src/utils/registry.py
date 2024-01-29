@@ -1,7 +1,6 @@
 # import
 from envs.base import BaseEnv
 from envs.target import TargetEnv
-from envs.target_com import TargetComEnv
 from envs.traj import TrajectoryEnv
 from envs.real_target import RealTargetEnv
 from datetime import datetime
@@ -24,9 +23,6 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
     elif task == 'target':
         env = TargetEnv()
         env.make(frame_skip=frame_skip, target=target)
-    elif task == 'target_com':
-        env = TargetComEnv()
-        env.make(frame_skip=frame_skip, target=target)   
     elif task == 'traj':
         env = TrajectoryEnv()
         env.make(frame_skip=frame_skip, target=target)

@@ -1757,3 +1757,93 @@
     ],
     "lr": 0.001
 }
+{
+    "time": "2024-01-24 16:04:40",
+    "eval": false,
+    "load": false,
+    "name": "012416_target_[0,0.725]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-24 16:05:44",
+    "eval": false,
+    "load": false,
+    "name": "012416_target_[0,0.725]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-24 16:08:15",
+    "eval": false,
+    "load": false,
+    "name": "012416_target_[0,0.725]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-25 14:14:11",
+    "eval": true,
+    "load": false,
+    "name": "012416_target_[0,0.725]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-25 14:15:55",
+    "eval": true,
+    "load": false,
+    "name": "012416_target_[0,0.725]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
+{
+    "time": "2024-01-25 14:25:39",
+    "eval": true,
+    "load": false,
+    "name": "012416_target_[0,0.725]",
+    "task": "target",
+    "device": "cpu",
+    "step": 1000000,
+    "fs": 25,
+    "net": [
+        64,
+        64
+    ],
+    "lr": 0.001
+}
