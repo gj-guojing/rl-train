@@ -12,3 +12,6 @@ __pycache__/
 # cpp
 .vs
 out
+
+# xml
+sire.xml
