@@ -37,7 +37,7 @@ class RealTargetEnv(RealEnv):
         # self.tip_model = TIPModel()
         # # total time step 
         # self.tts = 0
-        self.end_traj_generator(_init=[0,1.2], _target=self.target)
+        self.end_traj_generator(_init=[0, 0.725], _target=self.target)
 
     def set_rand_target(self):
         """ Sets random target if target is not given.

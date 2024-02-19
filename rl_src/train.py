@@ -5,9 +5,10 @@ from eval import *
 
 def main(args):
     # registry env
-    env = env_registry(args.task, frame_skip=args.fs, target=[0,0.725])
+    _target = [0,0.725]
+    env = env_registry(args.task, frame_skip=args.fs, target=_target)
     if args.name == '':
-        _task_name = datetime.now().strftime('%m%d%H') + '_' + args.task + '_[' + str(env.target[0]) + ',' + str(env.target[1]) + ']' 
+        _task_name = datetime.now().strftime('%m%d%H') + '_' + args.task + '_[' + str(_target[0]) + ',' + str(_target[1]) + ']' 
     else:
         _task_name = args.name
     save_json(args, _task_name)
