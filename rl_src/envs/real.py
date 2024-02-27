@@ -19,8 +19,7 @@ class RealEnv(gym.Env):
         """
         # dims    
         self.action_space_dim = 2
-        # self.observation_space_dim = 8
-        self.observation_space_dim = 28
+        self.observation_space_dim = 14
 
         # spaces
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)

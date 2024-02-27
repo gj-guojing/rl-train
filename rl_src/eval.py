@@ -112,9 +112,9 @@ def eval(env, task_name, net_dim):
     plt.subplot(321)
     plt.plot(t, s_list[:,6])
     plt.plot(t, s_list[:,7])
-    plt.axhline(y=env.target[0], c='g', ls='--')  
-    plt.axhline(y=env.target[1], c='r', ls='--')
-    plt.legend(['x', 'y', 'x_target', 'y_target'])
+    # plt.axhline(y=env.target[0], c='g', ls='--')  
+    # plt.axhline(y=env.target[1], c='r', ls='--')
+    # plt.legend(['x', 'y', 'x_target', 'y_target'])
     plt.xlabel('time (s)')
     plt.ylabel('end position (m)')
 
