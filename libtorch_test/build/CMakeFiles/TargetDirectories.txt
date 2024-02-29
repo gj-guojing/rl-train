@@ -1,3 +1,0 @@
-/home/fyf/RL-python-cpp/libtorch_test/build/CMakeFiles/rebuild_cache.dir
-/home/fyf/RL-python-cpp/libtorch_test/build/CMakeFiles/edit_cache.dir
-/home/fyf/RL-python-cpp/libtorch_test/build/CMakeFiles/example-app.dir
