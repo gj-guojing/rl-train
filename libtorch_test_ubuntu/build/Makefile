@@ -123,6 +123,19 @@ main/fast:
 	$(MAKE) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/build
 .PHONY : main/fast
 
+#=============================================================================
+# Target rules for targets named policy
+
+# Build rule for target.
+policy: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 policy
+.PHONY : policy
+
+# fast build rule for target.
+policy/fast:
+	$(MAKE) -f policy/CMakeFiles/policy.dir/build.make policy/CMakeFiles/policy.dir/build
+.PHONY : policy/fast
+
 main.o: main.cpp.o
 
 .PHONY : main.o
@@ -186,6 +199,7 @@ help:
 	@echo "... rebuild_cache"
 	@echo "... edit_cache"
 	@echo "... main"
+	@echo "... policy"
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"

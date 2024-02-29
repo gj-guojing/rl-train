@@ -79,6 +79,22 @@ policy_EXTERNAL_OBJECTS =
 
 policy/libpolicy.so: policy/CMakeFiles/policy.dir/policy.cpp.o
 policy/libpolicy.so: policy/CMakeFiles/policy.dir/build.make
+policy/libpolicy.so: /home/fyf/libtorch/lib/libtorch.so
+policy/libpolicy.so: /home/fyf/libtorch/lib/libc10.so
+policy/libpolicy.so: /home/fyf/libtorch/lib/libkineto.a
+policy/libpolicy.so: /usr/lib/x86_64-linux-gnu/libcuda.so
+policy/libpolicy.so: /usr/local/cuda/lib64/libnvrtc.so
+policy/libpolicy.so: /usr/local/cuda/lib64/libnvToolsExt.so
+policy/libpolicy.so: /usr/local/cuda/lib64/libcudart.so
+policy/libpolicy.so: /home/fyf/libtorch/lib/libc10_cuda.so
+policy/libpolicy.so: /home/fyf/libtorch/lib/libc10_cuda.so
+policy/libpolicy.so: /home/fyf/libtorch/lib/libc10.so
+policy/libpolicy.so: /usr/local/cuda/lib64/libcudart.so
+policy/libpolicy.so: /usr/local/cuda/lib64/libnvToolsExt.so
+policy/libpolicy.so: /usr/local/cuda/lib64/libcufft.so
+policy/libpolicy.so: /usr/local/cuda/lib64/libcurand.so
+policy/libpolicy.so: /usr/local/cuda/lib64/libcublas.so
+policy/libpolicy.so: /usr/local/cuda/lib64/libcublasLt.so
 policy/libpolicy.so: policy/CMakeFiles/policy.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/fyf/RL-python-cpp/libtorch_test_ubuntu/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX shared library libpolicy.so"
 	cd /home/fyf/RL-python-cpp/libtorch_test_ubuntu/build/policy && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/policy.dir/link.txt --verbose=$(VERBOSE)

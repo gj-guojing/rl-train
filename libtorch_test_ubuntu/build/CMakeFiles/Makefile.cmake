@@ -14,6 +14,7 @@ set(CMAKE_MAKEFILE_DEPENDS
   "CMakeFiles/3.16.3/CMakeSystem.cmake"
   "detect_cuda_compute_capabilities.cu"
   "detect_cuda_version.cc"
+  "../policy/CMakeLists.txt"
   "/home/fyf/libtorch/share/cmake/Caffe2/Caffe2Config.cmake"
   "/home/fyf/libtorch/share/cmake/Caffe2/Caffe2Targets-release.cmake"
   "/home/fyf/libtorch/share/cmake/Caffe2/Caffe2Targets.cmake"
@@ -68,9 +69,11 @@ set(CMAKE_MAKEFILE_OUTPUTS
 # Byproducts of CMake generate step:
 set(CMAKE_MAKEFILE_PRODUCTS
   "CMakeFiles/CMakeDirectoryInformation.cmake"
+  "policy/CMakeFiles/CMakeDirectoryInformation.cmake"
   )
 
 # Dependency information for all targets:
 set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/main.dir/DependInfo.cmake"
+  "policy/CMakeFiles/policy.dir/DependInfo.cmake"
   )

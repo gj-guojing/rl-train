@@ -10,11 +10,19 @@ set(CMAKE_CXX_COMPILER_ID "GNU")
 
 # Preprocessor definitions for this target.
 set(CMAKE_TARGET_DEFINITIONS_CXX
+  "USE_C10D_GLOO"
+  "USE_C10D_NCCL"
+  "USE_DISTRIBUTED"
+  "USE_RPC"
+  "USE_TENSORPIPE"
   "policy_EXPORTS"
   )
 
 # The include file search paths:
 set(CMAKE_CXX_TARGET_INCLUDE_PATH
+  "/home/fyf/libtorch/include"
+  "/home/fyf/libtorch/include/torch/csrc/api/include"
+  "/usr/local/cuda/include"
   )
 
 # Targets to which this target links.

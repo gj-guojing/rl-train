@@ -2,17 +2,17 @@
 #include <iostream>
 
 int main() {
-    // ¼ÓÔØÄ£ÐÍ
-    std::string model_path = "D:/022714_real_tip_[0,0.725]_traced.pt";
+    // ï¿½ï¿½ï¿½ï¿½Ä£ï¿½ï¿½
+    std::string model_path = "../../../022714_real_tip_[0,0.725]_traced.pt";
     Policy policy(model_path);
 
-    // ÊäÈëÊý¾Ý: [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
     torch::Tensor state = torch::rand({ 1, 14 });
     std::cout << "state: " << state << std::endl;
 
-    // Ç°Ïò´«²¥
+    // Ç°ï¿½ò´«²ï¿½
     torch::Tensor torque = policy.forward(state);
 
-    // Êä³ö½á¹û
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     std::cout << "torque: " << torque << std::endl;
 }
