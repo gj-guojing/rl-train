@@ -11,7 +11,9 @@ __pycache__/
 
 # cpp
 .vs
-out
+.vscode/
+out/
+build/
 
 # xml
 .xml
