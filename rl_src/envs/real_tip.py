@@ -19,11 +19,22 @@ class RealTIPEnv(RealEnv):
         return state, {}
     
     def cal_reward(self, obs, action):
-        rpy_penalty = - 0.2 * (obs[0] + obs[1] + obs[2] - 1.5708)**2
-        height_penalty = - 5 * ((obs[6] - 0)**2 + (obs[7] - 0.725)**2)
-        torque_penalty = - 0.5 * (action[0]**2 + action[1]**2)
-        reward = rpy_penalty + height_penalty + torque_penalty + self.step_reward
-        print(rpy_penalty, height_penalty, torque_penalty, reward)
+        # rpy_penalty = - 0.2 * (obs[0] + obs[1] + obs[2] - 1.5708)**2
+        # joint_penalty = - 0.2 * ((obs[0] - 1.5708)**2 + obs[1]**2 + obs[2]**2)
+        # height_penalty = - 5 * ((obs[6] - 0)**2 + (obs[7] - 0.725)**2)
+        # torque_penalty = - 0.5 * (action[0]**2 + action[1]**2)
+        # reward = joint_penalty + height_penalty + torque_penalty + self.step_reward
+        # print(obs[0:3], joint_penalty, height_penalty, torque_penalty, reward)
+
+        end = np.exp(- 20 * ((obs[6] - 0)**2 + (obs[7] - 0.725)**2))
+        joint = np.exp(- 2 * ((obs[0] - 1.5708)**2 + obs[1]**2 + obs[2]**2))
+        torque = 1 - 0.5 * (action[0]**2 + action[1]**2)
+        velocity = np.exp(- 0.01 * (obs[3]**2 + obs[4]**2 + obs[5]**2))
+
+        weight = np.array([0.4, 0.2, 0.2, 0.2])
+        term = np.array([end, joint, torque, velocity])
+        reward = np.dot(weight, term)
+        print(term)
 
         return reward
     
