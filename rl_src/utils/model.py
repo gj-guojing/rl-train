@@ -255,9 +255,3 @@ def disp_model_video():
         plt.clf()
         tip_model.disp_model(1.5, 0, q3)
         plt.pause(0.001)
-
-if __name__ == "__main__":
-    print(adjust_angle([-7, -4, -3, 3, 4, 7, 0.1, 6.2], -1))
-    # test_kinematics()
-    # disp_end_workspace()
-    # disp_model_video()

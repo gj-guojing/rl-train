@@ -32,6 +32,7 @@ def eval(env, task_name, net_dim):
     while not isdone:
         step += 1
         action = policy.state_to_action(state)  # actor net forward propagation
+        # state, reward, isdone, truncated, info = env.step(action*np.random.uniform(0.5,1.5) + np.random.uniform(-0.2,0.2)) # random eval
         state, reward, isdone, truncated, info = env.step(action)
 
         # action = [-0.01, 0]
