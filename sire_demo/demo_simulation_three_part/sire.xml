@@ -192,6 +192,8 @@
 						<Param name="action" abbreviation="a" default="{0,0}"/>
 						<Param name="frame_skip" abbreviation="s" default="25"/>
 						<Param name="reset" abbreviation="r" default="0"/>
+						<Param name="delay" abbreviation="d" default="0"/>
+        				<Param name="position" abbreviation="p" default="{0,0}"/>
 					</GroupParam>
 				</Command>
 			</SimulationWithAction>

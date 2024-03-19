@@ -90,6 +90,7 @@ def save_model(model, observation_space_dim, task_name):
     """  
     # save model and actor net
     model.save('./saves/model/' + task_name + '.pkl')
+    model.save('./saves/model/' + task_name)
     model.actor.save('./saves/actor/'+ task_name + '.pt')
 
     # save jit.trace model to be loaded by c++

@@ -4,6 +4,7 @@ from envs.target import TargetEnv
 from envs.traj import TrajectoryEnv
 from envs.real_target import RealTargetEnv
 from envs.real_tip import RealTIPEnv
+from envs.real_tip_random import RealTIPRandomEnv
 from datetime import datetime
 import json
 
@@ -32,6 +33,9 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
         env.make(frame_skip=frame_skip, target=target)
     elif task == 'real_tip':
         env = RealTIPEnv()
+        env.make(frame_skip=frame_skip)
+    elif task == 'real_tip_random':
+        env = RealTIPRandomEnv()
         env.make(frame_skip=frame_skip)
     else:
         print('Invalid task')

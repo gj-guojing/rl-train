@@ -5,7 +5,6 @@ from stable_baselines3.common.env_checker import check_env
 import torch
 
 from envs.base import BaseEnv
-from envs.target_com import TargetComEnv
 from envs.traj import TrajectoryEnv
 from envs.real import RealEnv
 from envs.real_target import RealTargetEnv
@@ -112,9 +111,15 @@ def list_files_in_directory():
         for file_name in files:
             f.write(file_name + '\n')
 
+def random_frame_skip():
+    """ 03.18: Randomizes frame skip
+    """
+    fs_mean = 25
+    fs_std = 1
+    fs_list = []
+    for i in range(10000):
+        fs_list.append(np.around(np.random.normal(fs_mean, fs_std)))
+    print({i: np.bincount(fs_list)[i] for i in range(0, len(np.bincount(fs_list)))})
+
 if __name__ == "__main__":
-    # list_files_in_directory()
-    
-    # env = TrajectoryEnv(stable_time=1)
-    # env.end_traj_generator([0,1.2], [0.2,0.7])
-    random_action_test()
+    random_frame_skip()
