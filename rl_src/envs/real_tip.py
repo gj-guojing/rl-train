@@ -31,7 +31,7 @@ class RealTIPEnv(RealEnv):
         torque = 1 - 0.5 * (action[0]**2 + action[1]**2)
         velocity = np.exp(- 0.02 * (obs[3]**2 + obs[4]**2 + obs[5]**2))
 
-        weight = np.array([0.2, 0.35, 0.3, 0.15])
+        weight = np.array([0.2, 0.4, 0.3, 0.1])
         term = np.array([end, joint, torque, velocity])
         reward = np.dot(weight, term)
         print(term)
