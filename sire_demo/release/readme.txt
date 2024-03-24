@@ -6,7 +6,7 @@
 	<SemiImplicitEulerIntegrator/>
 </IntegratorPoolObject>
 
-xml: 0.325, 0.2, 0.2
+杆长：0.325, 0.2, 0.2（第三根杆有负载）
 
 修改了前端显示
 xml中把质心和形心的偏差设到x轴方向
