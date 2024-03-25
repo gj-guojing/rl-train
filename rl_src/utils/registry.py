@@ -55,4 +55,4 @@ def save_json(args, task_name):
     print(info_json)
     with open('./saves/task_history.json', 'a') as f:
         f.write(info_json)
-        f.write('\n')
+        f.write(',\n')

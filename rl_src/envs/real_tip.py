@@ -33,7 +33,7 @@ class RealTIPEnv(RealEnv):
 
         weight = np.array([0.5, 0.2, 0.2, 0.1])
         term = np.array([end, joint, torque, velocity])
-        reward = np.dot(weight, term)
+        reward = np.dot(weight, term) + 0.5
         print(term)
 
         return reward

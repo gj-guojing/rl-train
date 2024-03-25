@@ -23,10 +23,10 @@
             </MarkerPoolElement>
             <GeometryPoolElement __prop_name__="geometry_pool"/>
         </Part>
-        <Part name="part_3" active="true" pe="{0,0.688706,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{2.285,0,0,0,0,0,0.008719303,0,0,0}">
+        <Part name="part_3" active="true" pe="{0,0.652337,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1.141,0,0,0,0,0,0.004949014,0,0,0}">
             <MarkerPoolElement __prop_name__="marker_pool">
-                <Marker name="joint_2_i" active="true" pe="{-0.163706,-1.00241014450608e-17,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
-                <Marker name="general_motion_0_i" active="true" pe="{0.036294,2.2223665464127e-18,0,-0,0,-0}"/>
+                <Marker name="joint_2_i" active="true" pe="{-0.127337,-7.79714247315133e-18,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
+                <Marker name="general_motion_0_i" active="true" pe="{0.072663,4.44932551832221e-18,0,-0,0,-0}"/>
             </MarkerPoolElement>
             <GeometryPoolElement __prop_name__="geometry_pool"/>
         </Part>
