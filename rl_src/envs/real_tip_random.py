@@ -15,8 +15,8 @@ class RealTIPRandomEnv(RealTIPEnv):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        _position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
-        # _position = [0.05, 0.00, 0.00]
+        # _position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
+        _position = [0.05, 0.005, 0.005]
         
         obs_list = np.array(self.rws.sendCmd(cmd(reset=1, position=_position), success_callback_new)).astype(np.float32)  # reset sire
         # re-organize order of obs

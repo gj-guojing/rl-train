@@ -23,8 +23,8 @@ def main(args):
             # load rl model from saves
             model = TD3.load('./saves/model/' + args.name + '.pkl', env)        
             model.learn(total_timesteps=args.step)
-            # save_model(model, env.observation_space_dim, args.name + '_retrain')      
-            save_model(model, env.observation_space_dim, '0324')                                                
+            save_model(model, env.observation_space_dim, "0410_retrain")      
+            # save_model(model, env.observation_space_dim, '0324')                                                
         else:
             # define rl model
             model = TD3(
