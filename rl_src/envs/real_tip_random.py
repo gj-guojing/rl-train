@@ -10,30 +10,69 @@ class RealTIPRandomEnv(RealTIPEnv):
     def make(self, frame_skip=25, render_mode=False):
         super().make(frame_skip, render_mode)
         self.fs_std = 1
+        self.dt = frame_skip / 1000
+
+# obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
     
     def reset(self, seed=None):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
         _position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
-        # _position = [-0.2, 0.4, -0.2]
-        # p1 = np.random.uniform(-0.2, 0.2)
-        # p2 = - np.sign(p1) * np.random.uniform(0, 0.4)
-        # p3 = np.random.uniform(-0.05, 0.05) - p1 - p2
-        # _position = [p1, p2, p3]
-        
+        # _position = [0.1, -0.2, 0.1]
+
         obs_list = np.array(self.rws.sendCmd(cmd(reset=1, position=_position), success_callback_new)).astype(np.float32)  # reset sire
-        # re-organize order of obs
         obs = [*obs_list, 0, 0]
         state = np.array(obs).astype(np.float32)
+        self.obs_last = state
 
         return state, {}
     
     def cal_reward(self, obs, action):
-        return super().cal_reward(obs, action)
+        r_ep = np.exp(- 5 * ((obs[6] - 0)**2 + (obs[7] - 0.725)**2))
+        r_ev = np.exp(- 0.2 * max(obs[9]**2, obs[10]**2)) 
+        r_jp = np.exp(- 1 * max((obs[0] - 1.5708)**2, obs[1]**2, obs[2]**2))
+        r_jv = np.exp(- 0.05 * max(obs[3]**2, obs[4]**2, obs[5]**2))  # 0.01
+        r_ja = np.exp(- 0.0001 * max(((obs[4] - self.obs_last[4]) / self.dt)**2, ((obs[5] - self.obs_last[5]) / self.dt)**2))  # 0.00001
+        torque = 1 - 1 * max(action[0]**2, action[1]**2)
+        torque_smooth = 1 - 1 * max((action[0] - self.obs_last[12])**2, (action[1] - self.obs_last[13])**2)
+
+        weight = np.array([0.05, 0.1, 0.05, 0.25, 0.15, 0.2, 0.2])
+        term = np.array([r_ep, r_ev, r_jp, r_jv, r_ja, torque, torque_smooth])
+        # reward = np.dot(weight, term) 
+        if (abs(obs[0] - 1.5708) >= 0.7854) or (abs(obs[1]) >= 1.9) or (abs(obs[2]) >= 1.9):  # motor pos restriction
+            reward = - 0.1
+        else:
+            reward = np.dot(weight, term)
+        print(term)
+
+        return reward
     
     def cal_isdone(self, obs):
-        return super().cal_isdone(obs)
+        isdone = False
+        if (
+            # (abs(obs[0] - 1.5708) >= 0.7854) or (abs(obs[1]) >= 1.9) or (abs(obs[2]) >= 1.9) or  # motor pos restriction
+            (abs(obs[6]) >= 0.4) or              # x offset check 
+            (obs[7] <= 0.2) or                   # y height check
+            (abs(obs[0] - 1.5708) >= 1.5708) or  # rpy check
+            (self.time_step >= self.step_max)    # max step check
+        ):   
+            isdone = True
+
+            print()
+            # disp pos error
+            # if (abs(obs[0] - 1.5708) >= 0.7854) :
+            #     print("joint0 exceeds position restriction!")
+            # elif (abs(obs[1]) >= 1.9):
+            #     print("joint1 exceeds position restriction!")
+            # elif (abs(obs[2]) >= 1.9):
+            #     print("joint2 exceeds position restriction!")
+            
+            # disp episode information
+            print('epi_step:', self.time_step, 
+                  '\nepi_reward:', self.epi_reward)
+
+        return isdone  
     
     def step(self, action):
         ## TODO: randomize sensor data, torque and time step
@@ -44,16 +83,16 @@ class RealTIPRandomEnv(RealTIPEnv):
         # _action = self.torque * action * np.random.uniform(0.9, 1.1)
 
         # # randomize fs
-        _frame_skip = np.round(np.random.normal(self.frame_skip, self.fs_std))  
+        # _frame_skip = np.round(np.random.normal(self.frame_skip, self.fs_std))  
         # print("frame skip:", _frame_skip)
 
         # # randomize delay
-        _delay = np.random.randint(0, 5)
+        # _delay = np.random.randint(0, 5)
         # print("delay:", _delay)
 
         # # send msg with randomization
-        msg = self.rws.sendCmd(cmd(action=_action, step=_frame_skip, delay=_delay), success_callback_new)  # simu with sire
-        # msg = self.rws.sendCmd(cmd(action=_action), success_callback_new)  # simu with sire
+        # msg = self.rws.sendCmd(cmd(action=_action, step=_frame_skip, delay=_delay), success_callback_new)  # simu with sire
+        msg = self.rws.sendCmd(cmd(action=_action), success_callback_new)  # simu with sire
         
         # self.obs_ = [*msg, *action]  # dim=14
         # state = np.array([*self.obs_, *self.obs]).astype(np.float32)  # dim=28
@@ -61,8 +100,9 @@ class RealTIPRandomEnv(RealTIPEnv):
         reward = self.cal_reward(state, action)
         self.epi_reward += reward
         isdone = self.cal_isdone(state)   
-        # update to save obs buffer
-        # self.obs = self.obs_
+
+        # save last obs
+        self.last_obs = state
 
         return state, reward, isdone, False, {}
 
