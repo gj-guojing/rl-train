@@ -36,7 +36,7 @@ def eval(env, task_name, net_dim):
         state, reward, isdone, truncated, info = env.step(action)
 
         # action = [-0.01, 0]
-        print('\nstep: ', step)
+        # print('\nstep: ', step)
         # print('state: ', state)
         # print('action: ', action)
 
@@ -134,7 +134,7 @@ def eval(env, task_name, net_dim):
     plt.plot(t, (s_list[:,9] - s_list_9[0:-1])/0.025)
     plt.plot(t, (s_list[:,10] - s_list_10[0:-1])/0.025)
     plt.legend(['a_x', 'a_y'])
-    plt.ylim([-20,20])
+    # plt.ylim([-20,20])
     plt.xlabel('time (s)')
     plt.ylabel('end acceleration (m/s2)')
     
@@ -159,7 +159,7 @@ def eval(env, task_name, net_dim):
     plt.plot(t, s_list[:,4])
     plt.plot(t, s_list[:,5])
     plt.legend(['joint 0', 'joint 1', 'joint 2'])
-    plt.ylim([-20,20])
+    # plt.ylim([-20,20])
     plt.xlabel('time (s)')
     plt.ylabel('joint velocity (rad/s)')
 

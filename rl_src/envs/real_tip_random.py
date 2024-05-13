@@ -18,10 +18,10 @@ class RealTIPRandomEnv(RealTIPEnv):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        _position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
-        # _position = [0.1, -0.2, 0.1]
+        # self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
+        self._position = [np.random.choice([0.05, -0.05]), 0, 0]
 
-        obs_list = np.array(self.rws.sendCmd(cmd(reset=1, position=_position), success_callback_new)).astype(np.float32)  # reset sire
+        obs_list = np.array(self.rws.sendCmd(cmd(reset=1, position=self._position), success_callback_new)).astype(np.float32)  # reset sire
         obs = [*obs_list, 0, 0]
         state = np.array(obs).astype(np.float32)
         self.obs_last = state
@@ -33,7 +33,7 @@ class RealTIPRandomEnv(RealTIPEnv):
         r_ev = np.exp(- 0.2 * max(obs[9]**2, obs[10]**2)) 
         r_jp = np.exp(- 1 * max((obs[0] - 1.5708)**2, obs[1]**2, obs[2]**2))
         r_jv = np.exp(- 0.05 * max(obs[3]**2, obs[4]**2, obs[5]**2))  # 0.01
-        r_ja = np.exp(- 0.0001 * max(((obs[4] - self.obs_last[4]) / self.dt)**2, ((obs[5] - self.obs_last[5]) / self.dt)**2))  # 0.00001
+        r_ja = np.exp(- 0.00005 * max(((obs[4] - self.obs_last[4]) / self.dt)**2, ((obs[5] - self.obs_last[5]) / self.dt)**2))  # 0.00001
         torque = 1 - 1 * max(action[0]**2, action[1]**2)
         torque_smooth = 1 - 1 * max((action[0] - self.obs_last[12])**2, (action[1] - self.obs_last[13])**2)
 
@@ -41,36 +41,35 @@ class RealTIPRandomEnv(RealTIPEnv):
         term = np.array([r_ep, r_ev, r_jp, r_jv, r_ja, torque, torque_smooth])
         # reward = np.dot(weight, term) 
         if (abs(obs[0] - 1.5708) >= 0.7854) or (abs(obs[1]) >= 1.9) or (abs(obs[2]) >= 1.9):  # motor pos restriction
-            reward = - 0.1
+            reward = -1
         else:
             reward = np.dot(weight, term)
-        print(term)
+        # print(term, reward)
 
         return reward
     
     def cal_isdone(self, obs):
         isdone = False
         if (
-            # (abs(obs[0] - 1.5708) >= 0.7854) or (abs(obs[1]) >= 1.9) or (abs(obs[2]) >= 1.9) or  # motor pos restriction
+            (abs(obs[0] - 1.5708) >= 0.7854) or (abs(obs[1]) >= 1.9) or (abs(obs[2]) >= 1.9) or  # motor pos restriction
             (abs(obs[6]) >= 0.4) or              # x offset check 
             (obs[7] <= 0.2) or                   # y height check
-            (abs(obs[0] - 1.5708) >= 1.5708) or  # rpy check
+            # (abs(obs[0] - 1.5708) >= 1.5708) or  # rpy check
             (self.time_step >= self.step_max)    # max step check
         ):   
             isdone = True
 
-            print()
             # disp pos error
-            # if (abs(obs[0] - 1.5708) >= 0.7854) :
-            #     print("joint0 exceeds position restriction!")
-            # elif (abs(obs[1]) >= 1.9):
-            #     print("joint1 exceeds position restriction!")
-            # elif (abs(obs[2]) >= 1.9):
-            #     print("joint2 exceeds position restriction!")
+            if (abs(obs[0] - 1.5708) >= 0.7854) :
+                print("joint0 exceeds position restriction!")
+            elif (abs(obs[1]) >= 1.9):
+                print("joint1 exceeds position restriction!")
+            elif (abs(obs[2]) >= 1.9):
+                print("joint2 exceeds position restriction!")
             
             # disp episode information
-            print('epi_step:', self.time_step, 
-                  '\nepi_reward:', self.epi_reward)
+            print('epi_step:', self.time_step, ', epi_reward:', self.epi_reward)
+            print('init pos: ', self._position)
 
         return isdone  
     
