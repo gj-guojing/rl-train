@@ -4,7 +4,7 @@ from utils.net import *
 from utils.registry import *
 from utils.model import *
 
-def eval(env, task_name, net_dim):
+def eval(env, task_name):
     """ Evaluates performance of trained model in sire.
 
     Args:
@@ -18,11 +18,10 @@ def eval(env, task_name, net_dim):
     step = 0
     
     # load trained model
-    trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
-    policy = Policy(trained_actor, env.observation_space_dim, net_dim)
-
-    # test with simulink
-    # action = [0, 0]  # 1 step delay
+    # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
+    # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
+    
+    policy = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
 
     # plot 
     t, r = [], []
@@ -31,14 +30,15 @@ def eval(env, task_name, net_dim):
 
     while not isdone:
         step += 1
-        action = policy.state_to_action(state)  # actor net forward propagation
-        # state, reward, isdone, truncated, info = env.step(action*np.random.uniform(0.5,1.5) + np.random.uniform(-0.2,0.2)) # random eval
+        # action = policy.state_to_action(state)  # actor net forward propagation
+        
+        # policy: tensor(1, 14) -> tensor(1, 2)
+        action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0] 
         state, reward, isdone, truncated, info = env.step(action)
 
-        # action = [-0.01, 0]
-        # print('\nstep: ', step)
-        # print('state: ', state)
-        # print('action: ', action)
+        print('\nstep: ', step)
+        print('state: ', state)
+        print('action: ', action)
 
         # print action
         r.append(reward)
@@ -188,7 +188,6 @@ def eval(env, task_name, net_dim):
 
 if __name__ == '__main__':
     # register env
-    env = env_registry('target', target=[0.2, 0.7])
-    task_name = '010622_target_[0.2,0.7]]'
-    net_dim = [64, 64]
-    eval(env, task_name, net_dim)
+    env = env_registry("real_tip_random")
+    task_name = "0515_retrain"
+    eval(env, task_name)

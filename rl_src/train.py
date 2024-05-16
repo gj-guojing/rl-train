@@ -1,5 +1,5 @@
 # import
-from stable_baselines3 import TD3, PPO
+from stable_baselines3 import TD3, PPO, SAC
 import argparse
 from eval import *
 
@@ -21,24 +21,38 @@ def main(args):
     else:    
         if args.load:
             # load rl model from saves
-            model = TD3.load('./saves/model/' + args.name + '.pkl', env)        
+            if args.algo == "TD3":
+                model = TD3.load('./saves/model/' + args.name + '.pkl', env)
+            elif args.algo == "SAC":
+                model = SAC.load('./saves/model/' + args.name + '.pkl', env)        
             model.learn(total_timesteps=args.step)
-            save_model(model, env.observation_space_dim, "0513_retrain")      
-            # save_model(model, env.observation_space_dim, '0324')                                                
+            save_model(model, args.algo, "0516_retrain")                                                      
         else:
             # define rl model
-            model = TD3(
-                "MlpPolicy", 
-                env=env,
-                policy_kwargs={"net_arch" : args.net},
-                verbose=1,
-                tensorboard_log='./logs',
-                device=args.device
-                # stats_window_size=100,
-                # learning_rate=args.lr
-            )
+            if args.algo == "TD3":
+                model = TD3(
+                    "MlpPolicy", 
+                    env=env,
+                    policy_kwargs={"net_arch" : args.net},
+                    verbose=1,
+                    tensorboard_log='./logs',
+                    device=args.device
+                    # stats_window_size=100,
+                    # learning_rate=args.lr
+                )
+            elif args.algo == "SAC":
+                model = SAC(
+                    "MlpPolicy", 
+                    env=env,
+                    policy_kwargs={"net_arch" : args.net},
+                    verbose=1,
+                    tensorboard_log='./logs',
+                    # device=args.device
+                    # stats_window_size=100,
+                    # learning_rate=args.lr
+                )
             model.learn(total_timesteps=args.step)
-            save_model(model, env.observation_space_dim, _task_name)
+            save_model(model, args.algo, _task_name)
 
 if __name__ == '__main__':
     # parse command line arguments
@@ -52,5 +66,6 @@ if __name__ == '__main__':
     parser.add_argument('--fs', type=int, default=25, help='step length (ms) of training')
     parser.add_argument('--net', nargs='+', type=int, default=[64, 64], help='network dimension')
     parser.add_argument('--lr', type=float, default=1e-3, help='learning rate')    
+    parser.add_argument('--algo', type=str, default='SAC', help='reinforcement learning algorithm')
     args = parser.parse_args()
     main(args)

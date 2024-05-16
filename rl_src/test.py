@@ -1,3 +1,4 @@
+# Only as test code, will not be called by other code of the project!
 # import
 import websocket as ws
 import numpy as np
@@ -121,5 +122,46 @@ def random_frame_skip():
         fs_list.append(np.around(np.random.normal(fs_mean, fs_std)))
     print({i: np.bincount(fs_list)[i] for i in range(0, len(np.bincount(fs_list)))})
 
+import torch as th
+
+class OnnxablePolicy(th.nn.Module):
+    def __init__(self, actor: th.nn.Module):
+        super().__init__()
+        self.actor = actor
+
+    def forward(self, observation: th.Tensor) -> th.Tensor:
+        # NOTE: You may have to postprocess (unnormalize) actions
+        # to the correct bounds (see commented code below)
+        return self.actor(observation, deterministic=True)  # SAC
+        return self.actor(observation)                      # TD3
+
+def model_to_traced_actor(task_name):
+    """ 05.16: Transforms saved model to traced actor
+    """
+    from stable_baselines3 import TD3, SAC
+    actor = th.load('./saves/actor/' + task_name + '.pt')   
+    model = SAC.load('./saves/model/' + task_name, device="cpu")
+    # model = TD3.load('./saves/model/' + task_name, device="cpu")
+    onnxable_model = OnnxablePolicy(model.policy.actor)
+
+    observation_size = model.observation_space.shape
+    dummy_input = th.randn(1, *observation_size)
+    traced_module = th.jit.trace(onnxable_model.eval(), dummy_input)
+    frozen_module = th.jit.freeze(traced_module)
+    frozen_module = th.jit.optimize_for_inference(frozen_module)
+    th.jit.save(frozen_module, './saves/traced_actor/' + task_name + '_traced.pt')
+    # print(model.actor)
+    dummy_input = th.randn(1, *observation_size)
+    loaded_module = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+    print(loaded_module(dummy_input))
+
+def eval_test():
+    a = np.array([1,1,1,1,1,1,1,1,1,1,1,1,1,1]).reshape(1,-1)
+    t = th.from_numpy(a).float()
+    print(t)
+    loaded_module = th.jit.load('./saves/traced_actor/0515_retrain_traced.pt')
+    print(loaded_module(t))
+
 if __name__ == "__main__":
-    random_frame_skip()
+    # model_to_traced_actor('0510_retrain')
+    eval_test()

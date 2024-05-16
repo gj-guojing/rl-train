@@ -81,7 +81,7 @@ class RealEnv(gym.Env):
         """
         self.time_step = 0
         self.epi_reward = 0
-        obs_list = np.array(self.rws.sendCmd(cmd(reset=1), success_callback_new)).astype(np.float32)  # reset sire
+        obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=1), success_callback_new)).astype(np.float32)  # reset sire
         # re-organize order of obs
         obs = [*obs_list, 0, 0]
 

@@ -1,8 +1,9 @@
 # import
 import numpy as np
-import torch
+import torch as th
+from stable_baselines3 import TD3, SAC
 
-class ActorMLP(torch.nn.Module):
+class ActorMLP(th.nn.Module):
     """ Inherits torch.nn.Module to define an actor multilayer perceptron.
 
     Args:
@@ -16,12 +17,12 @@ class ActorMLP(torch.nn.Module):
             net_dim (int): dimension of net layers
         """
         super(ActorMLP, self).__init__()
-        self.fc1 = torch.nn.Linear(observation_space_dim, net_dim[0])
-        self.relu1 = torch.nn.ReLU()
-        self.fc2 = torch.nn.Linear(net_dim[0], net_dim[1])
-        self.relu2 = torch.nn.ReLU()
-        self.fc3 = torch.nn.Linear(net_dim[1], 2)
-        self.tanh = torch.nn.Tanh()
+        self.fc1 = th.nn.Linear(observation_space_dim, net_dim[0])
+        self.relu1 = th.nn.ReLU()
+        self.fc2 = th.nn.Linear(net_dim[0], net_dim[1])
+        self.relu2 = th.nn.ReLU()
+        self.fc3 = th.nn.Linear(net_dim[1], 2)
+        self.tanh = th.nn.Tanh()
 
     def forward(self, x):
         """ Implements forward propagation of ActorMLP.
@@ -32,7 +33,7 @@ class ActorMLP(torch.nn.Module):
         Returns:
             x (np.array): output of ActorMLP
         """
-        x = torch.from_numpy(x).float()  # numpy to torch tensor
+        x = th.from_numpy(x).float()  # numpy to torch tensor
         x = self.fc1(x)
         x = self.relu1(x)
         x = self.fc2(x)
@@ -80,7 +81,56 @@ class Policy():
 
         return action
 
-def save_model(model, observation_space_dim, task_name):
+class OnnxableSAC(th.nn.Module):
+    def __init__(self, actor: th.nn.Module):
+        super().__init__()
+        self.actor = actor
+
+    def forward(self, observation: th.Tensor) -> th.Tensor:
+        # NOTE: You may have to postprocess (unnormalize) actions
+        # to the correct bounds (see commented code below)
+        return self.actor(observation, deterministic=True)  # SAC
+    
+class OnnxableTD3(th.nn.Module):
+    def __init__(self, actor: th.nn.Module):
+        super().__init__()
+        self.actor = actor
+
+    def forward(self, observation: th.Tensor) -> th.Tensor:
+        # NOTE: You may have to postprocess (unnormalize) actions
+        # to the correct bounds (see commented code below)
+        return self.actor(observation)                      # TD3
+
+def get_onnxable_model(model, algo):
+    if algo == "SAC":
+        return OnnxableSAC(model.policy.actor)
+    elif algo == "TD3":
+        return OnnxableTD3(model.policy.actor)
+
+def model_to_traced_actor(task_name, algo):
+    if algo == "SAC":
+        model = SAC.load('./saves/model/' + task_name, device="cpu")
+    elif algo == "TD3":
+        model = TD3.load('./saves/model/' + task_name, device="cpu")
+  
+    # transfer model to traced module
+    onnxable_model = get_onnxable_model(model, algo)
+    observation_size = model.observation_space.shape
+    dummy_input = th.randn(1, *observation_size)
+    traced_module = th.jit.trace(onnxable_model.eval(), dummy_input)
+    frozen_module = th.jit.freeze(traced_module)
+    frozen_module = th.jit.optimize_for_inference(frozen_module)
+
+    # save traced model
+    th.jit.save(frozen_module, './saves/traced_actor/' + task_name + '_traced.pt')
+
+    # print(model.actor)
+    dummy_input = th.randn(1, *observation_size)
+    loaded_module = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+    print("test output: ", loaded_module(dummy_input))
+    print("transfer model to traced actor successfully!")
+
+def save_model(model, algo, task_name):
     """ Saves model after training.
 
     Args:
@@ -93,12 +143,20 @@ def save_model(model, observation_space_dim, task_name):
     model.save('./saves/model/' + task_name)
     model.actor.save('./saves/actor/'+ task_name + '.pt')
 
-    # save jit.trace model to be loaded by c++
-    example = torch.randn(1, observation_space_dim)  # set example of trace
-    traced_actor = torch.jit.trace(model.actor, example)
-    traced_actor.save('./saves/actor/'+ task_name + '_traced.pt')
+    # ````````````old implement````````````(not stable)
+    # # save jit.trace model to be loaded by c++
+    # example = th.randn(1, observation_space_dim)  # set example of trace
+    # traced_actor = th.jit.trace(model.actor, example)
+    # traced_actor.save('./saves/actor/'+ task_name + '_traced.pt')
 
+    # ````````````new implement````````````
+    # transfer model to traced actor
+    model_to_traced_actor(task_name, algo)
+    
     # save last task name
     with open('./saves/task_name.txt', 'a') as f:
         f.write(task_name)
         f.write('\n')
+
+if __name__ == "__main__":
+    model_to_traced_actor(task_name="0511_retrain", algo="TD3")
