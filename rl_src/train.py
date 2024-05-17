@@ -15,7 +15,7 @@ def main(args):
 
     # evaluation mode
     if args.eval:
-        eval(env, args.name, args.net)
+        eval(env, args.name)
 
     # training mode
     else:    
@@ -26,7 +26,9 @@ def main(args):
             elif args.algo == "SAC":
                 model = SAC.load('./saves/model/' + args.name + '.pkl', env)        
             model.learn(total_timesteps=args.step)
-            save_model(model, args.algo, "0516_retrain")                                                      
+            #save
+            print("training complete, start saving......")
+            save_model(model, "0516_retrain", args.algo)                                                      
         else:
             # define rl model
             if args.algo == "TD3":
@@ -52,19 +54,21 @@ def main(args):
                     # learning_rate=args.lr
                 )
             model.learn(total_timesteps=args.step)
-            save_model(model, args.algo, _task_name)
+            # save
+            print("training complete, start saving......")
+            save_model(model, _task_name, args.algo)
 
 if __name__ == '__main__':
     # parse command line arguments
     parser = argparse.ArgumentParser()
-    parser.add_argument('--eval', type=bool, default=False, help='evaluating trained model')
-    parser.add_argument('--load', type=bool, default=False, help='training with trained model')
+    parser.add_argument('--eval', action="store_true", default=False, help='evaluating trained model')
+    parser.add_argument('--load', action="store_true", default=False, help='training with trained model')
     parser.add_argument('--name', type=str, default='', help='task name')
-    parser.add_argument('--task', type=str, default='traj', help='training task')
+    parser.add_argument('--task', type=str, default='real_tip_random', help='training task')
     parser.add_argument('--device', type=str, default='cpu', help='training device')
     parser.add_argument('--step', type=int, default=1000000, help='total number of training steps')
     parser.add_argument('--fs', type=int, default=25, help='step length (ms) of training')
-    parser.add_argument('--net', nargs='+', type=int, default=[64, 64], help='network dimension')
+    parser.add_argument('--net', nargs='+', type=int, default=[256, 256], help='network dimension')
     parser.add_argument('--lr', type=float, default=1e-3, help='learning rate')    
     parser.add_argument('--algo', type=str, default='SAC', help='reinforcement learning algorithm')
     args = parser.parse_args()

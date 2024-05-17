@@ -1,9 +1,9 @@
 # import
 import numpy as np
-from envs.real_tip import RealTIPEnv
+from envs.real_tip import RealEnv
 from utils.cmd import *
 
-class RealTIPRandomEnv(RealTIPEnv):
+class RealTIPRandomEnv(RealEnv):
     def __init__(self, render_mode=None):
         super().__init__(render_mode)
        
@@ -21,6 +21,7 @@ class RealTIPRandomEnv(RealTIPEnv):
         self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
         # self._position = [0, 0, 0]
 
+        # reset = {1: without randomization; 2: with randomization}
         obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=1, position=self._position), success_callback_new)).astype(np.float32)  # reset sire
         obs = [*obs_list, 0, 0]
         state = np.array(obs).astype(np.float32)
