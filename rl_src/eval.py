@@ -16,7 +16,7 @@ def eval(env, task_name):
     isdone = False 
     score = 0
     step = 0
-    
+
     # load trained model
     # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
     # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
@@ -36,9 +36,9 @@ def eval(env, task_name):
         action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0] 
         state, reward, isdone, truncated, info = env.step(action)
 
-        print('\nstep: ', step)
-        print('state: ', state)
-        print('action: ', action)
+        # print('\nstep: ', step)
+        # print('state: ', state)
+        # print('action: ', action)
 
         # print action
         r.append(reward)

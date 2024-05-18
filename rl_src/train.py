@@ -19,16 +19,16 @@ def main(args):
 
     # training mode
     else:    
-        if args.load:
+        if args.load != '':
             # load rl model from saves
             if args.algo == "TD3":
-                model = TD3.load('./saves/model/' + args.name + '.pkl', env)
+                model = TD3.load('./saves/model/' + args.load + '.pkl', env)
             elif args.algo == "SAC":
-                model = SAC.load('./saves/model/' + args.name + '.pkl', env)        
+                model = SAC.load('./saves/model/' + args.load + '.pkl', env)        
             model.learn(total_timesteps=args.step)
             #save
             print("training complete, start saving......")
-            save_model(model, "0516_retrain", args.algo)                                                      
+            save_model(model, _task_name, args.algo)                                                      
         else:
             # define rl model
             if args.algo == "TD3":
@@ -62,7 +62,7 @@ if __name__ == '__main__':
     # parse command line arguments
     parser = argparse.ArgumentParser()
     parser.add_argument('--eval', action="store_true", default=False, help='evaluating trained model')
-    parser.add_argument('--load', action="store_true", default=False, help='training with trained model')
+    parser.add_argument('--load', type=str, default='', help='training with trained model')
     parser.add_argument('--name', type=str, default='', help='task name')
     parser.add_argument('--task', type=str, default='real_tip_random', help='training task')
     parser.add_argument('--device', type=str, default='cpu', help='training device')

@@ -18,14 +18,15 @@ class RealTIPRandomEnv(RealEnv):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
+        self._position = [np.random.uniform(-0.1, 0.1), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
         # self._position = [0, 0, 0]
 
         # reset = {1: without randomization; 2: with randomization}
-        obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=1, position=self._position), success_callback_new)).astype(np.float32)  # reset sire
+        obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=2, position=self._position), success_callback_new)).astype(np.float32)  # reset sire
         obs = [*obs_list, 0, 0]
         state = np.array(obs).astype(np.float32)
-        self.obs_last = state
+        self.obs_last = state   
+        print('init_pos: ', self._position)
 
         return state, {}
     
@@ -34,7 +35,7 @@ class RealTIPRandomEnv(RealEnv):
         r_ev = np.exp(- 0.2 * max(obs[9]**2, obs[10]**2)) 
         r_jp = np.exp(- 1 * max((obs[0] - 1.5708)**2, obs[1]**2, obs[2]**2))
         r_jv = np.exp(- 0.01 * max(obs[3]**2, obs[4]**2, obs[5]**2))  # 0.01
-        r_ja = np.exp(- 0.00001 * max(((obs[4] - self.obs_last[4]) / self.dt)**2, ((obs[5] - self.obs_last[5]) / self.dt)**2))  # 0.00001
+        r_ja = np.exp(- 0.00001 * max(((obs[4] - self.obs_last[4]) / self.dt)**2, ((obs[5] - self.obs_last[5]) / self.dt)**2))  
         torque = 1 - 1 * max(action[0]**2, action[1]**2)
         torque_smooth = 1 - 1 * max((action[0] - self.obs_last[12])**2, (action[1] - self.obs_last[13])**2)
 
@@ -70,7 +71,6 @@ class RealTIPRandomEnv(RealEnv):
             
             # disp episode information
             print('epi_step:', self.time_step, ', epi_reward:', self.epi_reward)
-            # print('init pos: ', self._position)
 
         return isdone  
     

@@ -66,7 +66,7 @@ def cmd(action=[0, 0], step=25, reset=0, delay=0, position=[0, 0, 0]):
     cmd = "sim_act -a={%f,%f} -s=%d -r=%f" % (*action, step, reset)   
     if delay != 0:
         cmd += " -d=%f" % (delay)
-    if (reset == 1) and (position != [0, 0, 0]):
+    if (reset > 0) and (position != [0, 0, 0]):
         cmd += " -p={%f,%f,%f}" % (position[0], position[1], position[2])
     # print(cmd)
 

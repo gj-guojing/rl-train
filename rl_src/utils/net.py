@@ -111,7 +111,7 @@ def get_onnxable_model(model, algo):
         return OnnxableTD3(model.policy.actor)
 
 def model_to_traced_actor(task_name, algo):
-    """ Transfers saved model to traced actor
+    """ Transfers saved model to traced actor.
 
     Args:
         algo (str): reinforcement learning algorithm

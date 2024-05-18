@@ -133,13 +133,12 @@ class OnnxablePolicy(th.nn.Module):
         # NOTE: You may have to postprocess (unnormalize) actions
         # to the correct bounds (see commented code below)
         return self.actor(observation, deterministic=True)  # SAC
-        return self.actor(observation)                      # TD3
+        # return self.actor(observation)                      # TD3
 
 def model_to_traced_actor(task_name):
     """ 05.16: Transforms saved model to traced actor
     """
     from stable_baselines3 import TD3, SAC
-    actor = th.load('./saves/actor/' + task_name + '.pt')   
     model = SAC.load('./saves/model/' + task_name, device="cpu")
     # model = TD3.load('./saves/model/' + task_name, device="cpu")
     onnxable_model = OnnxablePolicy(model.policy.actor)
