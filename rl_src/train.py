@@ -14,8 +14,8 @@ def main(args):
     save_json(args, _task_name)
 
     # evaluation mode
-    if args.eval:
-        eval(env, args.name)
+    if args.eval != '':
+        eval(env, args.eval)
 
     # training mode
     else:    
@@ -61,9 +61,9 @@ def main(args):
 if __name__ == '__main__':
     # parse command line arguments
     parser = argparse.ArgumentParser()
-    parser.add_argument('--eval', action="store_true", default=False, help='evaluating trained model')
-    parser.add_argument('--load', type=str, default='', help='training with trained model')
-    parser.add_argument('--name', type=str, default='', help='task name')
+    parser.add_argument('--eval', type=str, default='', help='name of evaluating model')
+    parser.add_argument('--load', type=str, default='', help='name of loaded model')
+    parser.add_argument('--name', type=str, default='', help='name of task name')
     parser.add_argument('--task', type=str, default='real_tip_random', help='training task')
     parser.add_argument('--device', type=str, default='cpu', help='training device')
     parser.add_argument('--step', type=int, default=1000000, help='total number of training steps')
