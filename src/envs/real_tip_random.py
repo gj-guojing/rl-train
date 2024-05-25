@@ -6,6 +6,8 @@ from utils.cmd import *
 class RealTIPRandomEnv(RealEnv):
     def __init__(self, render_mode=None):
         super().__init__(render_mode)
+        # weight of reward
+        self.weight = np.array([0.05, 0.15, 0.05, 0.25, 0.1, 0.2, 0.2])
        
     def make(self, frame_skip=25, render_mode=False):
         super().make(frame_skip, render_mode)
@@ -39,13 +41,12 @@ class RealTIPRandomEnv(RealEnv):
         torque = 1 - 1 * max(action[0]**2, action[1]**2)
         torque_smooth = 1 - 1 * max((action[0] - self.obs_last[12])**2, (action[1] - self.obs_last[13])**2)
 
-        weight = np.array([0.05, 0.15, 0.05, 0.25, 0.1, 0.2, 0.2])
         term = np.array([r_ep, r_ev, r_jp, r_jv, r_ja, torque, torque_smooth])
         # reward = np.dot(weight, term) 
         if (abs(obs[0] - 1.5708) >= 0.7854) or (abs(obs[1]) >= 1.9) or (abs(obs[2]) >= 1.9):  # motor pos restriction
             reward = -1
         else:
-            reward = np.dot(weight, term)
+            reward = np.dot(self.weight, term)
         # print(term, reward)
 
         return reward

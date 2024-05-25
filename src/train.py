@@ -1,5 +1,5 @@
 # import
-from stable_baselines3 import TD3, PPO, SAC
+from algos import TD3, PPO, SAC
 import argparse
 from eval import *
 

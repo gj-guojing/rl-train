@@ -1,10 +1,5 @@
 # import
-from envs.base import BaseEnv
-from envs.target import TargetEnv
-from envs.traj import TrajectoryEnv
-from envs.real_target import RealTargetEnv
-from envs.real_tip import RealTIPEnv
-from envs.real_tip_random import RealTIPRandomEnv
+from envs import *
 from datetime import datetime
 import json
 
@@ -51,8 +46,20 @@ def save_json(args, task_name):
     info_dict['time'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     info_dict.update(vars(args))
     info_dict['name'] = task_name
+    if args.task == 'real_tip_random':
+        info_dict['weight'] = RealTIPRandomEnv().weight.tolist()
     info_json = json.dumps(info_dict, indent=4)
     print(info_json)
-    with open('./saves/task_history.json', 'a') as f:
-        f.write(info_json)
-        f.write(',\n')
+         
+    with open('./saves/task_history.json', 'rb+') as f:
+        try:
+            # delete last character
+            f.seek(-1,2)
+            f.truncate()
+            # write
+            with open('./saves/task_history.json', 'a') as f:
+                f.write(',\n' + info_json + ']')
+        except:
+            # new write
+            with open('./saves/task_history.json', 'a') as f:
+                f.write('[' + info_json + ']')

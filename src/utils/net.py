@@ -1,7 +1,7 @@
 # import
 import numpy as np
 import torch as th
-from stable_baselines3 import TD3, SAC
+from algos import TD3, SAC
 
 class ActorMLP(th.nn.Module):
     """ Inherits torch.nn.Module to define an actor multilayer perceptron.

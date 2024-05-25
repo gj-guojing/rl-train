@@ -2,14 +2,10 @@
 # import
 import websocket as ws
 import numpy as np
-from stable_baselines3.common.env_checker import check_env 
+from algos.common.env_checker import check_env 
 import torch
 
-from envs.base import BaseEnv
-from envs.traj import TrajectoryEnv
-from envs.real import RealEnv
-from envs.real_target import RealTargetEnv
-
+from envs import *
 from utils.cmd import *
 from utils.plan import Trajectory
 from utils.registry import *
