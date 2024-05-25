@@ -18,9 +18,9 @@ train:
 ```
 conda activate rlenv
 cd .\rl_src
-python train.py --task TASK --task_name TASK_NAME --step_num STEP_NUM
+python train.py --task TASK --TASK_NAME --step STEP
 ```
 eval:
 ```
-python train.py --task TASK --task_name TASK_NAME --iseval True 
+python train.py --eval TASK_NAME
 ```

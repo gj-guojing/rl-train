@@ -113,7 +113,7 @@ def list_files_in_directory():
             f.write(file_name + '\n')
 
 def random_frame_skip():
-    """ 03.18: Randomizes frame skip
+    """ 03.18: Randomizes frame skip.
     """
     fs_mean = 25
     fs_std = 1
@@ -136,7 +136,7 @@ class OnnxablePolicy(th.nn.Module):
         # return self.actor(observation)                      # TD3
 
 def model_to_traced_actor(task_name):
-    """ 05.16: Transforms saved model to traced actor
+    """ 05.16: Transforms saved model to traced actor.
     """
     from stable_baselines3 import TD3, SAC
     model = SAC.load('./saves/model/' + task_name, device="cpu")
@@ -155,8 +155,10 @@ def model_to_traced_actor(task_name):
     print(loaded_module(dummy_input))
 
 def eval_test():
-    a = np.array([1,1,1,1,1,1,1,1,1,1,1,1,1,1]).reshape(1,-1)
-    t = th.from_numpy(a).float()
+    """ 0524: Tests policy forward. 
+    """
+    s = np.array([1,1,1,1,1,1,1,1,1,1,1,1,1,1]).reshape(1,-1)
+    t = th.from_numpy(s).float()
     print(t)
     loaded_module = th.jit.load('./saves/traced_actor/0515_retrain_traced.pt')
     print(loaded_module(t))

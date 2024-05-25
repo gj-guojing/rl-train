@@ -71,5 +71,6 @@ if __name__ == '__main__':
     parser.add_argument('--net', nargs='+', type=int, default=[256, 256], help='network dimension')
     parser.add_argument('--lr', type=float, default=1e-3, help='learning rate')    
     parser.add_argument('--algo', type=str, default='SAC', help='reinforcement learning algorithm')
+    parser.add_argument('--info', type=str, help='information about training')
     args = parser.parse_args()
     main(args)
