@@ -6,15 +6,15 @@ import numpy as np
 import torch as th
 from gymnasium import spaces
 
-from stable_baselines3.common.preprocessing import get_action_dim, get_obs_shape
-from stable_baselines3.common.type_aliases import (
+from algos.common.preprocessing import get_action_dim, get_obs_shape
+from algos.common.type_aliases import (
     DictReplayBufferSamples,
     DictRolloutBufferSamples,
     ReplayBufferSamples,
     RolloutBufferSamples,
 )
-from stable_baselines3.common.utils import get_device
-from stable_baselines3.common.vec_env import VecNormalize
+from algos.common.utils import get_device
+from algos.common.vec_env import VecNormalize
 
 try:
     # Check memory used by replay buffer when possible

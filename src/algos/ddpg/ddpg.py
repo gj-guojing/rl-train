@@ -2,11 +2,11 @@ from typing import Any, Dict, Optional, Tuple, Type, TypeVar, Union
 
 import torch as th
 
-from stable_baselines3.common.buffers import ReplayBuffer
-from stable_baselines3.common.noise import ActionNoise
-from stable_baselines3.common.type_aliases import GymEnv, MaybeCallback, Schedule
-from stable_baselines3.td3.policies import TD3Policy
-from stable_baselines3.td3.td3 import TD3
+from algos.common.buffers import ReplayBuffer
+from algos.common.noise import ActionNoise
+from algos.common.type_aliases import GymEnv, MaybeCallback, Schedule
+from algos.td3.policies import TD3Policy
+from algos.td3.td3 import TD3
 
 SelfDDPG = TypeVar("SelfDDPG", bound="DDPG")
 

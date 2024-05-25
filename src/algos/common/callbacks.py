@@ -6,7 +6,7 @@ from typing import Any, Callable, Dict, List, Optional, Union
 import gymnasium as gym
 import numpy as np
 
-from stable_baselines3.common.logger import Logger
+from algos.common.logger import Logger
 
 try:
     from tqdm import TqdmExperimentalWarning
@@ -19,9 +19,9 @@ except ImportError:
     # if the progress bar is used
     tqdm = None
 
-from stable_baselines3.common import base_class  # pytype: disable=pyi-error
-from stable_baselines3.common.evaluation import evaluate_policy
-from stable_baselines3.common.vec_env import DummyVecEnv, VecEnv, sync_envs_normalization
+from algos.common import base_class  # pytype: disable=pyi-error
+from algos.common.evaluation import evaluate_policy
+from algos.common.vec_env import DummyVecEnv, VecEnv, sync_envs_normalization
 
 
 class BaseCallback(ABC):

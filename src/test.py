@@ -134,7 +134,7 @@ class OnnxablePolicy(th.nn.Module):
 def model_to_traced_actor(task_name):
     """ 05.16: Transforms saved model to traced actor.
     """
-    from stable_baselines3 import TD3, SAC
+    from algos import TD3, SAC
     model = SAC.load('./saves/model/' + task_name, device="cpu")
     # model = TD3.load('./saves/model/' + task_name, device="cpu")
     onnxable_model = OnnxablePolicy(model.policy.actor)

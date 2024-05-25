@@ -6,13 +6,13 @@ import numpy as np
 import torch as th
 from gymnasium import spaces
 
-from stable_baselines3.common.base_class import BaseAlgorithm
-from stable_baselines3.common.buffers import DictRolloutBuffer, RolloutBuffer
-from stable_baselines3.common.callbacks import BaseCallback
-from stable_baselines3.common.policies import ActorCriticPolicy
-from stable_baselines3.common.type_aliases import GymEnv, MaybeCallback, Schedule
-from stable_baselines3.common.utils import obs_as_tensor, safe_mean
-from stable_baselines3.common.vec_env import VecEnv
+from algos.common.base_class import BaseAlgorithm
+from algos.common.buffers import DictRolloutBuffer, RolloutBuffer
+from algos.common.callbacks import BaseCallback
+from algos.common.policies import ActorCriticPolicy
+from algos.common.type_aliases import GymEnv, MaybeCallback, Schedule
+from algos.common.utils import obs_as_tensor, safe_mean
+from algos.common.vec_env import VecEnv
 
 SelfOnPolicyAlgorithm = TypeVar("SelfOnPolicyAlgorithm", bound="OnPolicyAlgorithm")
 

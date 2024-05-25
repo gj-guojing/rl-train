@@ -6,10 +6,10 @@ import numpy as np
 import torch as th
 from gymnasium import spaces
 
-from stable_baselines3.common.buffers import DictReplayBuffer
-from stable_baselines3.common.type_aliases import DictReplayBufferSamples, TensorDict
-from stable_baselines3.common.vec_env import VecEnv, VecNormalize
-from stable_baselines3.her.goal_selection_strategy import KEY_TO_GOAL_STRATEGY, GoalSelectionStrategy
+from algos.common.buffers import DictReplayBuffer
+from algos.common.type_aliases import DictReplayBufferSamples, TensorDict
+from algos.common.vec_env import VecEnv, VecNormalize
+from algos.her.goal_selection_strategy import KEY_TO_GOAL_STRATEGY, GoalSelectionStrategy
 
 
 class HerReplayBuffer(DictReplayBuffer):
