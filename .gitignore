@@ -17,6 +17,3 @@ build/
 
 # xml
 .xml
-
-# fig
-./src/figures
