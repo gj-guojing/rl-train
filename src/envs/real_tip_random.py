@@ -20,8 +20,8 @@ class RealTIPRandomEnv(RealEnv):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        # self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
-        self._position = [-0.519845, 1.8, 0.2]
+        self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
+        # self._position = [-0.519845, 1.8, 0.2]
 
         # reset = {1: without randomization; 2: with randomization}
         obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=2, position=self._position), success_callback_new)).astype(np.float32)  # reset sire
