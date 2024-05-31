@@ -478,6 +478,16 @@ class OffPolicyAlgorithm(BaseAlgorithm):
             infos,
         )
 
+        # symmetry
+        replay_buffer.add(
+            - self._last_original_obs,
+            - next_obs,
+            - buffer_action,
+            reward_,
+            dones,
+            infos,
+        )
+
         self._last_obs = new_obs
         # Save the unnormalized observation
         if self._vec_normalize_env is not None:
@@ -557,6 +567,10 @@ class OffPolicyAlgorithm(BaseAlgorithm):
 
             # Store data in replay buffer (normalized action and unnormalized observation)
             self._store_transition(replay_buffer, buffer_actions, new_obs, rewards, dones, infos)
+
+            # non_zero_buffers = np.where(self.replay_buffer.observations != 0)
+            # non_zero_buffer_count = len(np.unique(non_zero_buffers[0]))
+            # print(f"The number of non-zero buffers is: {non_zero_buffer_count}")
 
             self._update_current_progress_remaining(self.num_timesteps, self._total_timesteps)
 
