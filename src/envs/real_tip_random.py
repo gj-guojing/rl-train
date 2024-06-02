@@ -81,19 +81,19 @@ class RealTIPRandomEnv(RealEnv):
 
         # _action = self.torque * action
         # # randomize torque
-        _action = self.torque * action * np.random.uniform(0.8, 1.2)
+        _action = self.MAX_TORQUE * action * np.random.uniform(0.8, 1.2)
 
         # randomize fs
-        _frame_skip = np.round(np.random.normal(self.frame_skip, self.fs_std))  
+        # _frame_skip = np.round(np.random.normal(self.frame_skip, self.fs_std))  
         # print("frame skip:", _frame_skip)
 
         # randomize delay
-        _delay = np.random.randint(5, 10)
+        # _delay = np.random.randint(5, 10)
         # print("delay:", _delay)
 
         # # send msg with randomization
-        msg = self.rws.sendCmd(cmd(action=_action, step=_frame_skip, delay=_delay), success_callback_new)  # simu with sire
-        # msg = self.rws.sendCmd(cmd(action=_action, step=self.frame_skip), success_callback_new)  # simu with sire
+        # msg = self.rws.sendCmd(cmd(action=_action, step=_frame_skip, delay=_delay), success_callback_new)  # simu with sire
+        msg = self.rws.sendCmd(cmd(action=_action, step=self.frame_skip), success_callback_new)  # simu with sire
         
         # self.obs_ = [*msg, *action]  # dim=14
         # state = np.array([*self.obs_, *self.obs]).astype(np.float32)  # dim=28

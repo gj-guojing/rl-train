@@ -147,6 +147,7 @@ def save_model(model, task_name, algo):
         algo (str): reinforcement learning algorithm
         task_name (str): name of task (model)
     """  
+    print("training complete, start saving......")
     # save model and actor net
     model.save('./saves/model/' + task_name + '.pkl')
     model.save('./saves/model/' + task_name)

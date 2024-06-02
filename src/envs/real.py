@@ -43,7 +43,7 @@ class RealEnv(gym.Env):
         self.step_max = int(1000 * self.total_time / frame_skip)
         self.step_reward = 1  # to be modified
         # set max torque
-        self.torque = 10
+        self.MAX_TORQUE = 10
         # render
         if render_mode:
             self.render()

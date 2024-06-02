@@ -58,7 +58,7 @@ class RealTIPEnv(RealEnv):
     
     def step(self, action):
         self.time_step += 1
-        action_ = self.torque * action  # real torque
+        action_ = self.MAX_TORQUE * action  # real torque
         msg = self.rws.sendCmd(cmd(action_, self.frame_skip, 0), success_callback_new)  # simu with sire
         # self.obs_ = [*msg, *action]  # dim=14
         # state = np.array([*self.obs_, *self.obs]).astype(np.float32)  # dim=28
