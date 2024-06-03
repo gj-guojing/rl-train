@@ -1,7 +1,7 @@
 # import
 import numpy as np
 from envs.real import RealEnv
-from utils.cmd import *
+from utils.cmd import cmd, success_callback_new
 from utils.model import TIPModel
 
 class RealTargetEnv(RealEnv):

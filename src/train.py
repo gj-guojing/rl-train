@@ -62,9 +62,10 @@ def main(args):
                     verbose=1,
                     tensorboard_log='./logs',
                     device=args.device,
+                    stats_window_size=100,
                 )
             # train
-            model.learn(total_timesteps=args.step)
+            model.learn(total_timesteps=args.step, log_interval=4)
             # save
             save_model(model, TASK_NAME, args.algo)
 

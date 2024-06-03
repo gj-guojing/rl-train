@@ -1,7 +1,7 @@
 # import
 import numpy as np
 from envs.real import RealEnv
-from utils.cmd import *
+from utils.cmd import cmd, success_callback_new
 
 class RealTIPEnv(RealEnv):
     def __init__(self, render_mode=None):

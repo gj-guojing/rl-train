@@ -1,7 +1,7 @@
 # import
 import numpy as np
 from envs.base import BaseEnv
-from utils.cmd import *
+from utils.cmd import cmd, success_callback
 
 class TargetEnv(BaseEnv):  
     """ Inherits BaseEnv class.

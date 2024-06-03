@@ -5,6 +5,7 @@ from envs.real_tip import RealTIPEnv
 from envs.real_tip_random import RealTIPRandomEnv
 from envs.target import TargetEnv
 from envs.traj import TrajectoryEnv
+from envs.real_one_link import RealOneLinkEnv
 
 __all__ = [
     "BaseEnv",
@@ -14,4 +15,5 @@ __all__ = [
     "RealTIPRandomEnv",
     "TargetEnv",
     "TrajectoryEnv",
+    'RealOneLinkEnv'
 ]

@@ -32,6 +32,9 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
     elif task == 'real_tip_random':
         env = RealTIPRandomEnv()
         env.make(frame_skip=frame_skip)
+    elif task == 'real_one_link':
+        env = RealOneLinkEnv()
+        env.make(frame_skip=frame_skip)
     else:
         print('Invalid task')
     return env
@@ -47,7 +50,7 @@ def save_json(args, task_name):
     info_dict.update(vars(args))
     info_dict['name'] = task_name
     if args.task == 'real_tip_random':
-        info_dict['weight'] = RealTIPRandomEnv().weight.tolist()
+        info_dict['weight'] = RealTIPRandomEnv().WEIGHT.tolist()
     info_json = json.dumps(info_dict, indent=4)
     print(info_json)
          

@@ -72,6 +72,28 @@ def cmd(action=[0, 0], step=25, reset=0, delay=0, position=[0, 0, 0]):
 
     return cmd
 
+def cmd_one_link(action=[0], step=25, reset=0, delay=0, position=[0]):
+    """ Transfers number to command sent to sire.
+
+    Args:
+        action (list, optional): a. Defaults to [0, 0].
+        step (int, optional): s. Defaults to 25.
+        reset (int, optional): r. Defaults to 0.
+        delay (int, optional): d. Defaults to 0.
+        position (list, optional): p. Defaults to [0, 0, 0].
+
+    Returns:
+        cmd (str): command sent to sire
+    """
+    cmd = "sim_act -a={%f} -s=%d -r=%f" % (*action, step, reset)   
+    if delay != 0:
+        cmd += " -d=%f" % (delay)
+    if (reset > 0) and (position != [0]):
+        cmd += " -p={%f}" % (position[0])
+    # print(cmd)
+
+    return cmd
+
 def success_callback(msg):
     """ Parses information returned from sire.
 
@@ -122,6 +144,28 @@ def success_callback_new(msg):
     gm_p = [general_motion_p[0], general_motion_p[1], general_motion_p[3]]
     gm_v = [general_motion_v[0], general_motion_v[1], general_motion_v[5]]
     obs_list = [joint_p, *motors_p, joint_v, *motors_v, *gm_p, *gm_v]
+    # print(obs_list)
+
+    return obs_list
+
+# obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
+def success_callback_one_link(msg):
+    """ Parses information returned from sire.
+
+    Args:
+        msg (str): observation in json format sent by sire
+
+    Returns:
+        obs_list (list): list of observation
+    """
+    # parse json string
+    data_dict = json.loads(msg.data.decode('utf-8'))
+    # print(data_dict)
+    # parse dict
+    motors_p = data_dict['motors_p']
+    motors_v = data_dict['motors_v']
+    # merge list of all obs
+    obs_list = [*motors_p, *motors_v]
     # print(obs_list)
 
     return obs_list

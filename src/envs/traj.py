@@ -1,7 +1,7 @@
 # import
 import numpy as np
 from envs.target import TargetEnv
-from utils.cmd import *
+from utils.cmd import cmd, success_callback
 from utils.plan import Trajectory
 
 class TrajectoryEnv(TargetEnv):
