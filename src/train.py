@@ -1,73 +1,50 @@
 # import
 from algos import TD3, PPO, SAC
 import argparse
-from eval import *
+from utils.registry import *
+from utils.net import save_model
+from eval import eval
 
 def main(args):
+
+    TARGET = [0, 0.725]
     # registry env
-    TARGET = [0,0.725]
     env = env_registry(args.task, frame_skip=args.fs, target=TARGET)
-    if args.name == '':
-        TASK_NAME = datetime.now().strftime('%m%d%H') + '_' + args.task + '_[' + str(TARGET[0]) + ',' + str(TARGET[1]) + ']' 
-    else:
-        TASK_NAME = args.name
-    save_json(args, TASK_NAME)
+    task_name = datetime.now().strftime('%m%d%H') + '_' + args.task + '_[' + str(TARGET[0]) + ',' + str(TARGET[1]) + ']' if args.task == '' else args.name
+    save_json(args, task_name)  # save args as json
 
     # evaluation mode
-    if args.eval != '':
-        eval(env, args.eval)
+    if args.eval:
+        eval().eval(env, args.eval)
 
     # training mode
-    else:    
-        if args.load != '':
-            # load rl model from saves
-            LOAD_PATH = './saves/model/' + args.load + '.pkl'
-            if args.algo == "TD3" or args.algo == "td3":
-                model = TD3.load(LOAD_PATH, env)
-            elif args.algo == "SAC" or args.algo == "sac":
-                model = SAC.load(LOAD_PATH, env)        
-            elif args.algo == "PPO" or args.algo == "ppo":
-                model = PPO.load(LOAD_PATH, env)
-            # train
-            model.learn(total_timesteps=args.step)
-            # save
-            save_model(model, TASK_NAME, args.algo)                                                      
+    else:
+        # define rl model
+        ALGORITHMS = {
+                "TD3": TD3, "td3": TD3,
+                "SAC": SAC, "sac": SAC,
+                "PPO": PPO, "ppo": PPO,
+            }
+        if args.load:
+            load_path = './saves/model/' + args.load + '.pkl'
+            # load trained model
+            model = ALGORITHMS[args.algo].load(
+                load_path, env
+            )                                               
         else:
             # define rl model
-            if args.algo == "TD3" or args.algo == "td3":
-                model = TD3(
-                    "MlpPolicy", 
-                    env=env,
-                    policy_kwargs={"net_arch": args.net},
-                    verbose=1,
-                    tensorboard_log='./logs',
-                    device=args.device,
-                    stats_window_size=100,
-                )
-            elif args.algo == "SAC" or args.algo == "sac":
-                model = SAC(
-                    "MlpPolicy", 
-                    env=env,
-                    policy_kwargs={"net_arch": args.net},
-                    verbose=1,
-                    tensorboard_log='./logs',
-                    device=args.device,
-                    stats_window_size=100,
-                )
-            elif args.algo == "PPO" or args.algo == "ppo":
-                model = PPO(
-                    "MlpPolicy", 
-                    env=env,
-                    policy_kwargs={"net_arch": args.net},
-                    verbose=1,
-                    tensorboard_log='./logs',
-                    device=args.device,
-                    stats_window_size=100,
-                )
-            # train
-            model.learn(total_timesteps=args.step, log_interval=4)
-            # save
-            save_model(model, TASK_NAME, args.algo)
+            model = ALGORITHMS[args.algo](
+                "MlpPolicy", 
+                env=env,
+                policy_kwargs={"net_arch": args.net},
+                verbose=1,
+                tensorboard_log='./logs',
+                device=args.device,
+                stats_window_size=args.window_size,
+            )
+        # train and save
+        model.learn(total_timesteps=args.step, log_interval=args.log_interval)
+        save_model(model, task_name, args.algo)
 
 if __name__ == '__main__':
     # parse command line arguments
@@ -83,5 +60,7 @@ if __name__ == '__main__':
     # parser.add_argument('--lr', type=float, default=1e-3, help='learning rate')    
     parser.add_argument('--algo', type=str, default='SAC', help='reinforcement learning algorithm')
     parser.add_argument('--info', type=str, help='information about training')
+    parser.add_argument('--window_size', type=int, default=100, help='window size for the rollout logging')
+    parser.add_argument('--log_interval', type=int, default=4, help='interval of logging information')
     args = parser.parse_args()
     main(args)

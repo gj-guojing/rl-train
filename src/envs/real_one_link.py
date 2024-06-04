@@ -19,7 +19,7 @@ class RealOneLinkEnv(gym.Env):
         """
         # dims    
         self.action_space_dim = 1
-        self.observation_space_dim = 3
+        self.observation_space_dim = 2
 
         # spaces
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
@@ -63,11 +63,13 @@ class RealOneLinkEnv(gym.Env):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        self._position = [np.random.uniform(-0.05, 0.05)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
+        # self._position = [np.random.uniform(-1, 1)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
+        self._position = [1.5] 
 
         obs_list = np.array(self.rws.sendCmd(cmd_one_link(step=self.frame_skip, reset=2, position=self._position), success_callback_one_link)).astype(np.float32)  # reset sire
         # re-organize order of obs
-        obs = [*obs_list, 0]
+        # obs = [*obs_list, 0]
+        obs = obs_list
         state = np.array(obs).astype(np.float32)
         print('init_pos: ', self._position)
 
@@ -83,10 +85,12 @@ class RealOneLinkEnv(gym.Env):
         Returns:
             reward (double): reward as a result of taking action
         """
-        r_p = np.exp(- (obs[0] - 0)**2)
-        r_v = np.exp(- (obs[1] - 0)**2)
+        # r_p = np.exp(- 5 * (obs[0] - 0)**2)
+        # r_v = np.exp(- 0.5 * (obs[1] - 0)**2)
+        r_p = abs(obs[0])
+        r_v = abs(obs[1])
         torque = 1 - action[0]**2
-        reward = 0.6 * r_p + 0.2 * r_v + 0.2 * torque
+        reward = self.step_reward - 0.5 * r_p - 0.01 * r_v - 0.5 * action[0] ** 2
         # print(reward)
          
         return reward
@@ -129,7 +133,8 @@ class RealOneLinkEnv(gym.Env):
         # TODO: add last action to the observation list:
         # can significantly improve the efficiency of training
         # WHY?
-        state = np.array([*msg, *action]).astype(np.float32)
+        # state = np.array([*msg, *action]).astype(np.float32)
+        state = np.array(msg).astype(np.float32)
         reward = self.cal_reward(state, action)
         self.epi_reward += reward
         isdone = self.cal_isdone(state)   

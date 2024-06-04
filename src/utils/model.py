@@ -1,7 +1,7 @@
 # import
 import numpy as np
-from scipy.optimize import fsolve
 import matplotlib.pyplot as plt
+from scipy.optimize import fsolve
 
 # end_yaw = q1 + q2 + q3
 # init: [q1, q2, q3] = [np.pi / 2, 0 deg, 0 deg], end_yaw = np.pi / 2

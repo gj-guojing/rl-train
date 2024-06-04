@@ -17,3 +17,6 @@ build/
 
 # xml
 .xml
+
+# test file
+test_output.ipynb

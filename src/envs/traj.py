@@ -1,7 +1,6 @@
 # import
 import numpy as np
 from envs.target import TargetEnv
-from utils.cmd import cmd, success_callback
 from utils.plan import Trajectory
 
 class TrajectoryEnv(TargetEnv):
@@ -51,6 +50,8 @@ class TrajectoryEnv(TargetEnv):
         self.end_traj_generator(_init=[0,1.2], _target=self.target)
     
     def set_rand_target(self):
+        """ Overrides super.set_rand_target method.
+        """
         return super().set_rand_target()
     
     def reset(self, seed=None):

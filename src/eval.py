@@ -1,140 +1,205 @@
 # import
+import numpy as np
 import matplotlib.pyplot as plt
-from utils.net import *
+import torch as th
 from utils.registry import *
-from utils.model import *
 
 # const
 TARGET = [0, 0.725, np.pi/2, 0, 0]
 
-def eval(env, task_name):
-    """ Evaluates performance of trained model in sire.
-
-    Args:
-        env (obj): instance of Env class
-        task_name (str): name of task
-        net_dim (list): dimension of net layers
+class eval():
+    """ Evaluates training model.
     """
-    state, info = env.reset()  # init state
-    isdone = False 
-    score = 0
-    step = 0
+    def __init__(self, env, task_name) -> None:
+        """ Initializes the evaluation class.
 
-    # load trained model
-    # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
-    # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
-    
-    policy = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+        Args:
+            env (environment): reinforcement learning environment
+            task_name (str): task name
+        """
+        self.env = env
+        self.task_name = task_name
+        pass
 
-    # plot 
-    t, r = [], []
-    s_list = []
-    a_list = []
+    def plot(self):
+        """ Plots the results of the evaluation.
+        """
+        s_list = np.array(self.s_list)
+        a_list = np.array(self.a_list)
+        t = self.t
+        r = self.r
+        plt.figure(figsize=(24,8))
 
-    while not isdone:
-        step += 1
-        # action = policy.state_to_action(state)  # actor net forward propagation
+        plt.subplot(241)
+        plt.plot(t, s_list[:,6])
+        plt.plot(t, s_list[:,7])
+        plt.axhline(y=TARGET[0], c='g', ls='--')  
+        plt.axhline(y=TARGET[1], c='r', ls='--')
+        plt.legend(['x', 'y', 'x_target', 'y_target'])
+        plt.xlabel('time (s)')
+        plt.ylabel('end position (m)')
+
+        plt.subplot(242)
+        plt.plot(t, s_list[:,9])
+        plt.plot(t, s_list[:,10])
+        plt.legend(['v_x', 'v_y'])
+        plt.ylim([-5,5])
+        plt.xlabel('time (s)')
+        plt.ylabel('end velocity (m/s)')
+
+        plt.subplot(243)
+        s_list_9 = [s_list[0,9], *s_list[:,9]]
+        s_list_10 = [s_list[0,10], *s_list[:,10]]
+        plt.plot(t, (s_list[:,9] - s_list_9[0:-1])/0.025)
+        plt.plot(t, (s_list[:,10] - s_list_10[0:-1])/0.025)
+        plt.legend(['a_x', 'a_y'])
+        # plt.ylim([-20,20])
+        plt.xlabel('time (s)')
+        plt.ylabel('end acceleration (m/s2)')
         
-        # policy: tensor(1, 14) -> tensor(1, 2)
-        action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0] 
-        state, reward, isdone, truncated, info = env.step(action)
+        plt.subplot(244)
+        plt.plot(t, a_list[:,0])
+        plt.plot(t, a_list[:,1])
+        plt.legend(['joint 1', 'joint 2'])
+        plt.ylim([-10,10])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint torque (Nm)')
 
-        # print('\nstep: ', step)
-        # print('state: ', state)
-        # print('action: ', action)
+        plt.subplot(245)
+        plt.plot(t, s_list[:,0])
+        plt.plot(t, s_list[:,1])
+        plt.plot(t, s_list[:,2])
+        plt.axhline(y=TARGET[2], c='g', ls='--')  
+        plt.axhline(y=TARGET[3], c='r', ls='--')
+        plt.legend(['joint 0', 'joint 1', 'joint 2', 'joint 0_target', 'joint 1_target', 'joint 2_target'])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint angle (rad)')
 
-        # print action
-        r.append(reward)
-        t.append(step * env.frame_skip / 1000)
-        s_list.append(state)
-        a_list.append(action * env.MAX_TORQUE)
+        plt.subplot(246)
+        plt.plot(t, s_list[:,3])
+        plt.plot(t, s_list[:,4])
+        plt.plot(t, s_list[:,5])
+        plt.legend(['joint 0', 'joint 1', 'joint 2'])
+        # plt.ylim([-20,20])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint velocity (rad/s)')
 
-        score += reward
+        plt.subplot(247)
+        s_list_3 = [s_list[0,3], *s_list[:,3]]
+        s_list_4 = [s_list[0,4], *s_list[:,4]]
+        s_list_5 = [s_list[0,5], *s_list[:,5]]
+        plt.plot(t, (s_list[:,3] - s_list_3[0:-1])/0.025)
+        plt.plot(t, (s_list[:,4] - s_list_4[0:-1])/0.025)
+        plt.plot(t, (s_list[:,5] - s_list_5[0:-1])/0.025)
+        plt.legend(['joint 0', 'joint 1', 'joint 2'])
+        # plt.ylim([-200,200])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint acceleration (rad/s2)')
 
-    # plot
-    s_list = np.array(s_list)
-    a_list = np.array(a_list)
-    plt.figure(figsize=(24,8))
+        plt.subplot(248)
+        plt.plot(t, r)
+        plt.xlabel('time (s)')
+        plt.ylabel('reward')
+        plt.ylim([0,1])
 
-    plt.subplot(241)
-    plt.plot(t, s_list[:,6])
-    plt.plot(t, s_list[:,7])
-    plt.axhline(y=TARGET[0], c='g', ls='--')  
-    plt.axhline(y=TARGET[1], c='r', ls='--')
-    plt.legend(['x', 'y', 'x_target', 'y_target'])
-    plt.xlabel('time (s)')
-    plt.ylabel('end position (m)')
-
-    plt.subplot(242)
-    plt.plot(t, s_list[:,9])
-    plt.plot(t, s_list[:,10])
-    plt.legend(['v_x', 'v_y'])
-    plt.ylim([-5,5])
-    plt.xlabel('time (s)')
-    plt.ylabel('end velocity (m/s)')
-
-    plt.subplot(243)
-    s_list_9 = [s_list[0,9], *s_list[:,9]]
-    s_list_10 = [s_list[0,10], *s_list[:,10]]
-    plt.plot(t, (s_list[:,9] - s_list_9[0:-1])/0.025)
-    plt.plot(t, (s_list[:,10] - s_list_10[0:-1])/0.025)
-    plt.legend(['a_x', 'a_y'])
-    # plt.ylim([-20,20])
-    plt.xlabel('time (s)')
-    plt.ylabel('end acceleration (m/s2)')
+        plt.savefig('./figures/' + self.task_name + '.png')
+        plt.show()
     
-    plt.subplot(244)
-    plt.plot(t, a_list[:,0])
-    plt.plot(t, a_list[:,1])
-    plt.legend(['joint 1', 'joint 2'])
-    plt.ylim([-10,10])
-    plt.xlabel('time (s)')
-    plt.ylabel('joint torque (Nm)')
+    def plot_one_link(self):
+        """ Plots the results of the one-link evaluation.
+        """
+        s_list = np.array(self.s_list)
+        a_list = np.array(self.a_list)
+        t = self.t
+        r = self.r
+        plt.figure(figsize=(12,8))
 
-    plt.subplot(245)
-    plt.plot(t, s_list[:,0])
-    plt.plot(t, s_list[:,1])
-    plt.plot(t, s_list[:,2])
-    plt.axhline(y=TARGET[2], c='g', ls='--')  
-    plt.axhline(y=TARGET[3], c='r', ls='--')
-    plt.legend(['joint 0', 'joint 1', 'joint 2', 'joint 0_target', 'joint 1_target', 'joint 2_target'])
-    plt.xlabel('time (s)')
-    plt.ylabel('joint angle (rad)')
+        plt.subplot(221)
+        plt.plot(t, a_list[:,0])
+        plt.legend(['joint 0'])
+        plt.ylim([-10,10])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint torque (Nm)')
 
-    plt.subplot(246)
-    plt.plot(t, s_list[:,3])
-    plt.plot(t, s_list[:,4])
-    plt.plot(t, s_list[:,5])
-    plt.legend(['joint 0', 'joint 1', 'joint 2'])
-    # plt.ylim([-20,20])
-    plt.xlabel('time (s)')
-    plt.ylabel('joint velocity (rad/s)')
+        plt.subplot(222)
+        plt.plot(t, s_list[:,0])
+        plt.axhline(y=0, c='g', ls='--')  
+        plt.legend(['joint 0'])
+        plt.ylim([-np.pi/2, np.pi/2])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint angle (rad)')
 
-    plt.subplot(247)
-    s_list_3 = [s_list[0,3], *s_list[:,3]]
-    s_list_4 = [s_list[0,4], *s_list[:,4]]
-    s_list_5 = [s_list[0,5], *s_list[:,5]]
-    plt.plot(t, (s_list[:,3] - s_list_3[0:-1])/0.025)
-    plt.plot(t, (s_list[:,4] - s_list_4[0:-1])/0.025)
-    plt.plot(t, (s_list[:,5] - s_list_5[0:-1])/0.025)
-    plt.legend(['joint 0', 'joint 1', 'joint 2'])
-    # plt.ylim([-200,200])
-    plt.xlabel('time (s)')
-    plt.ylabel('joint acceleration (rad/s2)')
+        plt.subplot(223)
+        plt.plot(t, s_list[:,1])
+        plt.legend(['joint 0'])
+        # plt.ylim([-20,20])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint velocity (rad/s)')
 
-    plt.subplot(248)
-    plt.plot(t, r)
-    plt.xlabel('time (s)')
-    plt.ylabel('reward')
-    plt.ylim([0,1])
+        plt.subplot(224)
+        plt.plot(t, r)
+        plt.xlabel('time (s)')
+        plt.ylabel('reward')
+        plt.ylim([0,1])
 
-    plt.savefig('./figures/' + task_name + '.png')
-    plt.show()
+        plt.savefig('./figures/' + self.task_name + '.png')
+        plt.show()
 
-    env.close()
+    def eval(self):
+        """ Evaluates performance of trained model in sire.
+
+        Args:
+            env (obj): instance of Env class
+            task_name (str): name of task
+            net_dim (list): dimension of net layers
+        """
+        self.t, self.r = [], []
+        self.s_list = []
+        self.a_list = []
+        env = self.env
+        task_name = self.task_name
+
+        state, info = env.reset()  # init state
+        isdone = False 
+        score = 0
+        step = 0
+
+        # load trained model
+        # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
+        # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
+        
+        policy = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+
+        while not isdone:
+            step += 1
+            # action = policy.state_to_action(state)  # actor net forward propagation
+            
+            # policy: tensor(1, 14) -> tensor(1, 2)
+            action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0] 
+            # action = np.array([- 1 * state[0] - 0.1 * state[1]])
+            # if action[0] > 1:
+            #     action[0] = 1.0
+            # print(action)
+            state, reward, isdone, truncated, info = env.step(action)
+
+            print('\nstep: ', step)
+            print('state: ', state)
+            print('action: ', action)
+
+            # print action
+            self.r.append(reward)
+            self.t.append(step * env.frame_skip / 1000)
+            self.s_list.append(state)
+            self.a_list.append(action * env.MAX_TORQUE)
+
+            score += reward
+
+        # plot
+        self.plot_one_link()
+        env.close()
 
 if __name__ == '__main__':
-    # register env
-    env = env_registry("real_tip_random")
-    task_name = "0515_retrain"
-    eval(env, task_name)
+    
+    env = env_registry("real_one_link")
+    task_name = "0604_2dim_retrain"
+    eval(env, task_name).eval()

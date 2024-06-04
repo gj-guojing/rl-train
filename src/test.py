@@ -151,7 +151,7 @@ def model_to_traced_actor(task_name):
     print(loaded_module(dummy_input))
 
 def eval_test():
-    """ 0524: Tests policy forward. 
+    """ 05.24: Tests policy forward. 
     """
     s = np.array([1,1,1,1,1,1,1,1,1,1,1,1,1,1]).reshape(1,-1)
     t = th.from_numpy(s).float()
