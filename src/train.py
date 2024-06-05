@@ -6,10 +6,9 @@ from utils.net import save_model
 from eval import eval
 
 def main(args):
-    TARGET = [0, 0.725]
     # registry env
     try:
-        env = env_registry(args.task, frame_skip=args.fs, target=TARGET)
+        env = env_registry(args.task, frame_skip=args.fs, target=args.target, init=args.init)
         task_name = datetime.now().strftime('%m%d%H') + '_' + args.task if args.name == '' else args.name
         save_json(args, task_name)  # save args as json
     except:
@@ -17,10 +16,10 @@ def main(args):
 
     # evaluation mode
     if args.eval:
-        try:
+        # try:
             eval(env, args.eval).eval()
-        except:
-            logging.error("invalid eval name")
+        # except:
+        #     logging.error("invalid eval name")
     # training mode
     else:
         ALGORITHMS = {"TD3": TD3, "td3": TD3, "SAC": SAC, "sac": SAC, "PPO": PPO, "ppo": PPO}      
@@ -66,7 +65,7 @@ if __name__ == '__main__':
     parser.add_argument('--info', type=str, help='information about training')
     parser.add_argument('--window_size', type=int, default=100, help='window size for the rollout logging')
     parser.add_argument('--log_interval', type=int, default=4, help='interval of logging information')
-    # TODO: add init_pos in env register
-    parser.add_argument('--init', type=list, default=None, help='initial position of each joint')
+    parser.add_argument('--init', nargs='+', type=int, default=None, help='initial position of each joint')
+    parser.add_argument('--target', nargs='+', type=int, default=[0, 0.725], help='target position of each joint')
     args = parser.parse_args()
     main(args)

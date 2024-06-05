@@ -27,7 +27,7 @@ class BaseEnv(gym.Env):
         # time
         self.total_time = 10
 
-    def make(self, frame_skip=25, render_mode=False):
+    def make(self, frame_skip=25, init=None, render_mode=False):
         """ Connects with sire and set parameters of dynamics simulation.
 
         Args:

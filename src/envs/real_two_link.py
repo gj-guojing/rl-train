@@ -27,7 +27,7 @@ class RealTwoLinkEnv(gym.Env):
         # time
         self.total_time = 5
 
-    def make(self, frame_skip=25, render_mode=False):
+    def make(self, frame_skip=25, init=None, render_mode=False):
         """ Connects with sire and set parameters of dynamics simulation.
 
         Args:
@@ -47,6 +47,8 @@ class RealTwoLinkEnv(gym.Env):
         # render
         if render_mode:
             self.render()
+        # set initial position
+        self.init = init
 
 # obs = [jp, jv, jf]
 
@@ -63,8 +65,8 @@ class RealTwoLinkEnv(gym.Env):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        self._position = [np.random.uniform(-np.pi/2, np.pi/2), np.random.uniform(-np.pi/2, np.pi/2)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
-        # self._position = [-np.pi/2, np.pi/2]
+        self._position = [np.random.uniform(-np.pi/2, np.pi/2), np.random.uniform(-np.pi/2, np.pi/2)] if self.init is None else self.init
+        # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
 
         obs_list = np.array(self.rws.sendCmd(cmd_two_link(step=self.frame_skip, reset=2, position=self._position), success_callback_12_link)).astype(np.float32)  # reset sire
         # re-organize order of obs

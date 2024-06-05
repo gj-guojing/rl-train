@@ -15,7 +15,7 @@ class RealTargetEnv(RealEnv):
         super().__init__(render_mode)
         self.stable_time = stable_time
 
-    def make(self, frame_skip=25, render_mode=False, target=None):
+    def make(self, frame_skip=25, init=None, render_mode=False, target=None):
         """ Connects with sire and set parameters of dynamics simulation.
 
         Args:
@@ -24,7 +24,7 @@ class RealTargetEnv(RealEnv):
             target (list, optional): given target of end. Defaults to None.
         """
         # superclass implement
-        super().make(frame_skip, render_mode)
+        super().make(frame_skip, init, render_mode)
         # set target
         if target != None:
             self.target = target

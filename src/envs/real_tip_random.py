@@ -10,10 +10,12 @@ class RealTIPRandomEnv(RealEnv):
         # self.WEIGHT = np.array([0.05, 0.15, 0.05, 0.25, 0.1, 0.2, 0.2])
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
        
-    def make(self, frame_skip=25, render_mode=False):
-        super().make(frame_skip, render_mode)
+    def make(self, frame_skip=25, init=None, render_mode=False):
+        super().make(frame_skip, init, render_mode)
         self.fs_std = 1
         self.dt = frame_skip / 1000
+        # set initial position
+        self.init = init
 
 # obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
     
@@ -21,8 +23,8 @@ class RealTIPRandomEnv(RealEnv):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
-        # self._position = [-0.519845, 1.8, 0.2]
+        self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)] if self.init is None else self.init
+        # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
 
         # reset = {1: without randomization; 2: with randomization}
         obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=2, position=self._position), success_callback_new)).astype(np.float32)  # reset sire

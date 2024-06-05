@@ -27,7 +27,7 @@ class TrajectoryEnv(TargetEnv):
 
         return self.traj
 
-    def make(self, frame_skip=25, render_mode=False, target=None):
+    def make(self, frame_skip=25, init=None, render_mode=False, target=None):
         """ Connects with sire and set parameters of dynamics simulation.
 
         Args:
@@ -36,7 +36,7 @@ class TrajectoryEnv(TargetEnv):
             target (list, optional): given target of end. Defaults to None.
         """
         # superclass implement
-        super().make(frame_skip, render_mode, target)
+        super().make(frame_skip, init, render_mode, target)
         # # set traj and target
         # self.trajectory = Trajectory(self.stable_time)
         # self.trajectory.set_target(target)

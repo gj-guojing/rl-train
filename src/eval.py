@@ -242,15 +242,16 @@ class eval():
             self.plot_one_link()
         elif "two_link" in self.task_name:
             self.plot_two_link()
-        try:
-            self.plot()
-        except:
-            print("invalid task name")
+        else:
+            try:
+                self.plot()
+            except:
+                print("invalid task name")
 
         env.close()
 
 if __name__ == '__main__':
     
     env = env_registry("real_two_link")
-    task_name = "0605_two_link"
+    task_name = "0605_two_link_1e6"
     eval(env, task_name).eval()

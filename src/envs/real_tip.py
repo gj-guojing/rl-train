@@ -7,8 +7,8 @@ class RealTIPEnv(RealEnv):
     def __init__(self, render_mode=None):
         super().__init__(render_mode)
 
-    def make(self, frame_skip=25, render_mode=False):
-        super().make(frame_skip, render_mode)
+    def make(self, frame_skip=25, init=None, render_mode=False):
+        super().make(frame_skip, init, render_mode)
     
     def reset(self, seed=None):
         # self.obs, _info = super().reset(seed)

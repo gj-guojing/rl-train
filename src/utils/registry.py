@@ -4,7 +4,7 @@ from datetime import datetime
 import json
 from utils.log import *
 
-def env_registry(task, frame_skip=25, target=[0.2, 1]):
+def env_registry(task, frame_skip=25, target=[0.2, 1], init=None):
     """ Registers reinforcement learning environment.
 
     Args:
@@ -29,15 +29,15 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
     }
     try:
         if task in env_tar:
-            env = env_tar[task]()
-            env.make(frame_skip=frame_skip)
+            _env = env_tar[task]()
+            _env.make(frame_skip=frame_skip, target=target, init=init)
         elif task in env_no_tar:
-            env = env_no_tar[task]()
-            env.make(frame_skip=frame_skip, target=target)
+            _env = env_no_tar[task]()
+            _env.make(frame_skip=frame_skip, init=init)
     except:
         logging.error("invalid env")
 
-    return env
+    return _env
 
 def save_json(args, task_name):
     """ Saves all information of Env and RL.
