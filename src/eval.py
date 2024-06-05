@@ -116,7 +116,7 @@ class eval():
 
         plt.subplot(221)
         plt.plot(t, a_list[:,0])
-        plt.legend(['joint 0'])
+        plt.legend(['joint 1'])
         plt.ylim([-10,10])
         plt.xlabel('time (s)')
         plt.ylabel('joint torque (Nm)')
@@ -124,14 +124,57 @@ class eval():
         plt.subplot(222)
         plt.plot(t, s_list[:,0])
         plt.axhline(y=0, c='g', ls='--')  
-        plt.legend(['joint 0'])
+        plt.legend(['joint 1'])
         plt.ylim([-np.pi/2, np.pi/2])
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
 
         plt.subplot(223)
         plt.plot(t, s_list[:,1])
-        plt.legend(['joint 0'])
+        plt.legend(['joint 1'])
+        # plt.ylim([-20,20])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint velocity (rad/s)')
+
+        plt.subplot(224)
+        plt.plot(t, r)
+        plt.xlabel('time (s)')
+        plt.ylabel('reward')
+        plt.ylim([0,1])
+
+        plt.savefig('./figures/' + self.task_name + '.png')
+        plt.show()
+
+    def plot_two_link(self):
+        """ Plots the results of the one-link evaluation.
+        """
+        s_list = np.array(self.s_list)
+        a_list = np.array(self.a_list)
+        t = self.t
+        r = self.r
+        plt.figure(figsize=(12,8))
+
+        plt.subplot(221)
+        plt.plot(t, a_list[:,0])
+        plt.plot(t, a_list[:,1])
+        plt.legend(['joint 1', 'joint 2'])
+        plt.ylim([-10,10])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint torque (Nm)')
+
+        plt.subplot(222)
+        plt.plot(t, s_list[:,0])
+        plt.plot(t, s_list[:,1])
+        plt.axhline(y=0, c='g', ls='--')  
+        plt.legend(['joint 1', 'joint 2'])
+        plt.ylim([-np.pi/2, np.pi/2])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint angle (rad)')
+
+        plt.subplot(223)
+        plt.plot(t, s_list[:,2])
+        plt.plot(t, s_list[:,3])
+        plt.legend(['joint 1', 'joint 2'])
         # plt.ylim([-20,20])
         plt.xlabel('time (s)')
         plt.ylabel('joint velocity (rad/s)')
@@ -195,7 +238,7 @@ class eval():
             score += reward
 
         # plot
-        self.plot_one_link()
+        self.plot_two_link()
         env.close()
 
 if __name__ == '__main__':

@@ -35,6 +35,9 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
     elif task == 'real_one_link':
         env = RealOneLinkEnv()
         env.make(frame_skip=frame_skip)
+    elif task == 'real_two_link':
+        env = RealTwoLinkEnv()
+        env.make(frame_skip=frame_skip)
     else:
         print('Invalid task')
     return env

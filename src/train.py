@@ -15,7 +15,7 @@ def main(args):
 
     # evaluation mode
     if args.eval:
-        eval().eval(env, args.eval)
+        eval(env, args.eval).eval()
 
     # training mode
     else:
