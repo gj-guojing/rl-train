@@ -2,6 +2,7 @@
 from envs import *
 from datetime import datetime
 import json
+from log import *
 
 def env_registry(task, frame_skip=25, target=[0.2, 1]):
     """ Registers reinforcement learning environment.
@@ -14,32 +15,28 @@ def env_registry(task, frame_skip=25, target=[0.2, 1]):
     Returns:
     env (obj): registered environment
     """
-    if task == 'balance':
-        env = BaseEnv()
-        env.make(frame_skip=frame_skip)
-    elif task == 'target':
-        env = TargetEnv()
-        env.make(frame_skip=frame_skip, target=target)
-    elif task == 'traj':
-        env = TrajectoryEnv()
-        env.make(frame_skip=frame_skip, target=target)
-    elif task == 'real_target':
-        env = RealTargetEnv()
-        env.make(frame_skip=frame_skip, target=target)
-    elif task == 'real_tip':
-        env = RealTIPEnv()
-        env.make(frame_skip=frame_skip)
-    elif task == 'real_tip_random':
-        env = RealTIPRandomEnv()
-        env.make(frame_skip=frame_skip)
-    elif task == 'real_one_link':
-        env = RealOneLinkEnv()
-        env.make(frame_skip=frame_skip)
-    elif task == 'real_two_link':
-        env = RealTwoLinkEnv()
-        env.make(frame_skip=frame_skip)
-    else:
-        print('Invalid task')
+    env_tar = {
+        'target': TargetEnv,
+        'traj': TrajectoryEnv,
+        'real_target': RealTargetEnv,
+    }
+    env_no_tar = {
+        'balance': BaseEnv,
+        'real_tip': RealTIPEnv,
+        'real_tip_random': RealTIPRandomEnv,
+        'real_one_link': RealOneLinkEnv,
+        'real_two_link': RealTwoLinkEnv,
+    }
+    try:
+        if task in env_tar:
+            env = env_tar[task]()
+            env.make(frame_skip=frame_skip)
+        elif task in env_no_tar:
+            env = env_no_tar[task]()
+            env.make(frame_skip=frame_skip, target=target)
+    except:
+        logging.error("invalid env")
+
     return env
 
 def save_json(args, task_name):

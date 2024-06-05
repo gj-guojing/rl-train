@@ -1,5 +1,4 @@
 # import
-import logging
 from algos import TD3, PPO, SAC
 import argparse
 from utils.registry import *
@@ -7,7 +6,6 @@ from utils.net import save_model
 from eval import eval
 
 def main(args):
-    logging.basicConfig(level=logging.INFO, format = '[%(levelname)s] (%(asctime)s) %(filename)s: %(message)s')
     TARGET = [0, 0.725]
     # registry env
     try:
@@ -69,6 +67,6 @@ if __name__ == '__main__':
     parser.add_argument('--window_size', type=int, default=100, help='window size for the rollout logging')
     parser.add_argument('--log_interval', type=int, default=4, help='interval of logging information')
     # TODO: add init_pos in env register
-    parser.add_argument('--init_pos', type=list, default=None, help='initial position of each joint')
+    parser.add_argument('--init', type=list, default=None, help='initial position of each joint')
     args = parser.parse_args()
     main(args)
