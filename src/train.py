@@ -16,10 +16,10 @@ def main(args):
 
     # evaluation mode
     if args.eval:
-        # try:
+        try:
             eval(env, args.eval).eval()
-        # except:
-        #     logging.error("invalid eval name")
+        except:
+            logging.error("invalid eval name")
     # training mode
     else:
         ALGORITHMS = {"TD3": TD3, "td3": TD3, "SAC": SAC, "sac": SAC, "PPO": PPO, "ppo": PPO}      

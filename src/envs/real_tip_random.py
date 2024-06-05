@@ -12,7 +12,7 @@ class RealTIPRandomEnv(RealEnv):
        
     def make(self, frame_skip=25, init=None, render_mode=False):
         super().make(frame_skip, init, render_mode)
-        self.fs_std = 1
+        self.fs_std = 2
         self.dt = frame_skip / 1000
         # set initial position
         self.init = init
@@ -78,28 +78,27 @@ class RealTIPRandomEnv(RealEnv):
         return isdone  
     
     def step(self, action):
-        ## TODO: randomize sensor data, torque and time step
+        # TODO: randomize sensor data, torque and time step
         self.time_step += 1
 
         # _action = self.torque * action
-        # # randomize torque
+        # randomize torque
         _action = self.MAX_TORQUE * action * np.random.uniform(0.8, 1.2)
-
         # randomize fs
-        # _frame_skip = np.round(np.random.normal(self.frame_skip, self.fs_std))  
-        # print("frame skip:", _frame_skip)
-
+        _frame_skip = np.round(np.random.normal(self.frame_skip, self.fs_std))  
         # randomize delay
-        # _delay = np.random.randint(5, 10)
-        # print("delay:", _delay)
-
-        # # send msg with randomization
-        # msg = self.rws.sendCmd(cmd(action=_action, step=_frame_skip, delay=_delay), success_callback_new)  # simu with sire
-        msg = self.rws.sendCmd(cmd(action=_action, step=self.frame_skip), success_callback_new)  # simu with sire
+        _delay = np.random.randint(0, 10)
+        # send msg with randomization
+        msg = self.rws.sendCmd(cmd(action=_action, step=_frame_skip, delay=_delay), success_callback_new)  # simu with sire
+        # msg = self.rws.sendCmd(cmd(action=_action, step=self.frame_skip), success_callback_new)  # simu with sire
         
         # self.obs_ = [*msg, *action]  # dim=14
         # state = np.array([*self.obs_, *self.obs]).astype(np.float32)  # dim=28
-        state = np.array([*msg, *action]).astype(np.float32)
+
+        #! 0605: modify action to _action in state
+        # state = np.array([*msg, *action]).astype(np.float32)
+        state = np.array([*msg, *_action]).astype(np.float32)
+        print(state)
         reward = self.cal_reward(state, action)
         self.epi_reward += reward
         isdone = self.cal_isdone(state)   
