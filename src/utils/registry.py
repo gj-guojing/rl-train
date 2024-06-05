@@ -2,7 +2,7 @@
 from envs import *
 from datetime import datetime
 import json
-from log import *
+from utils.log import *
 
 def env_registry(task, frame_skip=25, target=[0.2, 1]):
     """ Registers reinforcement learning environment.
