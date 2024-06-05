@@ -1,4 +1,5 @@
 # import
+import logging
 from algos import TD3, PPO, SAC
 import argparse
 from utils.registry import *
@@ -6,34 +7,39 @@ from utils.net import save_model
 from eval import eval
 
 def main(args):
-
+    logging.basicConfig(level=logging.INFO, format = '[%(levelname)s] (%(asctime)s) %(filename)s: %(message)s')
     TARGET = [0, 0.725]
     # registry env
-    env = env_registry(args.task, frame_skip=args.fs, target=TARGET)
-    task_name = datetime.now().strftime('%m%d%H') + '_' + args.task + '_[' + str(TARGET[0]) + ',' + str(TARGET[1]) + ']' if args.task == '' else args.name
-    save_json(args, task_name)  # save args as json
+    try:
+        env = env_registry(args.task, frame_skip=args.fs, target=TARGET)
+        task_name = datetime.now().strftime('%m%d%H') + '_' + args.task if args.name == '' else args.name
+        save_json(args, task_name)  # save args as json
+    except:
+        logging.error("invalid task")
 
     # evaluation mode
     if args.eval:
-        eval(env, args.eval).eval()
-
+        try:
+            eval(env, args.eval).eval()
+        except:
+            logging.error("invalid eval name")
     # training mode
     else:
-        # define rl model
-        ALGORITHMS = {
-                "TD3": TD3, "td3": TD3,
-                "SAC": SAC, "sac": SAC,
-                "PPO": PPO, "ppo": PPO,
-            }
+        ALGORITHMS = {"TD3": TD3, "td3": TD3, "SAC": SAC, "sac": SAC, "PPO": PPO, "ppo": PPO}      
+        try:
+            _algo = ALGORITHMS[args.algo]  # select algo
+        except:
+            logging.error("invalid algo")
+        # load a trained model
         if args.load:
-            load_path = './saves/model/' + args.load + '.pkl'
-            # load trained model
-            model = ALGORITHMS[args.algo].load(
-                load_path, env
-            )                                               
+            try:
+                load_path = './saves/model/' + args.load + '.pkl'
+                model = _algo.load(load_path, env)
+            except:
+                logging.error("invalid algo")
+        # define a new model
         else:
-            # define rl model
-            model = ALGORITHMS[args.algo](
+            model = _algo(
                 "MlpPolicy", 
                 env=env,
                 policy_kwargs={"net_arch": args.net},
@@ -57,10 +63,12 @@ if __name__ == '__main__':
     parser.add_argument('--step', type=int, default=1000000, help='total steps of training task')
     parser.add_argument('--fs', type=int, default=25, help='step length (ms) of training task')
     parser.add_argument('--net', nargs='+', type=int, default=[256, 256], help='network dimension')
-    # parser.add_argument('--lr', type=float, default=1e-3, help='learning rate')    
+    parser.add_argument('--lr', type=float, default=1e-3, help='learning rate')    
     parser.add_argument('--algo', type=str, default='SAC', help='reinforcement learning algorithm')
     parser.add_argument('--info', type=str, help='information about training')
     parser.add_argument('--window_size', type=int, default=100, help='window size for the rollout logging')
     parser.add_argument('--log_interval', type=int, default=4, help='interval of logging information')
+    # TODO: add init_pos in env register
+    parser.add_argument('--init_pos', type=list, default=None, help='initial position of each joint')
     args = parser.parse_args()
     main(args)

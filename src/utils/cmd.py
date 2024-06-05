@@ -48,7 +48,7 @@ class RobotSocket:
             obs = successCallback(Msg(self.websocket.recv()))
             return obs
         except:
-           print("send failed")
+            print("send failed")
 
 def cmd(action=[0, 0], step=25, reset=0, delay=0, position=[0, 0, 0]):
     """ Transfers number to command sent to sire.
@@ -94,7 +94,7 @@ def cmd_one_link(action=[0], step=25, reset=0, delay=0, position=[0]):
 
     return cmd
 
-def cmd_two_link(action=[0,0], step=25, reset=0, delay=0, position=[0]):
+def cmd_two_link(action=[0, 0], step=25, reset=0, delay=0, position=[0, 0]):
     """ Transfers number to command sent to sire.
 
     Args:
@@ -110,7 +110,7 @@ def cmd_two_link(action=[0,0], step=25, reset=0, delay=0, position=[0]):
     cmd = "sim_act -a={%f,%f} -s=%d -r=%f" % (*action, step, reset)   
     if delay != 0:
         cmd += " -d=%f" % (delay)
-    if (reset > 0) and (position != [0,0]):
+    if (reset > 0) and (position != [0, 0]):
         cmd += " -p={%f,%f}" % (position[0], position[1])
     # print(cmd)
 
@@ -171,7 +171,7 @@ def success_callback_new(msg):
     return obs_list
 
 # obs = [j0p, j0v]
-def success_callback_one_link(msg):
+def success_callback_12_link(msg):
     """ Parses information returned from sire.
 
     Args:

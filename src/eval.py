@@ -15,7 +15,7 @@ class eval():
 
         Args:
             env (environment): reinforcement learning environment
-            task_name (str): task name
+            task_name (str): name of model to be evaluated
         """
         self.env = env
         self.task_name = task_name
@@ -237,12 +237,20 @@ class eval():
 
             score += reward
 
-        # plot
-        self.plot_two_link()
+        # choose plot function according to self.task
+        if "one_link" in self.task_name:
+            self.plot_one_link()
+        elif "two_link" in self.task_name:
+            self.plot_two_link()
+        try:
+            self.plot()
+        except:
+            print("invalid task name")
+
         env.close()
 
 if __name__ == '__main__':
     
-    env = env_registry("real_one_link")
-    task_name = "0604_2dim_retrain"
+    env = env_registry("real_two_link")
+    task_name = "0605_two_link"
     eval(env, task_name).eval()

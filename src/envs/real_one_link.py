@@ -2,7 +2,7 @@
 import gymnasium as gym
 import websocket as ws
 import numpy as np
-from utils.cmd import RobotSocket, cmd_one_link, success_callback_one_link
+from utils.cmd import RobotSocket, cmd_one_link, success_callback_12_link
 
 class RealOneLinkEnv(gym.Env):
     """ Inherits gym environment class.
@@ -63,13 +63,12 @@ class RealOneLinkEnv(gym.Env):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        # self._position = [np.random.uniform(-1, 1)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
-        self._position = [1.5] 
+        self._position = [np.random.uniform(-np.pi/2, np.pi/2)]  # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
+        # self._position = [1.5] 
 
-        obs_list = np.array(self.rws.sendCmd(cmd_one_link(step=self.frame_skip, reset=2, position=self._position), success_callback_one_link)).astype(np.float32)  # reset sire
+        obs_list = np.array(self.rws.sendCmd(cmd_one_link(step=self.frame_skip, reset=2, position=self._position), success_callback_12_link)).astype(np.float32)  # reset sire
         # re-organize order of obs
-        # obs = [*obs_list, 0]
-        obs = obs_list
+        obs = [*obs_list, 0] if self.observation_space_dim == 3 else obs_list
         state = np.array(obs).astype(np.float32)
         print('init_pos: ', self._position)
 
@@ -129,12 +128,11 @@ class RealOneLinkEnv(gym.Env):
         """
         self.time_step += 1
         _action = self.MAX_TORQUE * action  # real torque
-        msg = np.array(self.rws.sendCmd(cmd_one_link(_action, self.frame_skip), success_callback_one_link)).astype(np.float32)  # simu with sire
+        msg = np.array(self.rws.sendCmd(cmd_one_link(_action, self.frame_skip), success_callback_12_link)).astype(np.float32)  # simu with sire
         # TODO: add last action to the observation list:
         # can significantly improve the efficiency of training
         # WHY?
-        # state = np.array([*msg, *action]).astype(np.float32)
-        state = np.array(msg).astype(np.float32)
+        state = np.array([*msg, *action]).astype(np.float32) if self.observation_space_dim == 3 else np.array(msg).astype(np.float32)
         reward = self.cal_reward(state, action)
         self.epi_reward += reward
         isdone = self.cal_isdone(state)   
