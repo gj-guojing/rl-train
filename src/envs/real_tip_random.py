@@ -1,13 +1,25 @@
 # import
+import gymnasium as gym
 import numpy as np
 from envs.real_tip import RealEnv
 from utils.cmd import cmd, success_callback_new
 
 class RealTIPRandomEnv(RealEnv):
     def __init__(self, render_mode=None):
-        super().__init__(render_mode)
-        # weight of reward
-        # self.WEIGHT = np.array([0.05, 0.15, 0.05, 0.25, 0.1, 0.2, 0.2])
+        """ Inits parameters of RealTIPRandomEnv class.
+
+        Args:
+            render_mode (str, optional): mode of render. Defaults to None.
+        """
+        # dims    
+        self.action_space_dim = 2
+        self.observation_space_dim = 14
+
+        # spaces
+        self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
+        self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)  
+        # time
+        self.total_time = 10
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
        
     def make(self, frame_skip=25, init=None, render_mode=False):
@@ -23,12 +35,12 @@ class RealTIPRandomEnv(RealEnv):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.005, 0.005), np.random.uniform(-0.005, 0.005)] if self.init is None else self.init
+        self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)] if self.init is None else self.init
         # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
 
         # reset = {1: without randomization; 2: with randomization}
         obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=2, position=self._position), success_callback_new)).astype(np.float32)  # reset sire
-        obs = [*obs_list, 0, 0]
+        obs = [*obs_list, 0, 0] if self.observation_space_dim == 14 else obs_list
         state = np.array(obs).astype(np.float32)
         self.obs_last = state   
         print('init_pos: ', self._position)
@@ -38,7 +50,7 @@ class RealTIPRandomEnv(RealEnv):
     def cal_reward(self, obs, action):
         r_ep = np.exp(- 5 * ((obs[6] - 0)**2 + (obs[7] - 0.725)**2))
         r_ev = np.exp(- 0.2 * max(obs[9]**2, obs[10]**2)) 
-        r_jp = np.exp(- 1 * max((obs[0] - 1.5708)**2, obs[1]**2, obs[2]**2))
+        r_jp = np.exp(- 2 * max((obs[0] - 1.5708)**2, obs[1]**2, obs[2]**2))
         r_jv = np.exp(- 0.01 * max(obs[3]**2, obs[4]**2, obs[5]**2))  # 0.01
         r_ja = np.exp(- 0.00001 * max(((obs[4] - self.obs_last[4]) / self.dt)**2, ((obs[5] - self.obs_last[5]) / self.dt)**2))  
         torque = 1 - 1 * max(action[0]**2, action[1]**2)
@@ -78,12 +90,12 @@ class RealTIPRandomEnv(RealEnv):
         return isdone  
     
     def step(self, action):
-        # TODO: randomize sensor data, torque and time step
+        #* randomize sensor data, torque and time step
         self.time_step += 1
 
-        # _action = self.torque * action
         # randomize torque
-        _action = self.MAX_TORQUE * action * np.random.uniform(0.8, 1.2)
+        _action = self.MAX_TORQUE * action
+        _action = _action * np.random.uniform(0.8, 1.2)
         # randomize fs
         _frame_skip = np.round(np.random.normal(self.frame_skip, self.fs_std))  
         # randomize delay
@@ -92,13 +104,9 @@ class RealTIPRandomEnv(RealEnv):
         msg = self.rws.sendCmd(cmd(action=_action, step=_frame_skip, delay=_delay), success_callback_new)  # simu with sire
         # msg = self.rws.sendCmd(cmd(action=_action, step=self.frame_skip), success_callback_new)  # simu with sire
         
-        # self.obs_ = [*msg, *action]  # dim=14
-        # state = np.array([*self.obs_, *self.obs]).astype(np.float32)  # dim=28
-
         #! 0605: modify action to _action in state
         # state = np.array([*msg, *action]).astype(np.float32)
-        state = np.array([*msg, *_action]).astype(np.float32)
-        print(state)
+        state = np.array([*msg, *_action]).astype(np.float32) if self.observation_space_dim == 14 else np.array(msg).astype(np.float32)
         reward = self.cal_reward(state, action)
         self.epi_reward += reward
         isdone = self.cal_isdone(state)   
