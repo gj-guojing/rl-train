@@ -50,7 +50,7 @@ class RobotSocket:
         except:
             print("send failed")
 
-def cmd(action=[0, 0], step=25, reset=0, delay=0, position=[0, 0, 0]):
+def cmd(action=[0, 0], step=25, reset=0, delay=0, position=[0, 0, 0], random_coefficient = 0.1):
     """ Transfers number to command sent to sire.
 
     Args:
@@ -63,11 +63,13 @@ def cmd(action=[0, 0], step=25, reset=0, delay=0, position=[0, 0, 0]):
     Returns:
         cmd (str): command sent to sire
     """
-    cmd = "sim_act -a={%f,%f} -s=%d -r=%f" % (*action, step, reset)   
+    cmd = "sim_act -a={%f,%f} -s=%d -r=%d" % (*action, step, reset)   
     if delay != 0:
-        cmd += " -d=%f" % (delay)
+        cmd += " -d=%d" % (delay)
     if (reset > 0) and (position != [0, 0, 0]):
         cmd += " -p={%f,%f,%f}" % (position[0], position[1], position[2])
+    if reset == 2:
+        cmd += " -c=%f" % (random_coefficient)
     # print(cmd)
 
     return cmd

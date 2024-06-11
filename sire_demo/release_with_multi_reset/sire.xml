@@ -194,6 +194,7 @@
 						<Param name="reset" abbreviation="r" default="0"/>
 						<Param name="delay" abbreviation="d" default="0"/>
         				<Param name="position" abbreviation="p" default="{0,0}"/>
+        				<Param name="random_coefficient" abbreviation="c" default="0.1"/>
 					</GroupParam>
 				</Command>
 			</SimulationWithAction>
