@@ -1,5 +1,6 @@
 # import
 from envs import *
+from mj_envs import *
 from datetime import datetime
 import json
 from utils.log import *
@@ -27,6 +28,9 @@ def env_registry(task, frame_skip=25, target=[0.2, 1], init=None):
         'real_one_link': RealOneLinkEnv,
         'real_two_link': RealTwoLinkEnv,
     }
+    env_mj = {
+        "biped": BipedEnv,
+    }
     try:
         if task in env_tar:
             _env = env_tar[task]()
@@ -34,8 +38,12 @@ def env_registry(task, frame_skip=25, target=[0.2, 1], init=None):
         elif task in env_no_tar:
             _env = env_no_tar[task]()
             _env.make(frame_skip=frame_skip, init=init)
+        elif task in env_mj:
+            _env = env_mj[task]()
+            _env.make(frame_skip=frame_skip, render_mode=True)
     except:
-        logging.error("invalid env")
+        # logging.error("invalid env")
+        return
 
     return _env
 

@@ -6,6 +6,7 @@ from algos.common.env_checker import check_env
 import torch
 
 from envs import *
+from mj_envs import *
 from utils.cmd import *
 from utils.plan import Trajectory
 from utils.registry import *
@@ -52,8 +53,8 @@ def random_action_test():
 def check_my_env():
     """ 11.24: Uses check_env method of sb3 to check gym environment.
     """
-    env = RealTargetEnv()
-    env.make(target=[0.2, 0.7])
+    env = BipedEnv()
+    env.make(render_mode=True)
     check_env(env) 
 
 def gpu_torch_test():
@@ -160,5 +161,4 @@ def eval_test():
     print(loaded_module(t))
 
 if __name__ == "__main__":
-    # model_to_traced_actor('0510_retrain')
-    eval_test()
+    check_my_env()

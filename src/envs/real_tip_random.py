@@ -39,7 +39,7 @@ class RealTIPRandomEnv(RealEnv):
         # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
 
         # reset = {1: without randomization; 2: with randomization}
-        obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=2, position=self._position, random_coefficient=0.2), success_callback_new)).astype(np.float32)  # reset sire
+        obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=2, position=self._position, random_coefficient=0.15), success_callback_new)).astype(np.float32)  # reset sire
         obs = [*obs_list, 0, 0] if self.observation_space_dim == 14 else obs_list
         state = np.array(obs).astype(np.float32)
         self.obs_last = state   
