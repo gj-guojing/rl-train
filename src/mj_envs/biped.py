@@ -9,14 +9,14 @@ class BipedEnv(gym.Env):
         self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/nabo_spherefoot.xml")
         self.data = mujoco.MjData(self.model)
         # dims
-        self.num_joints = self.model.njnt - 1  # 1 free joint
-        self.action_space_dim = self.num_joints
-        self.observation_space_dim = 2 * self.num_joints
+        # self.num_joints = self.model.njnt
+        self.action_space_dim = 6
+        self.observation_space_dim = 12
         # spaces
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # time
-        self.total_time = 10
+        self.total_time = 500
 
     def make(self, frame_skip=25, render_mode=False):
         # set frame skip and step
@@ -33,6 +33,8 @@ class BipedEnv(gym.Env):
         # get the current state of the robot
         qpos = self.data.qpos[:]
         qvel = self.data.qvel[:]
+        print('time:', self.data.time)
+        print('qpos:', qpos, '\rqvel:', qvel)
         obs = np.concatenate([qpos, qvel])
         return obs
     
@@ -56,11 +58,10 @@ class BipedEnv(gym.Env):
     
     def step(self, action):
         self.time_step += 1
-        print(self.time_step)
         # set torque
         self.data.ctrl[:] = self.MAX_TORQUE * action
         # step simulation
-        mujoco.mj_step(self.model, self.data)     
+        mujoco.mj_step(self.model, self.data)    
         # get observation
         obs = self.get_obs()
         # calculate reward
@@ -83,9 +84,9 @@ class BipedEnv(gym.Env):
 # test environment
 if __name__ == "__main__":
     env = BipedEnv()
-    env.make(frame_skip=25, render_mode=False)
+    env.make(frame_skip=25, render_mode=True)
     isdone = False
-    for epi in range(100):
+    for epi in range(5):
         print(epi)
         obs = env.reset()
         while not isdone:
