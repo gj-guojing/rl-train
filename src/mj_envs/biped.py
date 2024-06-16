@@ -6,7 +6,8 @@ import numpy as np
 class BipedEnv(gym.Env):
     def __init__(self):
         # load the mujoco model
-        self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/nabo_spherefoot.xml")
+        self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/my_biped.xml")
+        #* python -m mujoco.viewer --mjcf=./mj_envs/model/my_biped.xml
         self.data = mujoco.MjData(self.model)
         # dims
         # self.num_joints = self.model.njnt
@@ -16,7 +17,7 @@ class BipedEnv(gym.Env):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # time
-        self.total_time = 500
+        self.total_time = 10
 
     def make(self, frame_skip=25, render_mode=False):
         # set frame skip and step
@@ -33,7 +34,8 @@ class BipedEnv(gym.Env):
         # get the current state of the robot
         qpos = self.data.qpos[:]
         qvel = self.data.qvel[:]
-        print('time:', self.data.time)
+        # print('time:', self.data.time)
+        print('step:', self.time_step)
         print('qpos:', qpos, '\rqvel:', qvel)
         obs = np.concatenate([qpos, qvel])
         return obs
