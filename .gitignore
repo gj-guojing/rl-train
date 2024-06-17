@@ -20,3 +20,6 @@ build/
 
 # test file
 test_output.ipynb
+
+# mujoco
+MUJOCO_LOG.TXT
