@@ -1,0 +1,24 @@
+<mujoco model="tip">
+	<option timestep="0.025" gravity="0 0 -9.81" />
+	<include file="./assets/common.xml"/>
+	<include file="./assets/world_axes.xml"/>
+
+	<default>
+		<!-- 实测这个限制是软的，有点像kp系数在限制驱动 -->
+		<!-- <joint damping=".03" frictionloss="0.2" range="-45 45" /> -->
+		<!-- 电机驱动力限制 -->
+		<motor ctrlrange="-10 10" ctrllimited="true" />
+	</default>
+
+	<worldbody>
+		<!-- 光线 -->
+		<light pos="0 0 3" dir="0 0 -1" directional="true" castshadow="false"/> 
+		<!-- 地面 -->
+		<geom name="floor" size="0 0 0.01" type="plane" material="groundplane" />
+
+	</worldbody>
+
+	<actuator>
+	</actuator>
+
+</mujoco>

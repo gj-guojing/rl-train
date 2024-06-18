@@ -1,34 +1,31 @@
 <!-- ========= ***doc description @ yyp*** ==========
-单腿6 dof
+单腿3DOF，欠驱动
 默认角度单位为360角度
 ===================================================== -->
 
-<mujoco model="nabo_pointfoot">
+<mujoco model="my_biped">
 	<option timestep="0.025" gravity="0 0 -9.81" />
-	
 	<include file="./assets/common.xml"/>
-	
 	<include file="./assets/world_axes.xml"/>
 
 	<default>
 		<!-- 实测这个限制是软的，有点像kp系数在限制驱动 -->
 		<joint damping=".03" frictionloss="0.2" range="-45 45" />
+		<!-- 电机驱动力限制 -->
 		<motor ctrlrange="-50 50" ctrllimited="true" />
 	</default>
 
 	<worldbody>
-		
-		<!-- <light mode="targetbodycom" target="rbt" diffuse=".8 .8 .8" specular="0.3 0.3 0.3"
-			pos="0 0 5" dir="0 0 -1" castshadow="false" /> -->
+		<!-- 光线 -->
 		<light pos="0 0 3" dir="0 0 -1" directional="true" castshadow="false"/> 
+		<!-- 地面 -->
 		<geom name="floor" size="0 0 0.01" type="plane" material="groundplane" />
 
-
-		<body name="rbt" pos="0 0 0.44" euler="0 0 0">
-
+		<!-- 机器人主体 -->
+		<body name="robot" pos="0 0 0.64" euler="0 0 0">
 			<!-- 悬空吊起需注释下面一行 -->
 			<freejoint/>
-
+			<!-- 躯干 -->
 			<geom name="torso" type="box" mass="10" size="0.05 0.15 0.1" rgba="1 0.3 0.3 0.5" contype="1" conaffinity="1" />
 
 			<!-- 右腿 -->
@@ -46,8 +43,7 @@
 							<joint name="rightKnee" axis="0 1 0" range="0 160" />
 							<geom type="capsule" mass="0.1" size="0.02" fromto="0 0 0 0 0 -0.3" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
 							<body pos="0 0 -0.32">
-								<!-- 点足球形jio 有碰撞-->
-								<!-- <geom name="rightPointFoot" type="cylinder" mass="0.1" size="0.01 0.015" euler="0 0 0" rgba="0.5 0.5 0.5 1" friction="1 1 1"/> -->
+								<!-- 点足球形 有碰撞-->
 								<geom name="rightPointFoot" type="sphere" mass="0.05" size="0.02" rgba="0.5 0.5 0.5 1" friction="1 1 1"/>		<!-- 实测用球形轻质脚的话穿模比较严重 -->
 							</body>
 						</body>
@@ -70,8 +66,7 @@
 							<joint name="leftKnee" axis="0 1 0" range="0 160" />
 							<geom type="capsule" mass="0.1" size="0.02" fromto="0 0 0 0 0 -0.3" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
 							<body pos="0 0 -0.32">
-								<!-- 点足球形jio 有碰撞-->
-								<!-- <geom name="leftPointFoot" type="cylinder" mass="0.1" size="0.01 0.015" euler="90 0 90" rgba="0.5 0.5 0.5 1" friction="1 1 1"/> -->
+								<!-- 点足球形 有碰撞-->
 								<geom name="leftPointFoot" type="sphere" mass="0.05" size="0.02" rgba="0.5 0.5 0.5 1" friction="1 1 1"/>		<!-- 实测用球形轻质脚的话穿模比较严重 -->
 							</body>
 						</body>

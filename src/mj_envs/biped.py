@@ -2,74 +2,94 @@ import mujoco
 import gymnasium as gym
 import mujoco.viewer
 import numpy as np
+import time
 
 class BipedEnv(gym.Env):
     def __init__(self):
-        # load the mujoco model
+        #* open mujoco viewer directly:
+        #* $ python -m mujoco.viewer --mjcf=./mj_envs/model/my_biped.xml
+
+        # load mujoco model and data
         self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/my_biped.xml")
-        #* python -m mujoco.viewer --mjcf=./mj_envs/model/my_biped.xml
         self.data = mujoco.MjData(self.model)
         # dims
-        # self.num_joints = self.model.njnt
         self.action_space_dim = 6
-        self.observation_space_dim = 12
+        self.observation_space_dim = 18
         # spaces
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
-        # time
-        self.total_time = 10
+        # constants
+        self.MAX_TORQUE = 10
+        self.TOTAL_TIME = 5
 
     def make(self, frame_skip=25, render_mode=False):
         # set frame skip and step
         self.frame_skip = frame_skip
-        self.MAX_STEP = int(1000 * self.total_time / frame_skip)
-        # set max torque
-        self.MAX_TORQUE = 10
+        self.max_step = int(1000 * self.TOTAL_TIME / frame_skip)
         # render
         self.render_mode = render_mode
         if render_mode:
             self.render()
 
-    def get_obs(self):
+    def get_state(self):
         # get the current state of the robot
-        qpos = self.data.qpos[:]
-        qvel = self.data.qvel[:]
+        """
+        data.qpos: torso position (3d) + torso Quaternion (4d) + joint position (6d)
+        data.qvel: torso velocity (3d) + torso angular velocity (3d) + joint velocity (6d)
+        data.qacc: torso acceleration (3d) + torso acceleration (3d) + joint acceleration (6d)
+        data.actuator_force: joint torque(6d)
+        """
+        qpos = self.data.qpos[7:]
+        qvel = self.data.qvel[6:]
+        qacc = self.data.qacc[6:]
+        qfrc = self.data.actuator_force
+        tpos = self.data.qpos[:3]
+        tvel = self.data.qvel[:3]
         # print('time:', self.data.time)
-        print('step:', self.time_step)
-        print('qpos:', qpos, '\rqvel:', qvel)
-        obs = np.concatenate([qpos, qvel])
+        # print('step:', self.time_step)
+        obs = np.concatenate([qpos, qvel, tpos, tvel]).astype(np.float32)
         return obs
+    
+    def set_state(self, state):
+        self.data.qpos[7:] = state
     
     def reset(self, seed=None):
         self.time_step = 0
         self.epi_reward = 0
         # reset the simulation
         mujoco.mj_resetData(self.model, self.data) 
+        # self.set_state([0, -0.5, 1., 0, -0.5, 1])
         # get initial observation
-        obs = self.get_obs()
+        obs = self.get_state()
         return obs, {}
     
     def cal_reward(self):
-        return 0.0
+        return 1
     
-    def cal_isdone(self):
+    def cal_isdone(self, obs):
         isdone = False
-        if self.time_step >= self.MAX_STEP:
+        if (
+            self.time_step >= self.max_step or
+            obs[14] < 0.2 
+        ):
             isdone = True
+            # episode information
+            print('epi_step:', self.time_step, ', epi_reward:', self.epi_reward, '\n')
         return isdone
     
     def step(self, action):
         self.time_step += 1
+        # time.sleep(self.frame_skip / 1000)
         # set torque
         self.data.ctrl[:] = self.MAX_TORQUE * action
         # step simulation
         mujoco.mj_step(self.model, self.data)    
         # get observation
-        obs = self.get_obs()
+        obs = self.get_state()
         # calculate reward
         reward = self.cal_reward()
         self.epi_reward += reward
-        isdone = self.cal_isdone()
+        isdone = self.cal_isdone(obs)
         # render the simulation
         if self.render_mode:
             self.viewer.sync()
@@ -88,11 +108,12 @@ if __name__ == "__main__":
     env = BipedEnv()
     env.make(frame_skip=25, render_mode=True)
     isdone = False
-    for epi in range(5):
-        print(epi)
+    for epi in range(50):
+        print('epi:', epi)
         obs = env.reset()
         while not isdone:
-            action = env.action_space.sample() 
+            action = np.random.random(6)
+            # action = np.zeros(6)
             obs, reward, isdone, truncated, _ = env.step(action)
         isdone = False
     env.close()

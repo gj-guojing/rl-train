@@ -83,9 +83,9 @@ class RealTIPRandomEnv(RealEnv):
                 print("joint1 exceeds position restriction!")
             elif (abs(obs[2]) >= 1.9):
                 print("joint2 exceeds position restriction!")
-            
-            # disp episode information
-            print('epi_step:', self.time_step, ', epi_reward:', self.epi_reward, '\n')
+                
+                # disp episode information
+                print('epi_step:', self.time_step, ', epi_reward:', self.epi_reward, '\n')
 
         return isdone  
     
