@@ -33,15 +33,15 @@
 				<body>
 					<!-- 臀部Roll关节 -->
 					<joint name="rightHipRol" axis="1 0 0" />
-					<geom type="cylinder" mass="0.35" size="0.02 0.01" euler="0 90 0" pos="0 0 0" rgba="1 1 0.4 0.5" contype="1" conaffinity="1" />
+					<geom type="cylinder" mass="3.5" size="0.02 0.01" euler="0 90 0" pos="0 0 0" rgba="1 1 0.4 0.5" contype="1" conaffinity="1" />
 					<body >
 						<!-- 臀部Pitch关节 -->
 						<joint name="rightHipPit" axis="0 1 0" range="-60 20" />
-						<geom type="capsule" mass="0.1" size="0.02" fromto="0 0 0 0 0 -0.2" rgba="0.5 1 0.5 0.5" contype="1" conaffinity="1" />
+						<geom type="capsule" mass="1" size="0.02" fromto="0 0 0 0 0 -0.2" rgba="0.5 1 0.5 0.5" contype="1" conaffinity="1" />
 						<body pos="0 0 -0.2">
 							<!-- 膝关节 -->
 							<joint name="rightKnee" axis="0 1 0" range="0 160" />
-							<geom type="capsule" mass="0.1" size="0.02" fromto="0 0 0 0 0 -0.3" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
+							<geom type="capsule" mass="1" size="0.02" fromto="0 0 0 0 0 -0.3" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
 							<body pos="0 0 -0.32">
 								<!-- 点足球形 有碰撞-->
 								<geom name="rightPointFoot" type="sphere" mass="0.05" size="0.02" rgba="0.5 0.5 0.5 1" friction="1 1 1"/>		<!-- 实测用球形轻质脚的话穿模比较严重 -->
@@ -56,15 +56,15 @@
 				<body>
 					<!-- 臀部Roll关节 -->
 					<joint name="leftHipRol" axis="1 0 0" />
-					<geom name="leftHip" type="cylinder" mass="0.35" size="0.02 0.01 " euler="0 90 0" pos="0 0 0" rgba="1 1 0.4 0.5" contype="1" conaffinity="1" />
+					<geom name="leftHip" type="cylinder" mass="3.5" size="0.02 0.01 " euler="0 90 0" pos="0 0 0" rgba="1 1 0.4 0.5" contype="1" conaffinity="1" />
 					<body>
 						<!-- 臀部Pitch关节 -->
 						<joint name="leftHipPit" axis="0 1 0" range="-60 20" />
-						<geom type="capsule" mass="0.1" size="0.02" fromto="0 0 0 0 0 -0.2" rgba="0.5 1 0.5 0.5" contype="1" conaffinity="1" />
+						<geom type="capsule" mass="1" size="0.02" fromto="0 0 0 0 0 -0.2" rgba="0.5 1 0.5 0.5" contype="1" conaffinity="1" />
 						<body pos="0 0 -0.2">
 							<!-- 膝关节 -->
 							<joint name="leftKnee" axis="0 1 0" range="0 160" />
-							<geom type="capsule" mass="0.1" size="0.02" fromto="0 0 0 0 0 -0.3" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
+							<geom type="capsule" mass="1" size="0.02" fromto="0 0 0 0 0 -0.3" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
 							<body pos="0 0 -0.32">
 								<!-- 点足球形 有碰撞-->
 								<geom name="leftPointFoot" type="sphere" mass="0.05" size="0.02" rgba="0.5 0.5 0.5 1" friction="1 1 1"/>		<!-- 实测用球形轻质脚的话穿模比较严重 -->
