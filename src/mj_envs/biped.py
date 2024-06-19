@@ -115,6 +115,7 @@ if __name__ == "__main__":
         print('epi:', epi)
         obs = env.reset()
         while not isdone:
+            # time.sleep(0.025)
             action = np.random.random(6)
             # action = np.zeros(6)
             obs, reward, isdone, truncated, _ = env.step(action)
