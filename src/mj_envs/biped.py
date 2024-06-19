@@ -20,7 +20,7 @@ class BipedEnv(gym.Env):
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # constants
         self.MAX_TORQUE = 10
-        self.TOTAL_TIME = 5
+        self.TOTAL_TIME = 25
 
     def make(self, frame_skip=25, render_mode=False):
         # set frame skip and step
@@ -63,8 +63,11 @@ class BipedEnv(gym.Env):
         obs = self.get_state()
         return obs, {}
     
-    def cal_reward(self):
-        return 1
+    def cal_reward(self, obs):
+        # TODO: design reward function
+        reward = 1 - 10 * (0.5 - obs[14])**2
+        # print(reward)
+        return reward
     
     def cal_isdone(self, obs):
         isdone = False
@@ -87,7 +90,7 @@ class BipedEnv(gym.Env):
         # get observation
         obs = self.get_state()
         # calculate reward
-        reward = self.cal_reward()
+        reward = self.cal_reward(obs)
         self.epi_reward += reward
         isdone = self.cal_isdone(obs)
         # render the simulation

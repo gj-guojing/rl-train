@@ -63,7 +63,7 @@ if __name__ == '__main__':
     parser.add_argument('--lr', type=float, default=1e-3, help='learning rate')    
     parser.add_argument('--algo', type=str, default='SAC', help='reinforcement learning algorithm')
     parser.add_argument('--info', type=str, help='information about training')
-    parser.add_argument('--window_size', type=int, default=100, help='window size for the rollout logging')
+    parser.add_argument('--window_size', type=int, default=10, help='window size for the rollout logging')
     parser.add_argument('--log_interval', type=int, default=4, help='interval of logging information')
     parser.add_argument('--init', nargs='+', type=int, default=None, help='initial position of each joint')
     parser.add_argument('--target', nargs='+', type=int, default=[0, 0.725], help='target position of each joint')
