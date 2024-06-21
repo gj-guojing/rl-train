@@ -14,7 +14,7 @@ class BipedEnv(gym.Env):
         self.data = mujoco.MjData(self.model)
         # dims
         self.action_space_dim = 6
-        self.observation_space_dim = 18
+        self.observation_space_dim = 24
         # spaces
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
@@ -47,7 +47,7 @@ class BipedEnv(gym.Env):
         tvel = self.data.qvel[:3]
         # print('time:', self.data.time)
         # print('step:', self.time_step)
-        obs = np.concatenate([qpos, qvel, tpos, tvel]).astype(np.float32)
+        obs = np.concatenate([qpos, qvel, tpos, tvel, qfrc]).astype(np.float32)
         return obs
     
     def set_state(self, state):
@@ -65,7 +65,11 @@ class BipedEnv(gym.Env):
     
     def cal_reward(self, obs):
         # TODO: design reward function
-        reward = 1 - 10 * (0.5 - obs[14])**2
+        # obs[14]: torso height
+        torque_sum = obs[18]**2 + obs[19]**2 + obs[20]**2 + obs[21]**2 + obs[22]**2 + obs[23]**2
+        reward = 1 - 2 * (obs[14] - 0.6)**2 - 0.001 * torque_sum
+        reward = 0 if reward < 0 else reward
+        print(reward)
         # print(reward)
         return reward
     
