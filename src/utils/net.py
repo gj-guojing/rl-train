@@ -169,4 +169,4 @@ def save_model(model, task_name, algo):
         f.write('\n')
 
 if __name__ == "__main__":
-    model_to_traced_actor(task_name="0516_retrain", algo="SAC")
+    model_to_traced_actor(task_name="062114_biped", algo="SAC")
