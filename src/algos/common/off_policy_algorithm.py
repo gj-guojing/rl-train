@@ -478,15 +478,15 @@ class OffPolicyAlgorithm(BaseAlgorithm):
             infos,
         )
 
-        # # symmetry
-        # replay_buffer.add(
-        #     - self._last_original_obs,
-        #     - next_obs,
-        #     - buffer_action,
-        #     reward_,
-        #     dones,
-        #     infos,
-        # )
+        # symmetry
+        replay_buffer.add(
+            - self._last_original_obs,
+            - next_obs,
+            - buffer_action,
+            reward_,
+            dones,
+            infos,
+        )
 
         self._last_obs = new_obs
         # Save the unnormalized observation
