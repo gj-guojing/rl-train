@@ -16,10 +16,7 @@ def main(args):
 
     # evaluation mode
     if args.eval:
-        try:
-            eval(env, args.eval).eval()
-        except:
-            logging.error("invalid eval name")
+        eval(env, args.eval).eval()
     # training mode
     else:
         ALGORITHMS = {"TD3": TD3, "td3": TD3, "SAC": SAC, "sac": SAC, "PPO": PPO, "ppo": PPO}      
@@ -33,7 +30,7 @@ def main(args):
                 load_path = './saves/model/' + args.load + '.pkl'
                 model = _algo.load(load_path, env)
             except:
-                logging.error("invalid algo")
+                logging.error("invalid load name")
         # define a new model
         else:
             model = _algo(

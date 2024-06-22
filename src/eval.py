@@ -2,6 +2,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import torch as th
+import time
 from utils.registry import *
 
 # const
@@ -211,7 +212,10 @@ class eval():
         # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
         # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
         
-        policy = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+        try:
+            policy = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+        except:
+            logging.error("invalid eval name")
 
         while not isdone:
             step += 1
@@ -219,10 +223,7 @@ class eval():
             
             # policy: tensor(1, 14) -> tensor(1, 2)
             action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0] 
-            # action = np.array([- 1 * state[0] - 0.1 * state[1]])
-            # if action[0] > 1:
-            #     action[0] = 1.0
-            # print(action)
+            # time.sleep(0.05)
             state, reward, isdone, truncated, info = env.step(action)
 
             print('\nstep: ', step)
