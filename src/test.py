@@ -160,5 +160,20 @@ def eval_test():
     loaded_module = th.jit.load('./saves/traced_actor/0515_retrain_traced.pt')
     print(loaded_module(t))
 
+def test_mj_tip():
+    env = MjTipEnv()
+    env.make(frame_skip=25, render_mode=True)
+    isdone = False
+    for epi in range(50):
+        print('epi:', epi)
+        obs = env.reset()
+        while not isdone:
+            time.sleep(0.025)
+            # action = np.random.random(2)
+            action = np.zeros(2)
+            obs, reward, isdone, truncated, _ = env.step(action)
+        isdone = False
+    env.close()
+
 if __name__ == "__main__":
-    check_my_env()
+    test_mj_tip()

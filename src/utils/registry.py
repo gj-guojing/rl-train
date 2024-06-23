@@ -30,6 +30,7 @@ def env_registry(task, frame_skip=25, target=[0.2, 1], init=None):
     }
     env_mj = {
         "biped": BipedEnv,
+        "mj_tip": MjTipEnv,
     }
     try:
         if task in env_tar:
