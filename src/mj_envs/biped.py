@@ -76,8 +76,8 @@ class BipedEnv(gym.Env):
     def cal_isdone(self, obs):
         isdone = False
         if (
-            self.time_step >= self.max_step 
-            # obs[14] < 0.2 
+            self.time_step >= self.max_step or
+            obs[14] < 0.4
         ):
             isdone = True
             # episode information
