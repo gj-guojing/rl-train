@@ -16,19 +16,19 @@
 
         <!-- body0 -->
         <body>
-			<joint name="joint0" axis="0 1 0" range="-90 90" />
+			<joint name="joint0" axis="0 1 0" range="-45 45" />
 			<geom type="capsule" size="0.02" fromto="0 0 0 0 0 0.325" rgba="0.9 0 0 0.9" />
             <inertial mass="1.915" pos="0 0 0.245436" fullinertia="0.02 0.025720752 0.02 0 0 0" />
             <!-- body1 -->
 			<body pos="0 0 0.325">
-				<joint name="joint1" axis="0 1 0" range="-120 120" />
+				<joint name="joint1" axis="0 1 0" range="-110 110" />
 				<geom type="capsule" size="0.02" fromto="0 0 0 0 0 0.2" rgba="0.0 0.9 0 0.9" />	
-                <inertial mass="1.469" pos="0 0 0.165468" fullinertia="0.01 0.007667511 0.01 0 0 0" />
+                <inertial mass="1.469" pos="0 0 0.165468" fullinertia="0.007 0.007667511 0.007 0 0 0" />
                 <!-- body2 -->
                 <body pos="0 0 0.2">
-                    <joint name="joint2" axis="0 1 0" range="-120 120" />
+                    <joint name="joint2" axis="0 1 0" range="-110 110" />
                     <geom type="capsule" size="0.02" fromto="0 0 0 0 0 0.2" rgba="0 0 0.9 0.9" />	
-                    <inertial mass="1.141" pos="0 0 0.127337" fullinertia="0.01 0.004949014 0.01 0 0 0" />
+                    <inertial mass="1.141" pos="0 0 0.127337" fullinertia="0.004 0.004949014 0.004 0 0 0" />
                 </body>
 			</body>
 		</body>

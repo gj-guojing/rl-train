@@ -19,7 +19,7 @@ class RealTIPRandomEnv(RealEnv):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)  
         # time
-        self.total_time = 10
+        self.total_time = 100
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
        
     def make(self, frame_skip=25, init=None, render_mode=False):
@@ -35,13 +35,14 @@ class RealTIPRandomEnv(RealEnv):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)] if self.init is None else self.init
+        self._position = [0, 0, 0]
+        # self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)] if self.init is None else self.init
         # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
 
         # reset = {1: without randomization; 2: with randomization}
         obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=1, position=self._position, random_coefficient=0.15), success_callback_new)).astype(np.float32)  # reset sire
         # obs = [*obs_list, 0, 0] if self.observation_space_dim == 14 else obs_list
-        obs = obs_list[0:6]
+        obs = np.array(obs_list[0:6]).astype(np.float32)
         obs[0] = obs[0] - np.pi/2
         state = np.array(obs).astype(np.float32)
         self.obs_last = state   
@@ -113,7 +114,7 @@ class RealTIPRandomEnv(RealEnv):
         #! 0605: modify action to _action in state
         # state = np.array([*msg, *action]).astype(np.float32)
         # state = np.array([*msg, *_action]).astype(np.float32) if self.observation_space_dim == 14 else np.array(msg).astype(np.float32)
-        state = msg[0:6]  
+        state = np.array(msg[0:6]).astype(np.float32)
         state[0] -= np.pi/2    
         reward = self.cal_reward(state, action)
         print(state, reward)

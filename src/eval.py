@@ -189,6 +189,54 @@ class eval():
         plt.savefig('./figures/' + self.task_name + '.png')
         plt.show()
 
+    def plot_6d_pos(self):
+
+        s_list = np.array(self.s_list)
+        a_list = np.array(self.a_list)
+        t = self.t
+        r = self.r
+        plt.figure(figsize=(12,8))
+
+        plt.subplot(221)
+        plt.plot(t, a_list[:,0])
+        plt.plot(t, a_list[:,1])
+        plt.legend(['joint 1', 'joint 2'])
+        plt.ylim([-10,10])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint torque (Nm)')
+
+        plt.subplot(222)
+        plt.plot(t, s_list[:,0])
+        plt.plot(t, s_list[:,1])
+        plt.plot(t, s_list[:,2])
+        plt.legend(['joint 0', 'joint 1', 'joint 2', 'joint 0_target', 'joint 1_target', 'joint 2_target'])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint angle (rad)')
+
+        plt.subplot(223)
+        plt.plot(t, s_list[:,3])
+        plt.plot(t, s_list[:,4])
+        plt.plot(t, s_list[:,5])
+        plt.legend(['joint 0', 'joint 1', 'joint 2'])
+        # plt.ylim([-20,20])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint velocity (rad/s)')
+
+        plt.subplot(224)
+        s_list_3 = [s_list[0,3], *s_list[:,3]]
+        s_list_4 = [s_list[0,4], *s_list[:,4]]
+        s_list_5 = [s_list[0,5], *s_list[:,5]]
+        plt.plot(t, (s_list[:,3] - s_list_3[0:-1])/0.025)
+        plt.plot(t, (s_list[:,4] - s_list_4[0:-1])/0.025)
+        plt.plot(t, (s_list[:,5] - s_list_5[0:-1])/0.025)
+        plt.legend(['joint 0', 'joint 1', 'joint 2'])
+        # plt.ylim([-200,200])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint acceleration (rad/s2)')
+
+        plt.savefig('./figures/' + self.task_name + '.png')
+        plt.show()
+
     def eval(self):
         """ Evaluates performance of trained model in sire.
 
@@ -245,7 +293,7 @@ class eval():
             self.plot_two_link()
         else:
             try:
-                self.plot()
+                self.plot_6d_pos()
             except:
                 print("invalid task name")
 
