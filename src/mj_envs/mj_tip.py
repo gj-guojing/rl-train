@@ -15,7 +15,7 @@ class MjTipEnv(gym.Env):
         self.data = mujoco.MjData(self.model)
         # dims
         self.action_space_dim = 2
-        self.observation_space_dim = 14
+        self.observation_space_dim = 6
         # spaces
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
@@ -24,15 +24,19 @@ class MjTipEnv(gym.Env):
         self.TOTAL_TIME = 10
         # tip model
         self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
+        self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
 
     def make(self, frame_skip=25, render_mode=False):
         # set frame skip and step
         self.frame_skip = frame_skip
         self.max_step = int(1000 * self.TOTAL_TIME / frame_skip)
+        self.dt = frame_skip / 1000
         # render
         self.render_mode = render_mode
         if render_mode:
             self.render()
+
+#* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
     def get_state(self):
         # get the current state of the robot
@@ -43,15 +47,13 @@ class MjTipEnv(gym.Env):
         data.actuator_force: joint torque(2d)
         """
         qpos = self.data.qpos
-        print(qpos, self.data.qpos)
-        qpos[0] += np.pi/2
-        print(qpos, self.data.qpos)
         qvel = self.data.qvel
         qacc = self.data.qacc
         qfrc = self.data.actuator_force
-        end = self.tip_model.forward_kinematics(*qpos)
-        endv = self.tip_model.forward_kinematics_vel(qpos, qvel)
-        obs = np.concatenate([qpos, qvel, end, endv, qfrc]).astype(np.float32)
+        # end = self.tip_model.forward_kinematics(*qpos)
+        # endv = self.tip_model.forward_kinematics_vel(qpos, qvel)
+        obs = np.concatenate([qpos, qvel]).astype(np.float32)
+        # print(obs)
         return obs
     
     def set_state(self, state):
@@ -65,19 +67,35 @@ class MjTipEnv(gym.Env):
         # self.set_state([0, -0.5, 1., 0, -0.5, 1])
         # get initial observation
         obs = self.get_state()
+        # save last obs
+        self.obs_last = obs
         return obs, {}
     
-    def cal_reward(self, obs):
+    def cal_reward(self, obs, action):
         # TODO: design reward function
-        reward = 0 
-        # print(reward)
+        # r_ep = np.exp(- 5 * ((obs[6] - 0)**2 + (obs[7] - 0.725)**2))
+        # r_ev = np.exp(- 0.2 * max(obs[9]**2, obs[10]**2)) 
+        r_jp = np.exp(- 1 * max(obs[0]**2, obs[1]**2, obs[2]**2))
+        r_jv = np.exp(- 0.01 * max(obs[3]**2, obs[4]**2, obs[5]**2))  # 0.01
+        # r_ja = np.exp(- 0.00001 * max(((obs[4] - self.obs_last[4]) / self.dt)**2, ((obs[5] - self.obs_last[5]) / self.dt)**2))  
+        torque = 1 - 1 * max(action[0]**2, action[1]**2)
+        # torque_smooth = 1 - 1 * max((action[0] - self.obs_last[12])**2, (action[1] - self.obs_last[13])**2)
+
+        # term = np.array([r_ep, r_ev, r_jp, r_jv, r_ja, torque, torque_smooth])
+        # reward = np.dot(self.WEIGHT, term)
+        reward = 0.6 * r_jp + 0.2 * r_jv + 0.2 * torque
         return reward
     
     def cal_isdone(self, obs):
         isdone = False
+        y = 0.325 * np.cos(obs[0]) + 0.2 * np.cos(obs[0] + obs[1]) + 0.2 * np.cos(obs[0] + obs[1] + obs[2])
         if (
-            self.time_step >= self.max_step 
-        ):
+            (abs(obs[0]) >= np.pi/4) or  
+            (y <= 0.2) or
+            # (abs(obs[6]) >= 0.4) or              # x offset check 
+            # (obs[7] <= 0.2) or                   # y height check
+            (self.time_step >= self.max_step)    # max step check
+        ):   
             isdone = True
             # episode information
             print('epi_step:', self.time_step, ', epi_reward:', self.epi_reward, '\n')
@@ -93,9 +111,12 @@ class MjTipEnv(gym.Env):
         # get observation
         obs = self.get_state()
         # calculate reward
-        reward = self.cal_reward(obs)
+        reward = self.cal_reward(obs, action)
+        print(obs, reward)
         self.epi_reward += reward
         isdone = self.cal_isdone(obs)
+        # save last obs
+        self.last_obs = obs
         # render the simulation
         if self.render_mode:
             self.viewer.sync()

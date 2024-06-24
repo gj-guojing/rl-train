@@ -223,7 +223,7 @@ class eval():
             
             # policy: tensor(1, 14) -> tensor(1, 2)
             action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0] 
-            # time.sleep(0.05)
+            # time.sleep(0.025)
             state, reward, isdone, truncated, info = env.step(action)
 
             print('\nstep: ', step)

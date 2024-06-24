@@ -12,7 +12,7 @@ def main(args):
         task_name = datetime.now().strftime('%m%d%H') + '_' + args.task if args.name == '' else args.name
         save_json(args, task_name)  # save args as json
     except:
-        logging.error("invalid task")
+        logging.error("invalid task name")
 
     # evaluation mode
     if args.eval:

@@ -40,10 +40,10 @@ def env_registry(task, frame_skip=25, target=[0.2, 1], init=None):
             _env = env_no_tar[task]()
             _env.make(frame_skip=frame_skip, init=init)
         elif task in env_mj:
-            _env = env_mj[task]()
+            _env = MjTipEnv()
             _env.make(frame_skip=frame_skip, render_mode=True)
     except:
-        # logging.error("invalid env")
+        logging.error("invalid env")
         return
 
     return _env
