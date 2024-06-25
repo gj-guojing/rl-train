@@ -175,5 +175,32 @@ def test_mj_tip():
         isdone = False
     env.close()
 
+def compare_sire_and_mujoco():
+    
+    fs = 1
+    env = RealTIPRandomEnv()
+    env.make(frame_skip=fs, render_mode=False)
+    env_ = MjTipEnv()
+    env_.make(frame_skip=fs, render_mode=False)
+
+    env.reset()
+    env_.reset()
+
+    for i in range(100):
+        print("step: ", i)
+
+        action = np.array([0.2, 0.2])
+
+        print("sire:")
+        env.step(action)
+
+        print("mujoco:")
+        env_.step(action)
+
+        print()
+
+    isdone = False
+    env.close()
+
 if __name__ == "__main__":
-    test_mj_tip()
+    compare_sire_and_mujoco()

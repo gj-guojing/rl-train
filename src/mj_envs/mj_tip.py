@@ -29,7 +29,7 @@ class MjTipEnv(gym.Env):
     def make(self, frame_skip=25, render_mode=False):
         # set frame skip and step
         self.frame_skip = frame_skip
-        self.max_step = int(1000 * self.TOTAL_TIME / frame_skip)
+        self.max_step = int(1000 * self.TOTAL_TIME / self.frame_skip)
         self.dt = frame_skip / 1000
         # render
         self.render_mode = render_mode
@@ -101,13 +101,20 @@ class MjTipEnv(gym.Env):
             print('epi_step:', self.time_step, ', epi_reward:', self.epi_reward, '\n')
         return isdone
     
+    def multi_mj_step(self, action, step):
+        for i in range(step):
+            # set torque
+            self.data.ctrl[:] = self.MAX_TORQUE * action
+            # step simulation
+            mujoco.mj_step(self.model, self.data)
+    
     def step(self, action):
         self.time_step += 1
         # time.sleep(self.frame_skip / 1000)
-        # set torque
-        self.data.ctrl[:] = self.MAX_TORQUE * action
-        # step simulation
-        mujoco.mj_step(self.model, self.data)    
+        
+        # multi-step
+        self.multi_mj_step(action, self.frame_skip)
+
         # get observation
         obs = self.get_state()
         # calculate reward

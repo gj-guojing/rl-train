@@ -19,7 +19,7 @@ class RealTIPRandomEnv(RealEnv):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)  
         # time
-        self.total_time = 100
+        self.total_time = 10
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
        
     def make(self, frame_skip=25, init=None, render_mode=False):
