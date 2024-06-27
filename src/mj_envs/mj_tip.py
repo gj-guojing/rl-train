@@ -64,7 +64,9 @@ class MjTipEnv(gym.Env):
         self.epi_reward = 0
         # reset the simulation
         mujoco.mj_resetData(self.model, self.data) 
-        # self.set_state([0, -0.5, 1., 0, -0.5, 1])
+        rand_state = [np.random.uniform(-0.1, 0.1), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+        print(rand_state)
+        self.set_state(rand_state)
         # get initial observation
         obs = self.get_state()
         # save last obs
@@ -75,7 +77,7 @@ class MjTipEnv(gym.Env):
         # TODO: design reward function
         # r_ep = np.exp(- 5 * ((obs[6] - 0)**2 + (obs[7] - 0.725)**2))
         # r_ev = np.exp(- 0.2 * max(obs[9]**2, obs[10]**2)) 
-        r_jp = np.exp(- 1 * max(obs[0]**2, obs[1]**2, obs[2]**2))
+        r_jp = np.exp(- 2 * max(obs[0]**2, obs[1]**2, obs[2]**2))     # 2
         r_jv = np.exp(- 0.01 * max(obs[3]**2, obs[4]**2, obs[5]**2))  # 0.01
         # r_ja = np.exp(- 0.00001 * max(((obs[4] - self.obs_last[4]) / self.dt)**2, ((obs[5] - self.obs_last[5]) / self.dt)**2))  
         torque = 1 - 1 * max(action[0]**2, action[1]**2)
@@ -83,7 +85,7 @@ class MjTipEnv(gym.Env):
 
         # term = np.array([r_ep, r_ev, r_jp, r_jv, r_ja, torque, torque_smooth])
         # reward = np.dot(self.WEIGHT, term)
-        reward = 0.6 * r_jp + 0.2 * r_jv + 0.2 * torque
+        reward = 0.5 * r_jp + 0.3 * r_jv + 0.2 * torque
         return reward
     
     def cal_isdone(self, obs):
@@ -119,7 +121,7 @@ class MjTipEnv(gym.Env):
         obs = self.get_state()
         # calculate reward
         reward = self.cal_reward(obs, action)
-        print(obs, reward)
+        # print(obs, reward)
         self.epi_reward += reward
         isdone = self.cal_isdone(obs)
         # save last obs

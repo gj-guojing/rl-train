@@ -35,8 +35,8 @@ class RealTIPRandomEnv(RealEnv):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        self._position = [0, 0, 0]
-        # self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)] if self.init is None else self.init
+        # self._position = [0, 0, 0]
+        self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)] if self.init is None else self.init
         # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
 
         # reset = {1: without randomization; 2: with randomization}

@@ -1,5 +1,5 @@
 <mujoco model="tip">
-	<option timestep="0.025" gravity="0 0 -9.81"/>
+	<option timestep="0.001" gravity="0 0 -9.81"/>
 	<include file="./assets/common.xml"/>
 	<!-- <include file="./assets/world_axes.xml"/> -->
 
@@ -14,7 +14,7 @@
 		<!-- 地面 -->
 		<geom name="floor" size="0 0 0.01" type="plane" material="groundplane" contype="0" conaffinity="0"/>
 
-        <!-- body0 -->
+        <!-- body0 -->dz
         <body>
 			<joint name="joint0" axis="0 1 0" range="-90 90" />
 			<geom type="capsule" size="0.02" fromto="0 0 0 0 0 0.325" rgba="0.9 0 0 0.9"  contype="0" conaffinity="0"/>
