@@ -35,18 +35,18 @@ class RealTIPRandomEnv(RealEnv):
         self.time_step = 0
         self.epi_reward = 0
         # randomize initial position
-        # self._position = [0, 0, 0]
-        self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)] if self.init is None else self.init
+        _position = [0.08, 0, 0]
+        # self._position = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)] if self.init is None else self.init
         # 1 deg = 0.017 rad // 0.01 rad = 0.57 deg
 
         # reset = {1: without randomization; 2: with randomization}
-        obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=1, position=self._position, random_coefficient=0.15), success_callback_new)).astype(np.float32)  # reset sire
+        obs_list = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, reset=1, position=_position, random_coefficient=0.15), success_callback_new)).astype(np.float32)  # reset sire
         # obs = [*obs_list, 0, 0] if self.observation_space_dim == 14 else obs_list
         obs = np.array(obs_list[0:6]).astype(np.float32)
         obs[0] = obs[0] - np.pi/2
         state = np.array(obs).astype(np.float32)
         self.obs_last = state   
-        print('init_pos: ', self._position)
+        print('init_pos: ', _position)
 
         return state, {}
     

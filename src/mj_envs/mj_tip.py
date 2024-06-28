@@ -64,9 +64,10 @@ class MjTipEnv(gym.Env):
         self.epi_reward = 0
         # reset the simulation
         mujoco.mj_resetData(self.model, self.data) 
-        rand_state = [np.random.uniform(-0.1, 0.1), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
-        print(rand_state)
-        self.set_state(rand_state)
+        _position = [-0.1, 0.2, 0]
+        # _position = [np.random.uniform(-0.15, 0.15), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+        print(_position)
+        self.set_state(_position)
         # get initial observation
         obs = self.get_state()
         # save last obs
