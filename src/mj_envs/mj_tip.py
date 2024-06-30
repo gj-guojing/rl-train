@@ -4,6 +4,7 @@ import mujoco.viewer
 import numpy as np
 import time
 from utils.model import TIPModel
+from utils.generator import InitPosGenerator
 
 class MjTipEnv(gym.Env):
     def __init__(self):
@@ -33,6 +34,11 @@ class MjTipEnv(gym.Env):
         self.dt = frame_skip / 1000
         # render
         self.render_mode = render_mode
+        # init pos generator
+        self.generator = InitPosGenerator(dim=3, 
+                                          lower_pos=[-0.1, -0.05, -0.05], 
+                                          upper_pos=[0.1, 0.05, 0.05], 
+                                          step=0.01)
         if render_mode:
             self.render()
 
@@ -64,10 +70,12 @@ class MjTipEnv(gym.Env):
         self.epi_reward = 0
         # reset the simulation
         mujoco.mj_resetData(self.model, self.data) 
-        _position = [-0.1, 0.2, 0]
+        # _position = [-0.1, 0.2, 0]
         # _position = [np.random.uniform(-0.15, 0.15), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
-        print(_position)
-        self.set_state(_position)
+        # print(_position)
+        self.init_pos = self.generator.get_init_pos()
+        print(self.init_pos)
+        self.set_state(self.init_pos)
         # get initial observation
         obs = self.get_state()
         # save last obs
@@ -78,10 +86,15 @@ class MjTipEnv(gym.Env):
         # TODO: design reward function
         # r_ep = np.exp(- 5 * ((obs[6] - 0)**2 + (obs[7] - 0.725)**2))
         # r_ev = np.exp(- 0.2 * max(obs[9]**2, obs[10]**2)) 
-        r_jp = np.exp(- 2 * max(obs[0]**2, obs[1]**2, obs[2]**2))     # 2
-        r_jv = np.exp(- 0.01 * max(obs[3]**2, obs[4]**2, obs[5]**2))  # 0.01
+        r_jp = np.exp(- 2 * max(obs[0]**2, 
+                                obs[1]**2, 
+                                obs[2]**2))     # 2
+        r_jv = np.exp(- 0.01 * max(obs[3]**2, 
+                                   obs[4]**2, 
+                                   obs[5]**2))  # 0.01
         # r_ja = np.exp(- 0.00001 * max(((obs[4] - self.obs_last[4]) / self.dt)**2, ((obs[5] - self.obs_last[5]) / self.dt)**2))  
-        torque = 1 - 1 * max(action[0]**2, action[1]**2)
+        torque = 1 - 1 * max(action[0]**2, 
+                             action[1]**2)
         # torque_smooth = 1 - 1 * max((action[0] - self.obs_last[12])**2, (action[1] - self.obs_last[13])**2)
 
         # term = np.array([r_ep, r_ev, r_jp, r_jv, r_ja, torque, torque_smooth])
@@ -92,6 +105,7 @@ class MjTipEnv(gym.Env):
     def cal_isdone(self, obs):
         isdone = False
         y = 0.325 * np.cos(obs[0]) + 0.2 * np.cos(obs[0] + obs[1]) + 0.2 * np.cos(obs[0] + obs[1] + obs[2])
+        
         if (
             (abs(obs[0]) >= np.pi/4) or  
             (y <= 0.2) or
@@ -101,7 +115,14 @@ class MjTipEnv(gym.Env):
         ):   
             isdone = True
             # episode information
-            print('epi_step:', self.time_step, ', epi_reward:', self.epi_reward, '\n')
+            print('epi_step:', self.time_step, 
+                  ', epi_reward:', self.epi_reward, '\n')
+
+        # del init pos if reach max step
+        if self.time_step >= self.max_step:
+            self.generator.del_init_pos(self.init_pos)
+            print(self.init_pos, "is deleted\n")
+
         return isdone
     
     def multi_mj_step(self, action, step):

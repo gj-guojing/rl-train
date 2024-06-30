@@ -274,9 +274,9 @@ class eval():
             # time.sleep(0.025)
             state, reward, isdone, truncated, info = env.step(action)
 
-            print('\nstep: ', step)
-            print('state: ', state)
-            print('action: ', action)
+            # print('\nstep: ', step)
+            # print('state: ', state)
+            # print('action: ', action)
 
             # print action
             self.r.append(reward)
