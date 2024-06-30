@@ -5,12 +5,16 @@ import numpy as np
 import time
 from utils.model import TIPModel
 from utils.generator import InitPosGenerator
+from utils.recorder import Recorder
 
 class MjTipEnv(gym.Env):
     def __init__(self):
         #* open mujoco viewer directly:
         #* $ python -m mujoco.viewer --mjcf=./mj_envs/model/tip.xml
 
+        # epi saver
+        self.epi = 0
+        self.recorder = Recorder()
         # load mujoco model and data
         self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip.xml")
         self.data = mujoco.MjData(self.model)
@@ -66,6 +70,8 @@ class MjTipEnv(gym.Env):
         self.data.qpos = state
     
     def reset(self, seed=None):
+        self.epi += 1
+        print("\n---------------episode:", self.epi, "---------------")
         self.time_step = 0
         self.epi_reward = 0
         # reset the simulation
@@ -74,7 +80,7 @@ class MjTipEnv(gym.Env):
         # _position = [np.random.uniform(-0.15, 0.15), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         # print(_position)
         self.init_pos = self.generator.get_init_pos()
-        print(self.init_pos)
+        print("init_pos:", self.init_pos)
         self.set_state(self.init_pos)
         # get initial observation
         obs = self.get_state()
@@ -114,14 +120,15 @@ class MjTipEnv(gym.Env):
             (self.time_step >= self.max_step)    # max step check
         ):   
             isdone = True
+            self.recorder.record(self.time_step, self.epi_reward)
             # episode information
-            print('epi_step:', self.time_step, 
-                  ', epi_reward:', self.epi_reward, '\n')
+            print('epi_len:', self.time_step, 
+                  ', epi_reward:', self.epi_reward)
 
         # del init pos if reach max step
         if self.time_step >= self.max_step:
             self.generator.del_init_pos(self.init_pos)
-            print(self.init_pos, "is deleted\n")
+            print(self.init_pos, "is deleted!")
 
         return isdone
     

@@ -44,6 +44,9 @@ def main(args):
             )
         # train and save
         model.learn(total_timesteps=args.step, log_interval=args.log_interval)
+        
+        if args.task == "mj_tip":
+            env.recorder.save_all('./saves/epi/' + task_name)
         save_model(model, task_name, args.algo)
 
 if __name__ == '__main__':
