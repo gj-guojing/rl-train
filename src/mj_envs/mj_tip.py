@@ -18,18 +18,17 @@ class MjTipEnv(gym.Env):
         # load mujoco model and data
         self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip.xml")
         self.data = mujoco.MjData(self.model)
-        # dims
+        # dims and spaces
         self.action_space_dim = 2
         self.observation_space_dim = 6
-        # spaces
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # constants
         self.MAX_TORQUE = 10
         self.TOTAL_TIME = 10
+        self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
         self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
-        self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
 
     def make(self, frame_skip=25, render_mode=False):
         # set frame skip and step
@@ -39,10 +38,7 @@ class MjTipEnv(gym.Env):
         # render
         self.render_mode = render_mode
         # init pos generator
-        self.generator = InitPosGenerator(dim=3, 
-                                          lower_pos=[-0.1, -0.05, -0.05], 
-                                          upper_pos=[0.1, 0.05, 0.05], 
-                                          step=0.01)
+        self.generator = InitPosGenerator(3, lower_pos=[-0.1, -0.02, -0.02], upper_pos=[0.1, 0.02, 0.02], step=0.01)
         if render_mode:
             self.render()
 
@@ -76,10 +72,9 @@ class MjTipEnv(gym.Env):
         self.epi_reward = 0
         # reset the simulation
         mujoco.mj_resetData(self.model, self.data) 
-        # _position = [-0.1, 0.2, 0]
-        # _position = [np.random.uniform(-0.15, 0.15), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
-        # print(_position)
+        # set init position
         self.init_pos = self.generator.get_init_pos()
+        # self.init_pos = [0.2, -0.6, 0.1]
         print("init_pos:", self.init_pos)
         self.set_state(self.init_pos)
         # get initial observation
@@ -121,14 +116,10 @@ class MjTipEnv(gym.Env):
         ):   
             isdone = True
             self.recorder.record(self.time_step, self.epi_reward)
-            # episode information
-            print('epi_len:', self.time_step, 
-                  ', epi_reward:', self.epi_reward)
 
         # del init pos if reach max step
         if self.time_step >= self.max_step:
             self.generator.del_init_pos(self.init_pos)
-            print(self.init_pos, "is deleted!")
 
         return isdone
     

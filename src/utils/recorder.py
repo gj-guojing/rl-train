@@ -58,7 +58,7 @@ class Recorder:
         plt.show()
 
     def save_all(self, task_name):
-        self.disp_all()
+        # self.disp_all()
         self.save_csv(task_name)
         self.save_png(task_name)
 
