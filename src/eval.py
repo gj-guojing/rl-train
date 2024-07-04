@@ -286,16 +286,16 @@ class eval():
 
             score += reward
 
-        # # choose plot function according to self.task
-        # if "one_link" in self.task_name:
-        #     self.plot_one_link()
-        # elif "two_link" in self.task_name:
-        #     self.plot_two_link()
-        # else:
-        #     try:
-        #         self.plot_6d_pos()
-        #     except:
-        #         print("invalid task name")
+        # choose plot function according to self.task
+        if "one_link" in self.task_name:
+            self.plot_one_link()
+        elif "two_link" in self.task_name:
+            self.plot_two_link()
+        else:
+            try:
+                self.plot_6d_pos()
+            except:
+                print("invalid task name")
 
         env.close()
 

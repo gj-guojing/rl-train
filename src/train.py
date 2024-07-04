@@ -16,9 +16,7 @@ def main(args):
 
     # evaluation mode
     if args.eval:
-        for i in range(100):
-            eval(env, args.eval).eval()
-        env.recorder.save_all('./saves/epi/' + task_name)
+        eval(env, args.eval).eval()
     # training mode
     else:
         ALGORITHMS = {"TD3": TD3, "td3": TD3, "SAC": SAC, "sac": SAC, "PPO": PPO, "ppo": PPO}      

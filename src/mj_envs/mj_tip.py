@@ -38,7 +38,7 @@ class MjTipEnv(gym.Env):
         # render
         self.render_mode = render_mode
         # init pos generator
-        self.generator = InitPosGenerator(3, lower_pos=[-0.1, -0.02, -0.02], upper_pos=[0.1, 0.02, 0.02], step=0.01)
+        self.generator = InitPosGenerator(3, lower_pos=[-0.15, -0.02, -0.02], upper_pos=[0.15, 0.02, 0.02], step=0.01)
         if render_mode:
             self.render()
 
@@ -74,7 +74,7 @@ class MjTipEnv(gym.Env):
         mujoco.mj_resetData(self.model, self.data) 
         # set init position
         self.init_pos = self.generator.get_init_pos()
-        # self.init_pos = [0.2, -0.6, 0.1]
+        self.init_pos = [-0.1, 0, 0]
         print("init_pos:", self.init_pos)
         self.set_state(self.init_pos)
         # get initial observation
@@ -100,7 +100,7 @@ class MjTipEnv(gym.Env):
 
         # term = np.array([r_ep, r_ev, r_jp, r_jv, r_ja, torque, torque_smooth])
         # reward = np.dot(self.WEIGHT, term)
-        reward = 0.5 * r_jp + 0.3 * r_jv + 0.2 * torque
+        reward = 0.4 * r_jp + 0.4 * r_jv + 0.2 * torque
         return reward
     
     def cal_isdone(self, obs):

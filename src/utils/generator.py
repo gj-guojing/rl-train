@@ -27,9 +27,9 @@ class InitPosGenerator:
             print("no init position!")
 
 if __name__ == "__main__":
-    generator = InitPosGenerator(3, lower_pos=[-0.1, -0.02, -0.02], upper_pos=[0.1, 0.02, 0.02], step=0.01)
+    generator = InitPosGenerator(3, lower_pos=[-0.15, -0.02, -0.02], upper_pos=[0.15, 0.02, 0.02], step=0.01)
     print(len(generator.init_pos))
-    print(generator.init_pos)   
-    for i in range(len(generator.init_pos) + 10): 
-        generator.del_init_pos(generator.get_init_pos())
+    # print(generator.init_pos)   
+    # for i in range(len(generator.init_pos) + 10): 
+    #     generator.del_init_pos(generator.get_init_pos())
 

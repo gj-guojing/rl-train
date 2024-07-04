@@ -3,7 +3,8 @@
 import websocket as ws
 import numpy as np
 from algos.common.env_checker import check_env 
-import torch
+import torch    
+import os
 
 from envs import *
 from mj_envs import *
@@ -12,6 +13,7 @@ from utils.plan import Trajectory
 from utils.registry import *
 from utils.net import Policy
 from utils.model import TIPModel
+
 
 def cmd_test():
     """ 11.21: Tests websocket to communicate with sire and modifies success_callback method.
@@ -202,5 +204,14 @@ def compare_sire_and_mujoco():
     isdone = False
     env.close()
 
+def delete_saves(file):
+    os.remove("./saves/actor/" + file + ".pt")
+    os.remove("./saves/traced_actor/" + file + "_traced.pt")
+    os.remove("./saves/model/" + file + ".pkl")
+    os.remove("./saves/model/" + file + ".zip")
+    os.remove("./saves/epi/" + file + ".csv")
+    os.remove("./saves/epi/" + file + ".png")
+    print("deleted:", file)
+
 if __name__ == "__main__":
-    compare_sire_and_mujoco()
+    delete_saves("070317_mj_tip")
