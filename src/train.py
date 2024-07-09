@@ -8,11 +8,11 @@ from eval import eval
 def main(args):
     # registry env
     try:
-        env = env_registry(args.task, frame_skip=args.fs, target=args.target, init=args.init)
+        env = env_registry(args.task, frame_skip=args.fs, target=args.target, init=args.init, sim=args.sim)
         task_name = datetime.now().strftime('%m%d%H') + '_' + args.task if args.name == '' else args.name
         save_json(args, task_name)  # save args as json
     except:
-        logging.error("invalid task name")
+        print("invalid task name")
 
     # evaluation mode
     if args.eval:
@@ -23,14 +23,14 @@ def main(args):
         try:
             _algo = ALGORITHMS[args.algo]  # select algo
         except:
-            logging.error("invalid algo")
+            print("invalid algo")
         # load a trained model
         if args.load:
             try:
                 load_path = './saves/model/' + args.load + '.pkl'
                 model = _algo.load(load_path, env)
             except:
-                logging.error("invalid load name")
+                print("invalid load name")
         # define a new model
         else:
             model = _algo(
@@ -67,5 +67,6 @@ if __name__ == '__main__':
     parser.add_argument('--log_interval', type=int, default=4, help='interval of logging information')
     parser.add_argument('--init', nargs='+', type=int, default=None, help='initial position of each joint')
     parser.add_argument('--target', nargs='+', type=int, default=[0, 0.725], help='target position of each joint')
+    parser.add_argument('--sim', type=str, default='sire', help='simulation platform')
     args = parser.parse_args()
     main(args)

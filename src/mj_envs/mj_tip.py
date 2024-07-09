@@ -15,9 +15,6 @@ class MjTipEnv(gym.Env):
         # epi saver
         self.epi = 0
         self.recorder = Recorder()
-        # load mujoco model and data
-        self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip.xml")
-        self.data = mujoco.MjData(self.model)
         # dims and spaces
         self.action_space_dim = 2
         self.observation_space_dim = 6
@@ -31,6 +28,9 @@ class MjTipEnv(gym.Env):
         self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
 
     def make(self, frame_skip=25, render_mode=False):
+        # load mujoco model and data
+        self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip.xml")
+        self.data = mujoco.MjData(self.model)
         # set frame skip and step
         self.frame_skip = frame_skip
         self.max_step = int(1000 * self.TOTAL_TIME / self.frame_skip)
@@ -126,7 +126,7 @@ class MjTipEnv(gym.Env):
     def multi_mj_step(self, action, step):
         for i in range(step):
             # set torque
-            self.data.ctrl[:] = self.MAX_TORQUE * action
+            self.data.ctrl[:] = action
             # step simulation
             mujoco.mj_step(self.model, self.data)
     
@@ -134,8 +134,9 @@ class MjTipEnv(gym.Env):
         self.time_step += 1
         # time.sleep(self.frame_skip / 1000)
         
+        _action = self.MAX_TORQUE * action
         # multi-step
-        self.multi_mj_step(action, self.frame_skip)
+        self.multi_mj_step(_action, self.frame_skip)
 
         # get observation
         obs = self.get_state()

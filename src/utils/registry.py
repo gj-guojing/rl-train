@@ -3,19 +3,22 @@ from envs import *
 from mj_envs import *
 from datetime import datetime
 import json
-from utils.log import *
+# from utils.log import *
 
-def env_registry(task, frame_skip=25, target=[0.2, 1], init=None):
+def env_registry(task, frame_skip, target, init, sim):
     """ Registers reinforcement learning environment.
 
     Args:
         task (str): task name of reinforcement learning environment
-        frame_skip (int, optional): length of a time step. Defaults to 25. 
-        target (list, optional): given target of end. Defaults to [0.2, 1].
+        frame_skip (int, optional): length of a time step
+        target (list, optional): given target of end
+        init (list, optional): init position of joints
+        sim (str, optional): simulation platform
 
     Returns:
     env (obj): registered environment
     """
+    render_mode = False
     env_tar = {
         'target': TargetEnv,
         'traj': TrajectoryEnv,
@@ -35,15 +38,18 @@ def env_registry(task, frame_skip=25, target=[0.2, 1], init=None):
     try:
         if task in env_tar:
             _env = env_tar[task]()
-            _env.make(frame_skip=frame_skip, target=target, init=init)
+            _env.make(frame_skip, target, init)
         elif task in env_no_tar:
             _env = env_no_tar[task]()
-            _env.make(frame_skip=frame_skip, init=init)
+            _env.make(frame_skip, init)
         elif task in env_mj:
-            _env = MjTipEnv()
-            _env.make(frame_skip=frame_skip, render_mode=True)
+            _env = env_mj[task]()
+            _env.make(frame_skip, render_mode)
+        elif task =="tip":
+            _env = TipEnv()
+            _env.make(frame_skip, render_mode, sim)
     except:
-        logging.error("invalid env")
+        print("invalid env")
         return
 
     return _env
