@@ -178,18 +178,19 @@ def test_mj_tip():
     env.close()
 
 def compare_sire_and_mujoco():
-    
+    """ 06.17: Compares SIRE and MuJoCo.
+    # """
     fs = 1
-    env = RealTIPRandomEnv()
-    env.make(frame_skip=fs, render_mode=False)
-    env_ = MjTipEnv()
-    env_.make(frame_skip=fs, render_mode=False)
+    env = TipEnv()
+    env.make(frame_skip=fs, render_mode=False, sim="sire")
+    env_ = TipEnv()
+    env_.make(frame_skip=fs, render_mode=False, sim="mujoco")
 
     env.reset()
     env_.reset()
 
     for i in range(100):
-        print("step: ", i)
+        print(f"step: {i}")
 
         action = np.array([0.2, 0.2])
 
@@ -205,13 +206,25 @@ def compare_sire_and_mujoco():
     env.close()
 
 def delete_saves(file):
-    os.remove("./saves/actor/" + file + ".pt")
-    os.remove("./saves/traced_actor/" + file + "_traced.pt")
-    os.remove("./saves/model/" + file + ".pkl")
-    os.remove("./saves/model/" + file + ".zip")
-    os.remove("./saves/epi/" + file + ".csv")
-    os.remove("./saves/epi/" + file + ".png")
+    """ Deletes saved files.
+
+    Args:
+        file (str): file name
+    """
+    try:
+        os.remove("./saves/actor/" + file + ".pt")
+        os.remove("./saves/traced_actor/" + file + "_traced.pt")
+        os.remove("./saves/model/" + file + ".pkl")
+        os.remove("./saves/model/" + file + ".zip")
+    except:
+        pass
+    try:
+        os.remove("./saves/epi/" + file + ".csv")
+        os.remove("./saves/epi/" + file + ".png")
+    except:
+        pass
     print("deleted:", file)
 
 if __name__ == "__main__":
-    delete_saves("070317_mj_tip")
+    # delete_saves("070920_tip")
+    compare_sire_and_mujoco()

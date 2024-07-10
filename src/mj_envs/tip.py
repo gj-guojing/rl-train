@@ -3,7 +3,7 @@ import mujoco
 import gymnasium as gym
 import mujoco.viewer
 import numpy as np
-import time
+import os
 import websocket as ws
 from utils.model import TIPModel
 from utils.generator import InitPosGenerator
@@ -41,6 +41,7 @@ class TipEnv(gym.Env):
             print("mujoco model loaded")
         elif self.sim == "sire":
             # websocket connect
+            os.system("start mj_envs\start_sire.bat")
             self.websocket = ws.WebSocket()
             self.websocket.connect("ws://127.0.0.1:5868")
             self.rws = RobotSocket(self.websocket)
@@ -54,9 +55,13 @@ class TipEnv(gym.Env):
         self.render_mode = render_mode
         # init pos generator
         self.generator = InitPosGenerator(3,
-                                          lower_pos=[-0.1, -0.02, -0.02],
-                                          upper_pos=[0.1, 0.02, 0.02], 
+                                          lower_pos=[-0.1, -0.01, -0.01],
+                                          upper_pos=[0.1, 0.01, 0.01], 
                                           step=0.01)
+        # domain randomization
+        is_random = True
+        self.reset_flag = 2 if is_random else 1
+        # render
         if render_mode:
             self.render()
 
@@ -101,7 +106,7 @@ class TipEnv(gym.Env):
             obs = self.get_state()
         elif self.sim == "sire":
             obs = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, 
-                                                reset=2, 
+                                                reset=self.reset_flag, 
                                                 position=self.init_pos, 
                                                 random_coefficient=0.1), 
                                             success_callback_new)[0:6]).astype(np.float32)  # reset sire
@@ -114,7 +119,7 @@ class TipEnv(gym.Env):
         # TODO: design reward function
         r_jp = np.exp(- 2 * max(obs[0]**2, 
                                 obs[1]**2, 
-                                obs[2]**2))     # 2
+                                obs[2]**2))  # 2
         r_jv = np.exp(- 0.01 * max(obs[3]**2, 
                                    obs[4]**2, 
                                    obs[5]**2))  # 0.01
