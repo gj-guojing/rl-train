@@ -55,9 +55,9 @@ class TipEnv(gym.Env):
         self.render_mode = render_mode
         # init pos generator
         self.generator = InitPosGenerator(3,
-                                          lower_pos=[-0.1, -0.01, -0.01],
-                                          upper_pos=[0.1, 0.01, 0.01], 
-                                          step=0.01)
+                                          lower_pos=[-0.08, -0.01, -0.01],
+                                          upper_pos=[0.08, 0.01, 0.01], 
+                                          step=0.005)
         # domain randomization
         is_random = True
         self.reset_flag = 2 if is_random else 1
@@ -67,7 +67,7 @@ class TipEnv(gym.Env):
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
-    def get_state(self):
+    def mj_get_state(self):
         # get the current state of the robot
         """
         data.qpos: joint position (3d)
@@ -85,7 +85,7 @@ class TipEnv(gym.Env):
         # print(obs)
         return obs
     
-    def set_state(self, state):
+    def mj_set_state(self, state):
         self.data.qpos = state
     
     def reset(self, seed=None):
@@ -101,9 +101,9 @@ class TipEnv(gym.Env):
         if self.sim == "mujoco":
             # reset the simulation
             mujoco.mj_resetData(self.model, self.data) 
-            self.set_state(self.init_pos)
+            self.mj_set_state(self.init_pos)
             # get initial observation
-            obs = self.get_state()
+            obs = self.mj_get_state()
         elif self.sim == "sire":
             obs = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, 
                                                 reset=self.reset_flag, 
@@ -140,6 +140,7 @@ class TipEnv(gym.Env):
             (self.time_step >= self.max_step)    # max step check
         ):   
             isdone = True
+            print(len(self.generator.init_pos))
             self.recorder.record(self.time_step, self.epi_reward)
 
         # del init pos if reach max step
@@ -164,7 +165,7 @@ class TipEnv(gym.Env):
             # multi-step
             self.multi_mj_step(_action, self.frame_skip)
             # get observation
-            obs = self.get_state()
+            obs = self.mj_get_state()
         elif self.sim == "sire":
             obs = np.array(self.rws.sendCmd(cmd(action=_action, 
                                                 step=self.frame_skip), 

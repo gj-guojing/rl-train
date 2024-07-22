@@ -263,7 +263,7 @@ class eval():
         try:
             policy = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
         except:
-            logging.error("invalid eval name")
+            print("invalid eval name")
 
         while not isdone:
             step += 1
