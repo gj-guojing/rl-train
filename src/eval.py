@@ -212,6 +212,7 @@ class eval():
         plt.legend(['joint 0', 'joint 1', 'joint 2', 'joint 0_target', 'joint 1_target', 'joint 2_target'])
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
+        plt.ylim([-np.pi, np.pi])
 
         plt.subplot(223)
         plt.plot(t, s_list[:,3])

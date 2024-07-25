@@ -41,9 +41,12 @@ class TipEnv(gym.Env):
             print("mujoco model loaded")
         elif self.sim == "sire":
             # websocket connect
-            os.system("start mj_envs\start_sire.bat")
             self.websocket = ws.WebSocket()
-            self.websocket.connect("ws://127.0.0.1:5868")
+            try:
+                self.websocket.connect("ws://127.0.0.1:5868")
+            except:
+                os.system("start mj_envs\start_sire.bat")
+                self.websocket.connect("ws://127.0.0.1:5868")
             self.rws = RobotSocket(self.websocket)
             print("sire websocket connected")
 
@@ -172,13 +175,12 @@ class TipEnv(gym.Env):
                                             success_callback_new)[0:6]).astype(np.float32)  # simu with sire
             obs[0] -= np.pi/2
         
-        # calculate reward
         reward = self.cal_reward(obs, action)
         # print(obs, reward)
-        self.epi_reward += reward
         isdone = self.cal_isdone(obs)
-        # save last obs
+        self.epi_reward += reward
         self.last_obs = obs
+
         # render the simulation
         if self.render_mode:
             self.viewer.sync()
