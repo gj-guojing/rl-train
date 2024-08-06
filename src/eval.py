@@ -222,6 +222,7 @@ class eval():
         # plt.ylim([-20,20])
         plt.xlabel('time (s)')
         plt.ylabel('joint velocity (rad/s)')
+        plt.ylim([-20, 20])
 
         plt.subplot(224)
         s_list_3 = [s_list[0,3], *s_list[:,3]]
@@ -234,6 +235,7 @@ class eval():
         # plt.ylim([-200,200])
         plt.xlabel('time (s)')
         plt.ylabel('joint acceleration (rad/s2)')
+        plt.ylim([-200, 200])
 
         plt.savefig('./figures/' + self.task_name + '.png')
         plt.show()

@@ -226,5 +226,5 @@ def delete_saves(file):
     print("deleted:", file)
 
 if __name__ == "__main__":
-    delete_saves("071022_tip")
+    delete_saves("080515_tip")
     # compare_sire_and_mujoco()

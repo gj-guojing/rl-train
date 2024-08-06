@@ -98,7 +98,7 @@ class TipEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         self.init_pos = self.generator.get_init_pos()
-        # self.init_pos = [-0.1, 0, 0]
+        # self.init_pos = [0, 0, 0]
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
@@ -128,7 +128,7 @@ class TipEnv(gym.Env):
                                    obs[5]**2))  # 0.01
         torque = 1 - 1 * max(action[0]**2, 
                              action[1]**2)
-        reward = 0.4 * r_jp + 0.4 * r_jv + 0.2 * torque
+        reward = 0.5 * r_jp + 0.2 * r_jv + 0.3 * torque
         return reward
     
     def cal_isdone(self, obs):
