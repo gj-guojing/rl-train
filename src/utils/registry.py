@@ -18,7 +18,7 @@ def env_registry(task, frame_skip, target, init, sim):
     Returns:
     env (obj): registered environment
     """
-    render_mode = False
+    render_mode = True
     env_tar = {
         'target': TargetEnv,
         'traj': TrajectoryEnv,
@@ -45,8 +45,11 @@ def env_registry(task, frame_skip, target, init, sim):
         elif task in env_mj:
             _env = env_mj[task]()
             _env.make(frame_skip, render_mode)
-        elif task =="tip":
+        elif task == "tip":
             _env = TipEnv()
+            _env.make(frame_skip, render_mode, sim)
+        elif task == "tip_free":
+            _env = TipFreeEnv()
             _env.make(frame_skip, render_mode, sim)
     except:
         print("invalid env")

@@ -7,10 +7,10 @@ import time
 class BipedEnv(gym.Env):
     def __init__(self):
         #* open mujoco viewer directly:
-        #* $ python -m mujoco.viewer --mjcf=./mj_envs/model/my_biped.xml
+        #* $ python -m mujoco.viewer --mjcf=./mj_envs/model/biped.xml
 
         # load mujoco model and data
-        self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/my_biped.xml")
+        self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/biped.xml")
         self.data = mujoco.MjData(self.model)
         # dims
         self.action_space_dim = 6
@@ -48,6 +48,7 @@ class BipedEnv(gym.Env):
         # print('time:', self.data.time)
         # print('step:', self.time_step)
         obs = np.concatenate([qpos, qvel, tpos, tvel, qfrc]).astype(np.float32)
+        print(obs)
         return obs
     
     def set_state(self, state):
@@ -65,9 +66,17 @@ class BipedEnv(gym.Env):
     
     def cal_reward(self, obs):
         # TODO: design reward function
-        # obs[14]: torso height
+        """
+        COMMAND_TRACKING
+        KEEP_BALANCE
+        SMOOTH_MOTIONS
+        JONIT_LIMIT
+        OPTIMIZE_FOOT_FORCE
+        REFERENCE_TRACKING
+        """
         torque_sum = obs[18]**2 + obs[19]**2 + obs[20]**2 + obs[21]**2 + obs[22]**2 + obs[23]**2
-        reward = 1 - 2 * (obs[14] - 0.6)**2 - 0.001 * torque_sum
+        # obs[14]: torso height
+        reward = 1 - (obs[14] - 0.5)**2 - 0.001 * torque_sum
         reward = 0 if reward < 0 else reward
         print(reward)
         # print(reward)

@@ -4,6 +4,7 @@ import gymnasium as gym
 import mujoco.viewer
 import numpy as np
 import os
+import time
 import websocket as ws
 from utils.model import TIPModel
 from utils.generator import InitPosGenerator
@@ -140,7 +141,7 @@ class TipEnv(gym.Env):
             (y <= 0.2) or
             # (abs(obs[6]) >= 0.4) or              # x offset check 
             # (obs[7] <= 0.2) or                   # y height check
-            (self.time_step >= self.max_step)    # max step check
+            (self.time_step >= self.max_step)      # max step check
         ):   
             isdone = True
             print(len(self.generator.init_pos))
