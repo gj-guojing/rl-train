@@ -12,7 +12,7 @@
 		<!-- 实测这个限制是软的，有点像kp系数在限制驱动 -->
 		<joint damping=".03" frictionloss="0.2" range="-45 45" />
 		<!-- 电机驱动力限制 -->
-		<motor ctrlrange="-20 20" ctrllimited="true" />
+		<motor ctrlrange="-10 10" ctrllimited="true" />
 	</default>
 
 	<worldbody>
@@ -22,53 +22,53 @@
 		<geom name="floor" size="0 0 0.01" type="plane" material="groundplane" />
 
 		<!-- 机器人主体 -->
-		<body name="robot" pos="0 0 0.52" euler="0 0 0">
+		<body name="robot" pos="0 0 0.57" euler="0 0 0">
 			<!-- 悬空吊起需注释下面一行 -->
 			<freejoint/>
 			<!-- 躯干 -->
-			<geom name="torso" type="box" mass="2" size="0.05 0.15 0.1" rgba="1 0.3 0.3 0.5" contype="1" conaffinity="1" />
+			<geom name="torso" type="box" mass="4" size="0.05 0.15 0.1" rgba="1 0.3 0.3 0.5" contype="1" conaffinity="1" />
 
 			<!-- 右腿 -->
-			<body pos="-0 -0.1 -0.1">
+			<body pos="-0 -0.1 -0.13">
 				<body>
 					<!-- 臀部Roll关节 -->
 					<joint name="rightHipRol" axis="1 0 0" />
 					<geom type="cylinder" mass="0.01" size="0.02 0.01" euler="0 90 0" pos="0 0 0" rgba="1 1 0.4 0.5" contype="1" conaffinity="1" />
-					<body >
+					<body pos="0 0 -0.02">
 						<!-- 臀部Pitch关节 -->
-						<joint name="rightHipPit" axis="0 1 0" range="-20 20" />
-						<geom type="capsule" mass="1" size="0.02" fromto="0 0 0 0 0 -0.2" rgba="0.5 1 0.5 0.5" contype="1" conaffinity="1" />
+						<joint name="rightHipPit" axis="0 1 0" range="-60 20" />
+						<geom type="capsule" mass="2" size="0.02" fromto="0 0 -0.03 0 0 -0.17" rgba="0.5 1 0.5 0.5" contype="1" conaffinity="1" />
 						<body pos="0 0 -0.2">
 							<!-- 膝关节 -->
-							<joint name="rightKnee" axis="0 1 0" range="-20 20" />
-							<geom type="capsule" mass="1" size="0.02" fromto="0 0 0 0 0 -0.2" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
-							<body pos="0 0 -0.2">
+							<joint name="rightKnee" axis="0 1 0" range="0 160" />
+							<geom type="capsule" mass="2" size="0.02" fromto="0 0 -0.03 0 0 -0.2" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
+							<!-- <body pos="0 0 -0.2"> -->
 								<!-- 点足球形 有碰撞-->
-								<geom name="rightPointFoot" type="sphere" mass="0.01" size="0.02" rgba="0.5 0.5 0.5 1" friction="1 1 1"/>		<!-- 实测用球形轻质脚的话穿模比较严重 -->
-							</body>
+								<!-- <geom name="rightPointFoot" type="sphere" mass="1" size="0.01" rgba="0.5 0.5 0.5 1" friction="1 1 1"/>		实测用球形轻质脚的话穿模比较严重 -->
+							<!-- </body> -->
 						</body>
 					</body>
 				</body>
 			</body>
 
 			<!-- 左腿 -->
-			<body pos="0 0.1 -0.1">
+			<body pos="0 0.1 -0.13">
 				<body>
 					<!-- 臀部Roll关节 -->
 					<joint name="leftHipRol" axis="1 0 0" />
-					<geom name="leftHip" type="cylinder" mass="0.01" size="0.02 0.01 " euler="0 90 0" pos="0 0 0" rgba="1 1 0.4 0.5" contype="1" conaffinity="1" />
-					<body>
+					<geom type="cylinder" mass="0.01" size="0.02 0.01 " euler="0 90 0" pos="0 0 0" rgba="1 1 0.4 0.5" contype="1" conaffinity="1" />
+					<body pos="0 0 -0.02">
 						<!-- 臀部Pitch关节 -->
-						<joint name="leftHipPit" axis="0 1 0" range="-20 20" />
-						<geom type="capsule" mass="1" size="0.02" fromto="0 0 0 0 0 -0.2" rgba="0.5 1 0.5 0.5" contype="1" conaffinity="1" />
+						<joint name="leftHipPit" axis="0 1 0" range="-80 20" />
+						<geom type="capsule" mass="2" size="0.02" fromto="0 0 -0.03 0 0 -0.17" rgba="0.5 1 0.5 0.5" contype="1" conaffinity="1" />
 						<body pos="0 0 -0.2">
 							<!-- 膝关节 -->
-							<joint name="leftKnee" axis="0 1 0" range="-20 20" />
-							<geom type="capsule" mass="1" size="0.02" fromto="0 0 0 0 0 -0.2" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
-							<body pos="0 0 -0.2">
+							<joint name="leftKnee" axis="0 1 0" range="0 160" />
+							<geom type="capsule" mass="2" size="0.02" fromto="0 0 -0.03 0 0 -0.2" rgba="0.5 1 1 0.5" contype="1" conaffinity="1" />
+							<!-- <body pos="0 0 -0.2"> -->
 								<!-- 点足球形 有碰撞-->
-								<geom name="leftPointFoot" type="sphere" mass="0.01" size="0.02" rgba="0.5 0.5 0.5 1" friction="1 1 1"/>		<!-- 实测用球形轻质脚的话穿模比较严重 -->
-							</body>
+								<!-- <geom name="leftPointFoot" type="sphere" mass="1" size="0.01" rgba="0.5 0.5 0.5 1" friction="1 1 1"/>		实测用球形轻质脚的话穿模比较严重 -->
+							<!-- </body> -->
 						</body>
 					</body>
 				</body>

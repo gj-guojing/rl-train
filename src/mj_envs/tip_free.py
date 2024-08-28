@@ -121,6 +121,9 @@ class TipFreeEnv(gym.Env):
     
     def cal_reward(self, obs, action):
         # TODO: design reward function
+        # print(self.data.qpos[2])
+        if (self.data.qpos[2] >= 0.01):
+            return 0
         r_jp = np.exp(- 2 * max(obs[0]**2, 
                                 obs[1]**2, 
                                 obs[2]**2))  # 2
@@ -135,7 +138,6 @@ class TipFreeEnv(gym.Env):
     def cal_isdone(self, obs):
         isdone = False
         y = 0.325 * np.cos(obs[0]) + 0.2 * np.cos(obs[0] + obs[1]) + 0.2 * np.cos(obs[0] + obs[1] + obs[2])
-        print(self.data.qpos[2])
         
         if (
             (abs(obs[0]) >= np.pi/4) or  
@@ -145,7 +147,7 @@ class TipFreeEnv(gym.Env):
             (self.time_step >= self.max_step) or   # max step check
             (self.data.qpos[2] >= 0.01)            # 离地检测
         ):   
-            isdone = True
+            isdone = True 
             print(len(self.generator.init_pos))
             self.recorder.record(self.time_step, self.epi_reward)
 

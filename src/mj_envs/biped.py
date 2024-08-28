@@ -48,7 +48,7 @@ class BipedEnv(gym.Env):
         # print('time:', self.data.time)
         # print('step:', self.time_step)
         obs = np.concatenate([qpos, qvel, tpos, tvel, qfrc]).astype(np.float32)
-        print(obs)
+        # print(obs)
         return obs
     
     def set_state(self, state):
@@ -74,11 +74,12 @@ class BipedEnv(gym.Env):
         OPTIMIZE_FOOT_FORCE
         REFERENCE_TRACKING
         """
-        torque_sum = obs[18]**2 + obs[19]**2 + obs[20]**2 + obs[21]**2 + obs[22]**2 + obs[23]**2
-        # obs[14]: torso height
-        reward = 1 - (obs[14] - 0.5)**2 - 0.001 * torque_sum
-        reward = 0 if reward < 0 else reward
-        print(reward)
+        r_frc = 0.0005 * (obs[18]**2 + obs[19]**2 + obs[20]**2 + obs[21]**2 + obs[22]**2 + obs[23]**2)
+        r_qpos = 0.01 * (obs[0]**2 + obs[1]**2 + obs[2]**2 + obs[3]**2 + obs[4]**2 + obs[5]**2)
+        r_qvel = min(0.0001 * (obs[6]**2 + obs[7]**2 + obs[8]**2 + obs[9]**2 + obs[10]**2 + obs[11]**2), 0.1)
+        r_height = (obs[14] - 0.5)**2 + 0.1 * (obs[12]**2 + obs[13]**2)
+        reward = 0.5 + 0.5 * (1 - r_qpos - r_qvel - r_height - r_frc)
+        # print(r_frc, r_qpos, r_qvel, r_height, reward)
         # print(reward)
         return reward
     
@@ -86,7 +87,7 @@ class BipedEnv(gym.Env):
         isdone = False
         if (
             self.time_step >= self.max_step or
-            obs[14] < 0.4
+            obs[14] < 0.3
         ):
             isdone = True
             # episode information
