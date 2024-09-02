@@ -59,8 +59,8 @@ class TipFreeEnv(gym.Env):
         self.render_mode = render_mode
         # init pos generator
         self.generator = InitPosGenerator(3,
-                                          lower_pos=[-0.08, -0.01, -0.01],
-                                          upper_pos=[0.08, 0.01, 0.01], 
+                                          lower_pos=[-0.03, -0.01, -0.01],
+                                          upper_pos=[0.03, 0.01, 0.01], 
                                           step=0.005)
         # domain randomization
         is_random = True
@@ -79,18 +79,25 @@ class TipFreeEnv(gym.Env):
         data.qacc: joint acceleration (3d)
         data.actuator_force: joint torque(2d)
         """
-        qpos = self.data.qpos[:3]
-        qvel = self.data.qvel[:3]
+        # print(self.data.qpos)
+        # print(self.data.qvel)
+        #* freejoint
+        qpos = [self.data.qpos[5], *self.data.qpos[7:]]
+        qvel = [self.data.qvel[4], *self.data.qvel[6:]]
         qacc = self.data.qacc
         qfrc = self.data.actuator_force
         # end = self.tip_model.forward_kinematics(*qpos)
         # endv = self.tip_model.forward_kinematics_vel(qpos, qvel)
         obs = np.concatenate([qpos, qvel]).astype(np.float32)
+        print(obs)
         # print(obs)
         return obs
     
     def mj_set_state(self, state):
-        self.data.qpos[:3] = state
+        self.data.qpos[5] = state[0]
+        self.data.qpos[7:] = state[1:]
+        self.data.qvel[4] = 0
+        self.data.qvel[6:] = [0, 0]
     
     def reset(self, seed=None):
         self.epi += 1
@@ -98,8 +105,8 @@ class TipFreeEnv(gym.Env):
         self.time_step = 0
         self.epi_reward = 0
         # set init position
-        # self.init_pos = self.generator.get_init_pos()
-        self.init_pos = [0, 0, 0]
+        self.init_pos = self.generator.get_init_pos()
+        # self.init_pos = [0, 0, 0]
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
@@ -166,7 +173,7 @@ class TipFreeEnv(gym.Env):
     
     def step(self, action):
         self.time_step += 1
-        # time.sleep(self.frame_skip / 1000)
+        time.sleep(self.frame_skip / 1000)
         _action = self.MAX_TORQUE * action
 
         if self.sim == "mujoco":

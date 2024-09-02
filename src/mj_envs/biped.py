@@ -13,7 +13,7 @@ class BipedEnv(gym.Env):
         self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/biped.xml")
         self.data = mujoco.MjData(self.model)
         # dims
-        self.action_space_dim = 6
+        self.action_space_dim = 4
         self.observation_space_dim = 24
         # spaces
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
@@ -74,11 +74,25 @@ class BipedEnv(gym.Env):
         OPTIMIZE_FOOT_FORCE
         REFERENCE_TRACKING
         """
-        r_frc = 0.0005 * (obs[18]**2 + obs[19]**2 + obs[20]**2 + obs[21]**2 + obs[22]**2 + obs[23]**2)
-        r_qpos = 0.01 * (obs[0]**2 + obs[1]**2 + obs[2]**2 + obs[3]**2 + obs[4]**2 + obs[5]**2)
-        r_qvel = min(0.0001 * (obs[6]**2 + obs[7]**2 + obs[8]**2 + obs[9]**2 + obs[10]**2 + obs[11]**2), 0.1)
-        r_height = (obs[14] - 0.5)**2 + 0.1 * (obs[12]**2 + obs[13]**2)
-        reward = 0.5 + 0.5 * (1 - r_qpos - r_qvel - r_height - r_frc)
+        r_frc = 1 - 1 * max(obs[18]**2,
+                            obs[19]**2,
+                            obs[20]**2,
+                            obs[21]**2,
+                            obs[22]**2,
+                            obs[23]**2)
+        r_qpos = np.exp(- 2 * max(obs[0]**2,
+                                  obs[1]**2, 
+                                  obs[2]**2, 
+                                  obs[3]**2, 
+                                  obs[4]**2, 
+                                  obs[5]**2))
+        r_qvel = np.exp(- 0.01 * max(obs[6]**2,
+                                     obs[7]**2, 
+                                     obs[8]**2,
+                                     obs[9]**2,
+                                     obs[10]**2,
+                                     obs[11]**2))
+        reward = 0.5 * r_qpos + 0.2 * r_qvel + 0.3 * r_frc
         # print(r_frc, r_qpos, r_qvel, r_height, reward)
         # print(reward)
         return reward
@@ -95,6 +109,7 @@ class BipedEnv(gym.Env):
         return isdone
     
     def step(self, action):
+        action = np.array([0, *action[:2], 0, *action[2:]])
         self.time_step += 1
         # time.sleep(self.frame_skip / 1000)
         # set torque

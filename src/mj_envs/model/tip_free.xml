@@ -1,7 +1,7 @@
 <mujoco model="tip">
 	<option timestep="0.001" gravity="0 0 -9.81"/>
 	<include file="./assets/common.xml"/>
-	<!-- <include file="./assets/world_axes.xml"/> -->
+	<include file="./assets/world_axes.xml"/>
 
 	<default>
 		<!-- 电机驱动力限制 -->

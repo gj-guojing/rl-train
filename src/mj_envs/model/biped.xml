@@ -32,7 +32,7 @@
 			<body pos="-0 -0.1 -0.13">
 				<body>
 					<!-- 臀部Roll关节 -->
-					<joint name="rightHipRol" axis="1 0 0" />
+					<joint name="rightHipRol" axis="1 0 0" range="0 0" />
 					<geom type="cylinder" mass="0.01" size="0.02 0.01" euler="0 90 0" pos="0 0 0" rgba="1 1 0.4 0.5" contype="1" conaffinity="1" />
 					<body pos="0 0 -0.02">
 						<!-- 臀部Pitch关节 -->
@@ -55,7 +55,7 @@
 			<body pos="0 0.1 -0.13">
 				<body>
 					<!-- 臀部Roll关节 -->
-					<joint name="leftHipRol" axis="1 0 0" />
+					<joint name="leftHipRol" axis="1 0 0" range="0 0" />
 					<geom type="cylinder" mass="0.01" size="0.02 0.01 " euler="0 90 0" pos="0 0 0" rgba="1 1 0.4 0.5" contype="1" conaffinity="1" />
 					<body pos="0 0 -0.02">
 						<!-- 臀部Pitch关节 -->
