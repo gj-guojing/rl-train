@@ -35,21 +35,10 @@ class TipFreeEnv(gym.Env):
         # set simulation platform
         self.sim = sim
 
-        if self.sim == "mujoco":
-            # load mujoco model and data
-            self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip_free.xml")
-            self.data = mujoco.MjData(self.model)
-            print("mujoco model loaded")
-        elif self.sim == "sire":
-            # websocket connect
-            self.websocket = ws.WebSocket()
-            try:
-                self.websocket.connect("ws://127.0.0.1:5868")
-            except:
-                os.system("start mj_envs\start_sire.bat")
-                self.websocket.connect("ws://127.0.0.1:5868")
-            self.rws = RobotSocket(self.websocket)
-            print("sire websocket connected")
+        # load mujoco model and data
+        self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip_free.xml")
+        self.data = mujoco.MjData(self.model)
+        print("mujoco model loaded")
 
         # set frame skip and step
         self.frame_skip = frame_skip
@@ -106,7 +95,7 @@ class TipFreeEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         self.init_pos = self.generator.get_init_pos()
-        # self.init_pos = [0, 0, 0]
+        self.init_pos = [0, 0, 0]
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
@@ -173,7 +162,7 @@ class TipFreeEnv(gym.Env):
     
     def step(self, action):
         self.time_step += 1
-        time.sleep(self.frame_skip / 1000)
+        # time.sleep(self.frame_skip / 1000)
         _action = self.MAX_TORQUE * action
 
         if self.sim == "mujoco":

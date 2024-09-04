@@ -7,12 +7,9 @@ from eval import eval
 
 def main(args):
     # registry env
-    try:
-        env = env_registry(args.task, frame_skip=args.fs, target=args.target, init=args.init, sim=args.sim)
-        task_name = datetime.now().strftime('%m%d%H') + '_' + args.task if args.name == '' else args.name
-        save_json(args, task_name)  # save args as json
-    except:
-        print("invalid task name")
+    env = env_registry(args.task, frame_skip=args.fs, target=args.target, init=args.init, sim=args.sim)
+    task_name = datetime.now().strftime('%m%d%H') + '_' + args.task if args.name == '' else args.name
+    save_json(args, task_name)  # save args as json
 
     # evaluation mode
     if args.eval:

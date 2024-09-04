@@ -35,23 +35,24 @@ def env_registry(task, frame_skip, target, init, sim):
         "biped": BipedEnv,
         "mj_tip": MjTipEnv,
     }
-    try:
-        if task in env_tar:
-            _env = env_tar[task]()
-            _env.make(frame_skip, target, init)
-        elif task in env_no_tar:
-            _env = env_no_tar[task]()
-            _env.make(frame_skip, init)
-        elif task in env_mj:
-            _env = env_mj[task]()
-            _env.make(frame_skip, render_mode)
-        elif task == "tip":
-            _env = TipEnv()
-            _env.make(frame_skip, render_mode, sim)
-        elif task == "tip_free":
-            _env = TipFreeEnv()
-            _env.make(frame_skip, render_mode, sim)
-    except:
+    # try:
+    if task in env_tar:
+        _env = env_tar[task]()
+        _env.make(frame_skip, target, init)
+    elif task in env_no_tar:
+        _env = env_no_tar[task]()
+        _env.make(frame_skip, init)
+    elif task in env_mj:
+        _env = env_mj[task]()
+        _env.make(frame_skip, render_mode)
+    elif task == "tip":
+        _env = TipEnv()
+        _env.make(frame_skip, render_mode, sim)
+    elif task == "tip_free":
+        _env = TipFreeEnv()
+        _env.make(frame_skip, render_mode, sim)
+    # except:
+    else:
         print("invalid env")
         return
 

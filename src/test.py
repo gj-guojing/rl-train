@@ -217,13 +217,13 @@ def delete_saves(file):
         os.remove("./saves/model/" + file + ".pkl")
         os.remove("./saves/model/" + file + ".zip")
     except:
-        pass
+        print("not exist")
     try:
         os.remove("./saves/epi/" + file + ".csv")
         os.remove("./saves/epi/" + file + ".png")
     except:
-        pass
+        print("not exist")
     print("deleted:", file)
 
 if __name__ == "__main__":
-    delete_saves("082920_biped")
+    delete_saves("082320_biped")

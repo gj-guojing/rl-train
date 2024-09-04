@@ -183,14 +183,15 @@ class TipEnv(gym.Env):
         self.last_obs = obs
 
         # render the simulation
-        if self.render_mode:
+        if self.render_mode and self.sim == "mujoco":
             self.viewer.sync()
 
         return obs, reward, isdone, False, {}
 
     def render(self):
         # render the simulation
-        self.viewer = mujoco.viewer.launch_passive(self.model, self.data)     
+        if self.sim =="mujoco":
+            self.viewer = mujoco.viewer.launch_passive(self.model, self.data)     
     
     def close(self):
         return

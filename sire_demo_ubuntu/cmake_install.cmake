@@ -1,8 +1,8 @@
-# Install script for directory: /home/fuyunfan/code/sire/demo/demo_simulation/three_part
+# Install script for directory: /home/fyf/code/sire/demo/demo_simulation/three_part
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/~/sire/sire-1.0")
+  set(CMAKE_INSTALL_PREFIX "/usr/sire/sire-1.0")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
@@ -42,137 +42,50 @@ if(NOT DEFINED CMAKE_OBJDUMP)
   set(CMAKE_OBJDUMP "/usr/bin/objdump")
 endif()
 
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Dd][Ee][Bb][Uu][Gg])$")
-    if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/libsire_lib.so" AND
-       NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/libsire_lib.so")
-      file(RPATH_CHECK
-           FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/libsire_lib.so"
-           RPATH "")
-    endif()
-    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part" TYPE SHARED_LIBRARY FILES "/home/fuyunfan/code/sire/build/libsire_lib.so")
-    if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/libsire_lib.so" AND
-       NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/libsire_lib.so")
-      file(RPATH_CHANGE
-           FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/libsire_lib.so"
-           OLD_RPATH "/usr/local/lib:/usr/aris/aris-2.3.9.230818/lib/release:"
-           NEW_RPATH "")
-      if(CMAKE_INSTALL_DO_STRIP)
-        execute_process(COMMAND "/usr/bin/strip" "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/libsire_lib.so")
-      endif()
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so" AND
+     NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so")
+    file(RPATH_CHECK
+         FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so"
+         RPATH "")
+  endif()
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part" TYPE SHARED_LIBRARY FILES "/home/fyf/code/sire/build/libsire_lib.so")
+  if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so" AND
+     NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so")
+    file(RPATH_CHANGE
+         FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so"
+         OLD_RPATH "/usr/local/lib:/usr/aris/aris-2.3.10.240826/lib/release:"
+         NEW_RPATH "")
+    if(CMAKE_INSTALL_DO_STRIP)
+      execute_process(COMMAND "/usr/bin/strip" "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so")
     endif()
   endif()
 endif()
 
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Dd][Ee][Bb][Uu][Gg])$")
-  endif()
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
 endif()
 
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Dd][Ee][Bb][Uu][Gg])$")
-    include("/home/fuyunfan/code/sire/build/CMakeFiles/sire_lib.dir/install-cxx-module-bmi-Release.cmake" OPTIONAL)
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part" AND
+     NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part")
+    file(RPATH_CHECK
+         FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part"
+         RPATH "")
   endif()
-endif()
-
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Dd][Ee][Bb][Uu][Gg])$")
-    if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/demo_simulation_three_part" AND
-       NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/demo_simulation_three_part")
-      file(RPATH_CHECK
-           FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/demo_simulation_three_part"
-           RPATH "")
-    endif()
-    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part" TYPE EXECUTABLE FILES "/home/fuyunfan/code/sire/build/demo/demo_simulation/three_part/demo_simulation_three_part")
-    if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/demo_simulation_three_part" AND
-       NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/demo_simulation_three_part")
-      file(RPATH_CHANGE
-           FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/demo_simulation_three_part"
-           OLD_RPATH "/home/fuyunfan/code/sire/build:/usr/local/lib:/usr/aris/aris-2.3.9.230818/lib/release:"
-           NEW_RPATH "")
-      if(CMAKE_INSTALL_DO_STRIP)
-        execute_process(COMMAND "/usr/bin/strip" "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part/demo_simulation_three_part")
-      endif()
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part" TYPE EXECUTABLE FILES "/home/fyf/code/sire/build/demo/demo_simulation/three_part/demo_simulation_three_part")
+  if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part" AND
+     NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part")
+    file(RPATH_CHANGE
+         FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part"
+         OLD_RPATH "/home/fyf/code/sire/build:/usr/local/lib:/usr/aris/aris-2.3.10.240826/lib/release:"
+         NEW_RPATH "")
+    if(CMAKE_INSTALL_DO_STRIP)
+      execute_process(COMMAND "/usr/bin/strip" "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part")
     endif()
   endif()
 endif()
 
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Dd][Ee][Bb][Uu][Gg])$")
-    include("/home/fuyunfan/code/sire/build/demo/demo_simulation/three_part/CMakeFiles/demo_simulation_three_part.dir/install-cxx-module-bmi-Release.cmake" OPTIONAL)
-  endif()
-endif()
-
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Dd][Ee][Bb][Uu][Gg])$")
-    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/demo/debug/demo_simulation_three_part" TYPE DIRECTORY FILES "/home/fuyunfan/code/sire/demo/demo_simulation/three_part/config")
-  endif()
-endif()
-
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Rr][Ee][Ll][Ee][Aa][Ss][Ee])$")
-    if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so" AND
-       NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so")
-      file(RPATH_CHECK
-           FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so"
-           RPATH "")
-    endif()
-    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part" TYPE SHARED_LIBRARY FILES "/home/fuyunfan/code/sire/build/libsire_lib.so")
-    if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so" AND
-       NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so")
-      file(RPATH_CHANGE
-           FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so"
-           OLD_RPATH "/usr/local/lib:/usr/aris/aris-2.3.9.230818/lib/release:"
-           NEW_RPATH "")
-      if(CMAKE_INSTALL_DO_STRIP)
-        execute_process(COMMAND "/usr/bin/strip" "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/libsire_lib.so")
-      endif()
-    endif()
-  endif()
-endif()
-
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Rr][Ee][Ll][Ee][Aa][Ss][Ee])$")
-  endif()
-endif()
-
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Rr][Ee][Ll][Ee][Aa][Ss][Ee])$")
-    include("/home/fuyunfan/code/sire/build/CMakeFiles/sire_lib.dir/install-cxx-module-bmi-Release.cmake" OPTIONAL)
-  endif()
-endif()
-
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Rr][Ee][Ll][Ee][Aa][Ss][Ee])$")
-    if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part" AND
-       NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part")
-      file(RPATH_CHECK
-           FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part"
-           RPATH "")
-    endif()
-    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part" TYPE EXECUTABLE FILES "/home/fuyunfan/code/sire/build/demo/demo_simulation/three_part/demo_simulation_three_part")
-    if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part" AND
-       NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part")
-      file(RPATH_CHANGE
-           FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part"
-           OLD_RPATH "/home/fuyunfan/code/sire/build:/usr/local/lib:/usr/aris/aris-2.3.9.230818/lib/release:"
-           NEW_RPATH "")
-      if(CMAKE_INSTALL_DO_STRIP)
-        execute_process(COMMAND "/usr/bin/strip" "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part/demo_simulation_three_part")
-      endif()
-    endif()
-  endif()
-endif()
-
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Rr][Ee][Ll][Ee][Aa][Ss][Ee])$")
-    include("/home/fuyunfan/code/sire/build/demo/demo_simulation/three_part/CMakeFiles/demo_simulation_three_part.dir/install-cxx-module-bmi-Release.cmake" OPTIONAL)
-  endif()
-endif()
-
-if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Rr][Ee][Ll][Ee][Aa][Ss][Ee])$")
-    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part" TYPE DIRECTORY FILES "/home/fuyunfan/code/sire/demo/demo_simulation/three_part/config")
-  endif()
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/demo/release/demo_simulation_three_part" TYPE DIRECTORY FILES "/home/fyf/code/sire/demo/demo_simulation/three_part/config")
 endif()
 
