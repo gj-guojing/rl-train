@@ -48,8 +48,8 @@ class TipFreeEnv(gym.Env):
         self.render_mode = render_mode
         # init pos generator
         self.generator = InitPosGenerator(3,
-                                          lower_pos=[-0.03, -0.01, -0.01],
-                                          upper_pos=[0.03, 0.01, 0.01], 
+                                          lower_pos=[-0.01, -0.01, -0.01],
+                                          upper_pos=[0.01, 0.01, 0.01], 
                                           step=0.005)
         # domain randomization
         is_random = True
@@ -57,6 +57,9 @@ class TipFreeEnv(gym.Env):
         # render
         if render_mode:
             self.render()
+
+        # default sim: mujoco
+        self.sim = "mujoco"
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -193,4 +196,4 @@ class TipFreeEnv(gym.Env):
         self.viewer = mujoco.viewer.launch_passive(self.model, self.data)     
     
     def close(self):
-        return
+        return 

@@ -23,4 +23,8 @@ test_output.ipynb
 
 # mujoco
 MUJOCO_LOG.TXT
+MJDATA.TXT
 mjmodel.mjb
+
+# cmd
+cmd.txt

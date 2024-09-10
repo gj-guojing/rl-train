@@ -46,7 +46,12 @@ class TipEnv(gym.Env):
             try:
                 self.websocket.connect("ws://127.0.0.1:5868")
             except:
-                os.system("start mj_envs\start_sire.bat")
+                if os.name == "nt":
+                    print("windows")
+                    os.system("start mj_envs\start_sire.bat")
+                elif os.name =="posix":
+                    print("unix")
+                    os.system("bash mj_envs/start_sire.sh")
                 self.websocket.connect("ws://127.0.0.1:5868")
             self.rws = RobotSocket(self.websocket)
             print("sire websocket connected")

@@ -23,11 +23,11 @@ def main(args):
             print("invalid algo")
         # load a trained model
         if args.load:
-            try:
-                load_path = './saves/model/' + args.load + '.pkl'
-                model = _algo.load(load_path, env)
-            except:
-                print("invalid load name")
+            # try:
+            load_path = './saves/model/' + args.load + '.pkl'
+            model = _algo.load(load_path, env)
+            # except:
+                # print("invalid load name")
         # define a new model
         else:
             model = _algo(
