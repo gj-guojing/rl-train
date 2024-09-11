@@ -24,7 +24,7 @@ def main(args):
         # load a trained model
         if args.load:
             # try:
-            load_path = './saves/model/' + args.load + '.pkl'
+            load_path = './saves/model/' + args.load + '.zip'
             model = _algo.load(load_path, env)
             # except:
                 # print("invalid load name")
@@ -53,10 +53,10 @@ if __name__ == '__main__':
     parser.add_argument('--load', type=str, default='', help='name of loaded model')
     parser.add_argument('--name', type=str, default='', help='name of training task')
     parser.add_argument('--task', type=str, default='tip', help='training task')
-    parser.add_argument('--device', type=str, default='cpu', help='training device')
+    parser.add_argument('--device', type=str, default='cuda', help='training device')
     parser.add_argument('--step', type=int, default=1000000, help='total steps of training task')
     parser.add_argument('--fs', type=int, default=25, help='step length (ms) of training task')
-    parser.add_argument('--net', nargs='+', type=int, default=[256, 256], help='network dimension')
+    parser.add_argument('--net', nargs='+', type=int, default=[512, 256, 128], help='network dimension')
     parser.add_argument('--lr', type=float, default=1e-3, help='learning rate')    
     parser.add_argument('--algo', type=str, default='SAC', help='reinforcement learning algorithm')
     parser.add_argument('--info', type=str, help='information about training')

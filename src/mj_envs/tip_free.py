@@ -48,8 +48,8 @@ class TipFreeEnv(gym.Env):
         self.render_mode = render_mode
         # init pos generator
         self.generator = InitPosGenerator(3,
-                                          lower_pos=[-0.01, -0.01, -0.01],
-                                          upper_pos=[0.01, 0.01, 0.01], 
+                                          lower_pos=[-0.02, -0.01, -0.01],
+                                          upper_pos=[0.02, 0.01, 0.01], 
                                           step=0.005)
         # domain randomization
         is_random = True
@@ -81,7 +81,6 @@ class TipFreeEnv(gym.Env):
         # end = self.tip_model.forward_kinematics(*qpos)
         # endv = self.tip_model.forward_kinematics_vel(qpos, qvel)
         obs = np.concatenate([qpos, qvel]).astype(np.float32)
-        print(obs)
         # print(obs)
         return obs
     
@@ -122,6 +121,7 @@ class TipFreeEnv(gym.Env):
         # TODO: design reward function
         # print(self.data.qpos[2])
         if (self.data.qpos[2] >= 0.01):
+            print("fly!")
             return 0
         r_jp = np.exp(- 2 * max(obs[0]**2, 
                                 obs[1]**2, 
@@ -147,7 +147,7 @@ class TipFreeEnv(gym.Env):
             (self.data.qpos[2] >= 0.01)            # 离地检测
         ):   
             isdone = True 
-            print(len(self.generator.init_pos))
+            print("remain init pos:", len(self.generator.init_pos))
             self.recorder.record(self.time_step, self.epi_reward)
 
         # del init pos if reach max step
@@ -165,8 +165,15 @@ class TipFreeEnv(gym.Env):
     
     def step(self, action):
         self.time_step += 1
-        # time.sleep(self.frame_skip / 1000)
+        time.sleep(self.frame_skip / 1000)
         _action = self.MAX_TORQUE * action
+
+        # add external force
+        if True:
+            if self.time_step > 200 and self.time_step < 209:
+                self.mj_exf()
+            else:
+                mujoco.mju_zero(self.data.qfrc_applied)
 
         if self.sim == "mujoco":
             # multi-step
@@ -197,3 +204,15 @@ class TipFreeEnv(gym.Env):
     
     def close(self):
         return 
+
+    def mj_exf(self):
+        mujoco.mj_applyFT(
+            self.model,
+            self.data,
+            [1, 0, 0],
+            [0, 0, 0],
+            self.data.xipos[4],
+            4,
+            self.data.qfrc_applied,
+        )
+        print("execute external force")

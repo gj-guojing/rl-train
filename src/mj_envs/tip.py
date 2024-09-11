@@ -104,7 +104,7 @@ class TipEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         self.init_pos = self.generator.get_init_pos()
-        # self.init_pos = [0, 0, 0]
+        self.init_pos = [0, 0, 0]
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
@@ -170,6 +170,13 @@ class TipEnv(gym.Env):
         # time.sleep(self.frame_skip / 1000)
         _action = self.MAX_TORQUE * action
 
+        # add external force
+        if True:
+            if self.time_step > 200 and self.time_step < (200 + 0.1 / self.frame_skip * 1000):
+                self.mj_exf()
+            else:
+                mujoco.mju_zero(self.data.qfrc_applied)
+
         if self.sim == "mujoco":
             # multi-step
             self.multi_mj_step(_action, self.frame_skip)
@@ -200,3 +207,15 @@ class TipEnv(gym.Env):
     
     def close(self):
         return
+    
+    def mj_exf(self):
+        mujoco.mj_applyFT(
+            self.model,
+            self.data,
+            [3.6, 0, 0],
+            [0, 0, 0],
+            self.data.xipos[3],
+            3,
+            self.data.qfrc_applied,
+        )
+        print("execute external force")
