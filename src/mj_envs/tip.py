@@ -30,6 +30,10 @@ class TipEnv(gym.Env):
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
         self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
+        # external force index
+        self.exf_index = 3
+        # action buffer
+        self.last_action = [0, 0]
 
     def make(self, frame_skip=25, render_mode=False, sim=None):
         # set simulation platform
@@ -67,12 +71,15 @@ class TipEnv(gym.Env):
                                           lower_pos=[-0.08, -0.01, -0.01],
                                           upper_pos=[0.08, 0.01, 0.01], 
                                           step=0.005)
-        # domain randomization
-        is_random = True
-        self.reset_flag = 2 if is_random else 1
         # render
         if render_mode:
             self.render()
+        # domain randomization
+        is_random = True
+        self.reset_flag = 2 if is_random else 1
+        # sensor noise
+        self.noise = True
+        self.noise_scale = 0.02
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -97,6 +104,18 @@ class TipEnv(gym.Env):
     def mj_set_state(self, state):
         self.data.qpos = state
     
+    def mj_exfrc(self, exfrc, t_start, t_end):
+        if self.time_step > (t_start / self.frame_skip * 1000) and self.time_step < ((t_end / self.frame_skip * 1000) + 1):
+            self.data.xfrc_applied[self.exf_index] = [exfrc, 0, 0, 0, 0, 0]
+            print("execute external force =", exfrc, ", time =", self.time_step * self.frame_skip / 1000)
+        else:
+            mujoco.mju_zero(self.data.qfrc_applied)
+
+    def mj_rdexf(self, exf_max):
+        _rdexf = np.random.uniform(-exf_max, exf_max)
+        self.data.xfrc_applied[self.exf_index] = [_rdexf, 0, 0, 0, 0, 0]
+        print("execute external force =", _rdexf, ", time =", self.time_step * self.frame_skip / 1000)
+
     def reset(self, seed=None):
         self.epi += 1
         print("\n---------------episode:", self.epi, "---------------")
@@ -121,20 +140,27 @@ class TipEnv(gym.Env):
                                             success_callback_new)[0:6]).astype(np.float32)  # reset sire
             obs[0] -= np.pi/2
 
-        self.obs_last = obs
+        self.last_obs = obs
         return obs, {}
     
     def cal_reward(self, obs, action):
         # TODO: design reward function
-        r_jp = np.exp(- 2 * max(obs[0]**2, 
-                                obs[1]**2, 
-                                obs[2]**2))  # 2
-        r_jv = np.exp(- 0.01 * max(obs[3]**2, 
-                                   obs[4]**2, 
-                                   obs[5]**2))  # 0.01
-        torque = 1 - 1 * max(action[0]**2, 
-                             action[1]**2)
-        reward = 0.5 * r_jp + 0.2 * r_jv + 0.3 * torque
+        r_jp = np.exp(- 1 * (obs[0]**2 + 
+                             obs[1]**2 +
+                             obs[2]**2))  # 2
+        r_jv = np.exp(- 0.01 * (obs[3]**2 +
+                                obs[4]**2 +
+                                obs[5]**2))  # 0.01
+        r_ja = np.exp(- 0.0001 * (((obs[3] - self.last_obs[3]) / self.frame_skip * 1000)**2 +
+                                  ((obs[4] - self.last_obs[4]) / self.frame_skip * 1000)**2 +
+                                  ((obs[5] - self.last_obs[5]) / self.frame_skip * 1000)**2))  # 0.0001
+        r_torque = 1 - 0.5 * (action[0]**2 + 
+                              action[1]**2)
+        r_smooth = 1 - 0.5 * ((action[0] - self.last_action[0])**2 + 
+                              (action[1] - self.last_action[1])**2)
+        reward = 0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth
+        print(r_jp, r_jv, r_ja, r_torque, r_smooth)
+        print(reward)
         return reward
     
     def cal_isdone(self, obs):
@@ -158,26 +184,25 @@ class TipEnv(gym.Env):
 
         return isdone
     
-    def multi_mj_step(self, action, step):
+    def multi_mj_step(self, action, step): 
         for i in range(step):
             # set torque
             self.data.ctrl[:] = action
             # step simulation
             mujoco.mj_step(self.model, self.data)
-    
+
     def step(self, action):
         self.time_step += 1
-        # time.sleep(self.frame_skip / 1000)
         _action = self.MAX_TORQUE * action
 
-        # add external force
-        if True:
-            if self.time_step > 200 and self.time_step < (200 + 0.1 / self.frame_skip * 1000):
-                self.mj_exf()
-            else:
-                mujoco.mju_zero(self.data.qfrc_applied)
-
         if self.sim == "mujoco":
+            # add external force
+            # self.mj_exfr5c(exfrc=5, t_start=5, t_end=5.1)
+            # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
+            self.mj_rdexf(exf_max=3)
+            # print("qfrc", self.data.qfrc_applied)
+            # print("xfrc", self.data.xfrc_applied) 
+
             # multi-step
             self.multi_mj_step(_action, self.frame_skip)
             # get observation
@@ -187,17 +212,26 @@ class TipEnv(gym.Env):
                                                 step=self.frame_skip), 
                                             success_callback_new)[0:6]).astype(np.float32)  # simu with sire
             obs[0] -= np.pi/2
-        
+
+        # sensor noise
+        if self.noise:
+            noise = np.random.uniform(-self.noise_scale, self.noise_scale, 6)
+            # print("noise =", noise)
+            obs += noise
+
         reward = self.cal_reward(obs, action)
         # print(obs, reward)
         isdone = self.cal_isdone(obs)
         self.epi_reward += reward
-        self.last_obs = obs
 
         # render the simulation
         if self.render_mode and self.sim == "mujoco":
             self.viewer.sync()
 
+        # buffer
+        self.last_action = action
+        self.last_obs = obs
+        
         return obs, reward, isdone, False, {}
 
     def render(self):
@@ -207,15 +241,3 @@ class TipEnv(gym.Env):
     
     def close(self):
         return
-    
-    def mj_exf(self):
-        mujoco.mj_applyFT(
-            self.model,
-            self.data,
-            [3.6, 0, 0],
-            [0, 0, 0],
-            self.data.xipos[3],
-            3,
-            self.data.qfrc_applied,
-        )
-        print("execute external force")

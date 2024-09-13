@@ -20,6 +20,7 @@ class eval():
         """
         self.env = env
         self.task_name = task_name
+        self.dt = env.frame_skip / 1000
         pass
 
     def plot(self):
@@ -51,8 +52,8 @@ class eval():
         plt.subplot(243)
         s_list_9 = [s_list[0,9], *s_list[:,9]]
         s_list_10 = [s_list[0,10], *s_list[:,10]]
-        plt.plot(t, (s_list[:,9] - s_list_9[0:-1])/0.025)
-        plt.plot(t, (s_list[:,10] - s_list_10[0:-1])/0.025)
+        plt.plot(t, (s_list[:,9] - s_list_9[0:-1])/self.dt)
+        plt.plot(t, (s_list[:,10] - s_list_10[0:-1])/self.dt)
         plt.legend(['a_x', 'a_y'])
         # plt.ylim([-20,20])
         plt.xlabel('time (s)')
@@ -89,9 +90,9 @@ class eval():
         s_list_3 = [s_list[0,3], *s_list[:,3]]
         s_list_4 = [s_list[0,4], *s_list[:,4]]
         s_list_5 = [s_list[0,5], *s_list[:,5]]
-        plt.plot(t, (s_list[:,3] - s_list_3[0:-1])/0.025)
-        plt.plot(t, (s_list[:,4] - s_list_4[0:-1])/0.025)
-        plt.plot(t, (s_list[:,5] - s_list_5[0:-1])/0.025)
+        plt.plot(t, (s_list[:,3] - s_list_3[0:-1])/self.dt)
+        plt.plot(t, (s_list[:,4] - s_list_4[0:-1])/self.dt)
+        plt.plot(t, (s_list[:,5] - s_list_5[0:-1])/self.dt)
         plt.legend(['joint 0', 'joint 1', 'joint 2'])
         # plt.ylim([-200,200])
         plt.xlabel('time (s)')
@@ -228,9 +229,9 @@ class eval():
         s_list_3 = [s_list[0,3], *s_list[:,3]]
         s_list_4 = [s_list[0,4], *s_list[:,4]]
         s_list_5 = [s_list[0,5], *s_list[:,5]]
-        plt.plot(t, (s_list[:,3] - s_list_3[0:-1])/0.025)
-        plt.plot(t, (s_list[:,4] - s_list_4[0:-1])/0.025)
-        plt.plot(t, (s_list[:,5] - s_list_5[0:-1])/0.025)
+        plt.plot(t, (s_list[:,3] - s_list_3[0:-1])/self.dt)
+        plt.plot(t, (s_list[:,4] - s_list_4[0:-1])/self.dt)
+        plt.plot(t, (s_list[:,5] - s_list_5[0:-1])/self.dt)
         plt.legend(['joint 0', 'joint 1', 'joint 2'])
         # plt.ylim([-200,200])
         plt.xlabel('time (s)')
@@ -274,7 +275,7 @@ class eval():
             
             # policy: tensor(1, 14) -> tensor(1, 2)
             action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0] 
-            # time.sleep(0.025)
+            # time.sleep(self.dt)
             state, reward, isdone, truncated, info = env.step(action)
 
             # print('\nstep: ', step)

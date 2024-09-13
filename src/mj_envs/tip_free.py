@@ -30,6 +30,8 @@ class TipFreeEnv(gym.Env):
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
         self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
+        # external force index
+        self.exf_index = 4
 
     def make(self, frame_skip=25, render_mode=False, sim=None):
         # set simulation platform
@@ -97,7 +99,7 @@ class TipFreeEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         self.init_pos = self.generator.get_init_pos()
-        self.init_pos = [0, 0, 0]
+        # self.init_pos = [0, 0, 0]
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
@@ -156,7 +158,7 @@ class TipFreeEnv(gym.Env):
 
         return isdone
     
-    def multi_mj_step(self, action, step):
+    def multi_mj_step(self, action, step):      
         for i in range(step):
             # set torque
             self.data.ctrl[:] = action
@@ -165,16 +167,13 @@ class TipFreeEnv(gym.Env):
     
     def step(self, action):
         self.time_step += 1
-        time.sleep(self.frame_skip / 1000)
         _action = self.MAX_TORQUE * action
 
         # add external force
-        if True:
-            if self.time_step > 200 and self.time_step < 209:
-                self.mj_exf()
-            else:
-                mujoco.mju_zero(self.data.qfrc_applied)
-
+        self.mj_exfrc(exfrc=3, t_start=5, t_end=5.1)
+        print("qfrc", self.data.qfrc_applied)
+        print("xfrc", self.data.xfrc_applied)
+        
         if self.sim == "mujoco":
             # multi-step
             self.multi_mj_step(_action, self.frame_skip)
@@ -205,14 +204,18 @@ class TipFreeEnv(gym.Env):
     def close(self):
         return 
 
-    def mj_exf(self):
-        mujoco.mj_applyFT(
-            self.model,
-            self.data,
-            [1, 0, 0],
-            [0, 0, 0],
-            self.data.xipos[4],
-            4,
-            self.data.qfrc_applied,
-        )
-        print("execute external force")
+    def mj_exfrc(self, exfrc, t_start, t_end):
+        if self.time_step > (t_start / self.frame_skip * 1000) and self.time_step < ((t_end / self.frame_skip * 1000) + 1):
+            # mujoco.mj_applyFT(
+            #     self.model,
+            #     self.data,
+            #     [exfrc, 0, 0],
+            #     [0, 0, 0],
+            #     self.data.xipos[self.exf_index],
+            #     self.exf_index,
+            #     self.data.xfrc_applied,
+            # )
+            self.data.xfrc_applied[self.exf_index] = [exfrc, 0, 0, 0, 0, 0]            
+            print("execute external force =", exfrc, ", time =", time)
+        else:
+            mujoco.mju_zero(self.data.qfrc_applied)
