@@ -99,7 +99,7 @@ class TipFreeEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         self.init_pos = self.generator.get_init_pos()
-        # self.init_pos = [0, 0, 0]
+        self.init_pos = [0, 0, 0]
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
@@ -166,13 +166,14 @@ class TipFreeEnv(gym.Env):
             mujoco.mj_step(self.model, self.data)
     
     def step(self, action):
+        time.sleep(self.frame_skip / 1000)
         self.time_step += 1
         _action = self.MAX_TORQUE * action
 
         # add external force
-        self.mj_exfrc(exfrc=3, t_start=5, t_end=5.1)
-        print("qfrc", self.data.qfrc_applied)
-        print("xfrc", self.data.xfrc_applied)
+        self.mj_exfrc(exfrc=2.5, t_start=5, t_end=5.1)
+        # print("qfrc", self.data.qfrc_applied)
+        # print("xfrc", self.data.xfrc_applied)
         
         if self.sim == "mujoco":
             # multi-step

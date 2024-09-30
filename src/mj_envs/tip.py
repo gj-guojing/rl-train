@@ -10,6 +10,7 @@ from utils.model import TIPModel
 from utils.generator import InitPosGenerator
 from utils.recorder import Recorder
 from utils.cmd import RobotSocket, cmd, success_callback_new
+from utils.function import exp_neg_L1, exp_neg_L2, neg_quad
 
 class TipEnv(gym.Env):
     def __init__(self):
@@ -40,7 +41,6 @@ class TipEnv(gym.Env):
         self.sim = sim
 
         if self.sim == "mujoco":
-            # load mujoco model and data
             self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip.xml")
             self.data = mujoco.MjData(self.model)
             print("mujoco model loaded")
@@ -68,8 +68,8 @@ class TipEnv(gym.Env):
         self.render_mode = render_mode
         # init pos generator
         self.generator = InitPosGenerator(3,
-                                          lower_pos=[-0.08, -0.01, -0.01],
-                                          upper_pos=[0.08, 0.01, 0.01], 
+                                          lower_pos=[-0.03, -0.01, -0.01],
+                                          upper_pos=[0.03, 0.01, 0.01], 
                                           step=0.005)
         # render
         if render_mode:
@@ -79,7 +79,7 @@ class TipEnv(gym.Env):
         self.reset_flag = 2 if is_random else 1
         # sensor noise
         self.noise = True
-        self.noise_scale = 0.02
+        self.noise_scale = 0.01
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -144,23 +144,28 @@ class TipEnv(gym.Env):
         return obs, {}
     
     def cal_reward(self, obs, action):
-        # TODO: design reward function
-        r_jp = np.exp(- 1 * (obs[0]**2 + 
-                             obs[1]**2 +
-                             obs[2]**2))  # 2
-        r_jv = np.exp(- 0.01 * (obs[3]**2 +
-                                obs[4]**2 +
-                                obs[5]**2))  # 0.01
-        r_ja = np.exp(- 0.0001 * (((obs[3] - self.last_obs[3]) / self.frame_skip * 1000)**2 +
-                                  ((obs[4] - self.last_obs[4]) / self.frame_skip * 1000)**2 +
-                                  ((obs[5] - self.last_obs[5]) / self.frame_skip * 1000)**2))  # 0.0001
-        r_torque = 1 - 0.5 * (action[0]**2 + 
-                              action[1]**2)
-        r_smooth = 1 - 0.5 * ((action[0] - self.last_action[0])**2 + 
-                              (action[1] - self.last_action[1])**2)
+        r_jp = exp_neg_L2(real=obs[:3], des=[0,0,0], coef=1)
+        r_jv = exp_neg_L2(real=obs[-3:], des=[0,0,0], coef=0.01)
+        r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0001)
+        r_torque = neg_quad(real=action, des=[0,0], coef=0.5)
+        r_smooth = neg_quad(real=action, des=self.last_action, coef=0.5)
+        # print(r_jp, r_jv, r_ja, r_torque, r_smooth)
+        # r_jp = np.exp(- 1 * (obs[0]**2 + 
+        #                      obs[1]**2 +
+        #                      obs[2]**2))  # 2
+        # r_jv = np.exp(- 0.01 * (obs[3]**2 +
+        #                         obs[4]**2 +
+        #                         obs[5]**2))  # 0.01
+        # r_ja = np.exp(- 0.0001 * (((obs[3] - self.last_obs[3]) / self.dt)**2 +
+        #                           ((obs[4] - self.last_obs[4]) / self.dt)**2 +
+        #                           ((obs[5] - self.last_obs[5]) / self.dt)**2))  # 0.0001
+        # r_torque = 1 - 0.5 * (action[0]**2 + 
+        #                       action[1]**2)
+        # r_smooth = 1 - 0.5 * ((action[0] - self.last_action[0])**2 + 
+        #                       (action[1] - self.last_action[1])**2)
         reward = 0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth
         print(r_jp, r_jv, r_ja, r_torque, r_smooth)
-        print(reward)
+        # print(reward)
         return reward
     
     def cal_isdone(self, obs):
@@ -192,6 +197,7 @@ class TipEnv(gym.Env):
             mujoco.mj_step(self.model, self.data)
 
     def step(self, action):
+        # time.sleep(self.frame_skip / 1000)
         self.time_step += 1
         _action = self.MAX_TORQUE * action
 
@@ -199,7 +205,7 @@ class TipEnv(gym.Env):
             # add external force
             # self.mj_exfr5c(exfrc=5, t_start=5, t_end=5.1)
             # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
-            self.mj_rdexf(exf_max=3)
+            # self.mj_rdexf(exf_max=3)
             # print("qfrc", self.data.qfrc_applied)
             # print("xfrc", self.data.xfrc_applied) 
 

@@ -702,8 +702,9 @@ class BaseAlgorithm(ABC):
                 f"Stored kwargs: {data['policy_kwargs']}, specified kwargs: {kwargs['policy_kwargs']}"
             )
 
-        if "observation_space" not in data or "action_space" not in data:
-            raise KeyError("The observation_space and action_space were not given, can't verify new environments")
+        # if "observation_space" not in data or "action_space" not in data:
+        #     raise KeyError("The observation_space and action_space were not given, can't verify new environments")
+        data['action_space'] = gym.spaces.Box(low=-1, high=1, shape=(2, ), dtype=np.float32)
 
         # Gym -> Gymnasium space conversion
         for key in {"observation_space", "action_space"}:

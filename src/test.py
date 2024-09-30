@@ -226,4 +226,4 @@ def delete_saves(file):
     print("deleted:", file)
 
 if __name__ == "__main__":
-    delete_saves("082320_biped")
+    delete_saves("092917_tip")
