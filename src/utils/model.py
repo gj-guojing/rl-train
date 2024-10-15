@@ -61,14 +61,15 @@ class TIPModel():
             y (double): y position of end
             q (double): angle of end
         """
+        # print(q1, q2, q3)
         q = adjust_angle(q1 + q2 + q3)
-        x = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) + self.l3 * np.cos(q)
-        y = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) + self.l3 * np.sin(q)
+        x = -(self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) + self.l3 * np.sin(q))
+        y = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) + self.l3 * np.cos(q)
         
         return x, y, q
     
     def forward_kinematics_vel(self, jq, jv):
-        """ Calculates forward kinematics.
+        """ Calculates forward kinematics. TO MODIFY!
 
         Args:
             q (list): list of joint angles
@@ -104,14 +105,14 @@ class TIPModel():
         """
         q = q1 + q2 + q3
         # com of link 1
-        xcom1 = self.l1 * np.cos(q1) * 0.5
-        ycom1 = self.l1 * np.sin(q1) * 0.5
+        xcom1 = self.l1 * np.sin(q1) * 0.5
+        ycom1 = self.l1 * np.cos(q1) * 0.5
         # com of link 2
-        xcom2 = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) * 0.5
-        ycom2 = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) * 0.5
+        xcom2 = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) * 0.5
+        ycom2 = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) * 0.5
         # com of link 3
-        xcom3 = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) + self.l3 * np.cos(q) * 0.5
-        ycom3 = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) + self.l3 * np.sin(q) * 0.5
+        xcom3 = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) + self.l3 * np.sin(q) * 0.5
+        ycom3 = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) + self.l3 * np.cos(q) * 0.5
         # com of system
         xcom = (self.m1 * xcom1 + self.m2 * xcom2 + self.m3 * xcom3) / self.ms
         ycom = (self.m1 * ycom1 + self.m2 * ycom2 + self.m3 * ycom3) / self.ms
@@ -154,7 +155,7 @@ class TIPModel():
             q3 (double): solution of third joint
             isclose (bool):  whether all solutions are close
         """
-        Q0 = [np.pi/2, 0, 0]  # init value
+        Q0 = [-0.2, 1, -2]  # init value
         Q = fsolve(self.f, Q0)
         Q = adjust_angle(Q)     # q in [-pi, pi)
         q1, q2, q3 = Q
@@ -183,17 +184,17 @@ class TIPModel():
         """
         # plt.figure(figsize=(5, 5))
         # link 1
-        _l1x = [0, self.l1 * np.cos(q1)]
-        _l1y = [0, self.l1 * np.sin(q1)]
+        _l1x = [0, -self.l1 * np.sin(q1)]
+        _l1y = [0, self.l1 * np.cos(q1)]
         # link 2
-        _l2x = [self.l1 * np.cos(q1),
+        _l2x = [-self.l1 * np.sin(q1),
+                -self.l1 * np.sin(q1) - self.l2 * np.sin(q1 + q2)]
+        _l2y = [self.l1 * np.cos(q1), 
                 self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2)]
-        _l2y = [self.l1 * np.sin(q1), 
-                self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2)]
         # link 3
-        _l3x = [self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2),
+        _l3x = [-self.l1 * np.sin(q1) - self.l2 * np.sin(q1 + q2),
                 self.forward_kinematics(q1, q2, q3)[0]]
-        _l3y = [self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2),
+        _l3y = [self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2),
                 self.forward_kinematics(q1, q2, q3)[1]]
         # com
         xcom, ycom = self.get_com(q1, q2, q3)
@@ -218,12 +219,13 @@ def test_kinematics():
     # q3 = 0.8226950126085573
     # q1 = q - q2 - q3
     q1, q2, q3 = 2.0924707110595753, -1.3647087376190954, 0.5886315312364262
-    tip_model = TIPModel()
+    # tip_model = TIPModel()
+    tip_model = TIPModel(0.325, 0.2, 0.2, 1.915, 1.469, 1.141)
     print('end: ', tip_model.forward_kinematics(q1, q2, q3))  
     # real end: [-0.04252769537756705, 1.1249834280695845, 1.9351656252081944]
     print('com: ', tip_model.get_com(q1, q2, q3))
     # test ik solution
-    tip_model.set_target([0.2, 0.9])
+    tip_model.set_target([0.1, 0.5])
     tip_model.inverse_kinematics(True)
 
 def disp_end_workspace():
@@ -255,3 +257,9 @@ def disp_model_video():
         plt.clf()
         tip_model.disp_model(1.5, 0, q3)
         plt.pause(0.001)
+
+if __name__ == "__main__":
+    tip = TIPModel(0.325, 0.2, 0.2, 1.915, 1.469, 1.141)
+    tip.set_target([0.1, 0.5])
+    tip.inverse_kinematics(True)
+    print(tip.forward_kinematics(-0.12728417083259205, 0.8919725149487681, -2.1681573403255405))

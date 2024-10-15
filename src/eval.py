@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import torch as th
 import time
 from utils.registry import *
+from utils.model import *
 
 # const
 TARGET = [0, 0.725, np.pi/2, 0, 0]
@@ -194,11 +195,12 @@ class eval():
 
         s_list = np.array(self.s_list)
         a_list = np.array(self.a_list)
+        xy_list = np.array(self.xy_list)
         t = self.t
         r = self.r
-        plt.figure(figsize=(12,8))
+        plt.figure(figsize=(16,8))
 
-        plt.subplot(221)
+        plt.subplot(231)
         plt.plot(t, a_list[:,0])
         plt.plot(t, a_list[:,1])
         plt.legend(['joint 1', 'joint 2'])
@@ -206,7 +208,7 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('joint torque (Nm)')
 
-        plt.subplot(222)
+        plt.subplot(232)
         plt.plot(t, s_list[:,0])
         plt.plot(t, s_list[:,1])
         plt.plot(t, s_list[:,2])
@@ -215,7 +217,7 @@ class eval():
         plt.ylabel('joint angle (rad)')
         plt.ylim([-np.pi, np.pi])
 
-        plt.subplot(223)
+        plt.subplot(233)
         plt.plot(t, s_list[:,3])
         plt.plot(t, s_list[:,4])
         plt.plot(t, s_list[:,5])
@@ -225,7 +227,7 @@ class eval():
         plt.ylabel('joint velocity (rad/s)')
         plt.ylim([-20, 20])
 
-        plt.subplot(224)
+        plt.subplot(234)
         s_list_3 = [s_list[0,3], *s_list[:,3]]
         s_list_4 = [s_list[0,4], *s_list[:,4]]
         s_list_5 = [s_list[0,5], *s_list[:,5]]
@@ -237,6 +239,14 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('joint acceleration (rad/s2)')
         plt.ylim([-200, 200])
+
+        plt.subplot(235)
+        plt.plot(t, xy_list[:,0])
+        plt.plot(t, xy_list[:,1])
+        plt.legend(['end_x', 'end_y'])
+        plt.ylim([-0.1, 0.8])
+        plt.xlabel('time (s)')
+        plt.ylabel('end position (m)')
 
         plt.savefig('./figures/' + self.task_name + '.png')
         plt.show()
@@ -252,8 +262,10 @@ class eval():
         self.t, self.r = [], []
         self.s_list = []
         self.a_list = []
+        self.xy_list = []
         env = self.env
         task_name = self.task_name
+        model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
 
         state, info = env.reset()  # init state
         isdone = False 
@@ -265,7 +277,8 @@ class eval():
         # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
         
         try:
-            policy = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+            policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+            policy2 = th.jit.load('./saves/traced_actor/101214_tip_traced.pt')
         except:
             print("invalid eval name")
 
@@ -274,7 +287,12 @@ class eval():
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
-            action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0] 
+            if step < 80:
+                policy = policy1
+            else:
+                policy = policy2
+            action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+
             # time.sleep(self.dt)
             state, reward, isdone, truncated, info = env.step(action)
 
@@ -283,10 +301,12 @@ class eval():
             # print('action: ', action)
 
             # print action
+            x, y, q = model.forward_kinematics(*state[:3])
             self.r.append(reward)
             self.t.append(step * env.frame_skip / 1000)
             self.s_list.append(state)
             self.a_list.append(action * env.MAX_TORQUE)
+            self.xy_list.append([x,y])
 
             score += reward
 

@@ -9,7 +9,6 @@ def main(args):
     # registry env
     env = env_registry(args.task, frame_skip=args.fs, target=args.target, init=args.init, sim=args.sim)
     task_name = datetime.now().strftime('%m%d%H') + '_' + args.task if args.name == '' else args.name
-    save_json(args, task_name)  # save args as json
 
     # evaluation mode
     if args.eval:
@@ -41,6 +40,7 @@ def main(args):
             )
         # train and save
         model.learn(total_timesteps=args.step, log_interval=args.log_interval)
+        save_json(args, task_name)  # save args as json
         
         if args.task == "mj_tip" or args.task == "tip":
             env.recorder.save_all('./saves/epi/' + task_name)

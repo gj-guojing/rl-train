@@ -10,6 +10,7 @@ from utils.model import TIPModel
 from utils.generator import InitPosGenerator
 from utils.recorder import Recorder
 from utils.cmd import RobotSocket, cmd, success_callback_new
+from utils.function import exp_neg_L2, neg_quad
 
 class TipFreeEnv(gym.Env):
     def __init__(self):
