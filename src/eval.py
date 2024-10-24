@@ -215,7 +215,8 @@ class eval():
         plt.legend(['joint 0', 'joint 1', 'joint 2', 'joint 0_target', 'joint 1_target', 'joint 2_target'])
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
-        plt.ylim([-np.pi, np.pi])
+        # plt.ylim([-np.pi, np.pi])
+        plt.ylim([-2, 2])
 
         plt.subplot(233)
         plt.plot(t, s_list[:,3])
@@ -243,6 +244,8 @@ class eval():
         plt.subplot(235)
         plt.plot(t, xy_list[:,0])
         plt.plot(t, xy_list[:,1])
+        plt.axhline(y=0, c='g', ls='--')  
+        plt.axhline(y=0.725, c='r', ls='--')
         plt.legend(['end_x', 'end_y'])
         plt.ylim([-0.1, 0.8])
         plt.xlabel('time (s)')
@@ -268,6 +271,7 @@ class eval():
         model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
 
         state, info = env.reset()  # init state
+        print(state)
         isdone = False 
         score = 0
         step = 0
@@ -284,10 +288,13 @@ class eval():
 
         while not isdone:
             step += 1
+            # if step == 2:
+            #     time.sleep(5)
+            time.sleep(self.dt / 2)
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
-            if step < 80:
+            if step < 10 / self.dt:
                 policy = policy1
             else:
                 policy = policy2

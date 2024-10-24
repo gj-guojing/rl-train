@@ -70,8 +70,8 @@ class TipEnv(gym.Env):
         self.render_mode = render_mode
         # init pos generator
         self.generator = InitPosGenerator(3,
-                                          lower_pos=[-0.07, -0.01, -0.01],
-                                          upper_pos=[0.07, 0.01, 0.01], 
+                                          lower_pos=[-0.05, -0.01, -0.01],
+                                          upper_pos=[0.05, 0.01, 0.01], 
                                           step=0.01)
         # render
         if render_mode:
@@ -129,13 +129,15 @@ class TipEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         self.init_pos = self.generator.get_init_pos()
-        # self.init_pos = [0.07, 0.0, 0.0]
+        # self.init_pos = [0.0, 0.0, 0.0]
+        self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
             # reset the simulation
             mujoco.mj_resetData(self.model, self.data) 
             self.mj_set_state(self.init_pos)
+            # self.data.qvel[0] = -0.395
             # get initial observation
             obs = self.mj_get_state()
         elif self.sim == "sire":
@@ -155,7 +157,7 @@ class TipEnv(gym.Env):
         threshold = 1
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
-        print("total q_diff:", self.q_diff)
+        # print("total q_diff:", self.q_diff)
         dist = "L2"
         if dist == "L1":
             r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
@@ -181,8 +183,8 @@ class TipEnv(gym.Env):
         #                       action[1]**2)
         # r_smooth = 1 - 0.5 * ((action[0] - self.last_action[0])**2 + 
         #                       (action[1] - self.last_action[1])**2)
-        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
-        r_integral = 0
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
+        # r_integral = 0
         reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth)
         # print(reward)
@@ -194,7 +196,7 @@ class TipEnv(gym.Env):
         
         if (
             (abs(obs[0]) >= np.pi/4) or  
-            (y <= 0.2) or
+            (y <= 0.01) or
             # (abs(obs[6]) >= 0.4) or              # x offset check 
             # (obs[7] <= 0.2) or                   # y height check
             (self.time_step >= self.max_step)      # max step check
@@ -223,7 +225,7 @@ class TipEnv(gym.Env):
 
         if self.sim == "mujoco":
             # add external force
-            # self.mj_exfrc(exfrc=5, t_start=5, t_end=5.1)
+            # self.mj_exfrc(exfrc=3, t_start=5, t_end=5.1)
             # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
             # self.mj_rdexf(exf_max=3)
             # print("qfrc", self.data.qfrc_applied)
