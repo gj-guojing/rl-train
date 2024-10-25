@@ -254,6 +254,46 @@ class eval():
         plt.savefig('./figures/' + self.task_name + '.png')
         plt.show()
 
+    def plot_paper(self):
+
+        s_list = np.array(self.s_list)
+        a_list = np.array(self.a_list)
+        xy_list = np.array(self.xy_list)
+        t = self.t
+        r = self.r
+        plt.figure(figsize=(16,4))
+
+        plt.subplot(131)
+        plt.plot(t, a_list[:,0], linewidth=2)
+        plt.plot(t, a_list[:,1], linewidth=2)
+        plt.legend(['joint 1', 'joint 2'])
+        plt.ylim([-10,10])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint torque (Nm)')
+
+        plt.subplot(132)
+        plt.plot(t, s_list[:,0], linewidth=2)
+        plt.plot(t, s_list[:,1], linewidth=2)
+        plt.plot(t, s_list[:,2], linewidth=2)
+        plt.legend(['joint 0', 'joint 1', 'joint 2', 'joint 0_target', 'joint 1_target', 'joint 2_target'])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint angle (rad)')
+        # plt.ylim([-np.pi, np.pi])
+        plt.ylim([-2, 2])
+
+        plt.subplot(133)
+        plt.plot(t, xy_list[:,0], linewidth=2)
+        plt.plot(t, xy_list[:,1], linewidth=2)
+        plt.axhline(y=0, c='g', ls='--')  
+        plt.axhline(y=0.725, c='r', ls='--')
+        plt.legend(['end_x', 'end_y'])
+        plt.ylim([-0.2, 0.8])
+        plt.xlabel('time (s)')
+        plt.ylabel('end position (m)')
+
+        plt.savefig('./figures/' + self.task_name + '.png')
+        plt.show()
+
     def eval(self):
         """ Evaluates performance of trained model in sire.
 
@@ -324,7 +364,7 @@ class eval():
             self.plot_two_link()
         else:
             try:
-                self.plot_6d_pos()
+                self.plot_paper()
             except:
                 print("invalid task name")
 

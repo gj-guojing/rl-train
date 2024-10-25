@@ -128,9 +128,9 @@ class TipEnv(gym.Env):
         self.time_step = 0
         self.epi_reward = 0
         # set init position
-        self.init_pos = self.generator.get_init_pos()
-        # self.init_pos = [0.0, 0.0, 0.0]
-        self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+        # self.init_pos = self.generator.get_init_pos()
+        self.init_pos = [0.02, 0.0, 0.0]
+        # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
