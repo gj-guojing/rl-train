@@ -12,6 +12,7 @@ def get_mean_epi_rew(input, interval=50):
 class Recorder:
     def __init__(self):
         self.epi_info = []
+        self.cnt = 0
     
     def record(self, epi_len, epi_rew):
         """ Records episode length and episode reward.
@@ -20,6 +21,10 @@ class Recorder:
             epi_len (int): episode length
             epi_rew (double): episode reward
         """
+        if epi_len == 400:
+            self.cnt += 1
+        else:
+            self.cnt = 0
         self.epi_info.append([epi_len, epi_rew])
         self.disp_single(epi_len, epi_rew)
 
