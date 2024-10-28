@@ -80,8 +80,9 @@ class TipEnv(gym.Env):
         is_random = True
         self.reset_flag = 2 if is_random else 1
         # sensor noise
-        self.noise = not True
-        self.noise_scale = 0.01
+        self.noise = False
+        self.noise_scale_q = 0
+        self.noise_scale_v = 0.106
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -129,7 +130,7 @@ class TipEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         # self.init_pos = self.generator.get_init_pos()
-        self.init_pos = [0.02, 0.0, 0.0]
+        self.init_pos = [0.01, 0.0, 0.0]
         # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         print("init_pos:", self.init_pos)
 
@@ -243,8 +244,10 @@ class TipEnv(gym.Env):
 
         # sensor noise
         if self.noise:
-            noise = np.random.uniform(-self.noise_scale, self.noise_scale, 6)
-            print("noise =", noise)
+            noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
+            noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
+            noise = [*noise_q, *noise_v]
+            # print("noise =", noise)
             obs += noise
 
         reward = self.cal_reward(obs, action)

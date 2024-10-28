@@ -5,6 +5,7 @@ import torch as th
 import time
 from utils.registry import *
 from utils.model import *
+from utils.controller import *
 
 # const
 TARGET = [0, 0.725, np.pi/2, 0, 0]
@@ -255,7 +256,8 @@ class eval():
         plt.show()
 
     def plot_paper(self):
-
+        plt.rcParams['font.family'] = 'Times New Roman'  # 设置全局字体为 Times New Roman
+        plt.rcParams['font.size'] = 16    
         s_list = np.array(self.s_list)
         a_list = np.array(self.a_list)
         xy_list = np.array(self.xy_list)
@@ -263,7 +265,7 @@ class eval():
         r = self.r
         plt.figure(figsize=(16,4))
 
-        plt.subplot(131)
+        plt.subplot(141)
         plt.plot(t, a_list[:,0], linewidth=2)
         plt.plot(t, a_list[:,1], linewidth=2)
         plt.legend(['joint 1', 'joint 2'])
@@ -271,7 +273,7 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('joint torque (Nm)')
 
-        plt.subplot(132)
+        plt.subplot(142)
         plt.plot(t, s_list[:,0], linewidth=2)
         plt.plot(t, s_list[:,1], linewidth=2)
         plt.plot(t, s_list[:,2], linewidth=2)
@@ -280,8 +282,18 @@ class eval():
         plt.ylabel('joint angle (rad)')
         # plt.ylim([-np.pi, np.pi])
         plt.ylim([-2, 2])
+        
+        plt.subplot(143)
+        plt.plot(t, s_list[:,3], linewidth=2)
+        plt.plot(t, s_list[:,4], linewidth=2)
+        plt.plot(t, s_list[:,5], linewidth=2)
+        plt.legend(['joint 0', 'joint 1', 'joint 2'])
+        # plt.ylim([-20,20])
+        plt.xlabel('time (s)')
+        plt.ylabel('joint velocity (rad/s)')
+        plt.ylim([-20, 20])
 
-        plt.subplot(133)
+        plt.subplot(144)
         plt.plot(t, xy_list[:,0], linewidth=2)
         plt.plot(t, xy_list[:,1], linewidth=2)
         plt.axhline(y=0, c='g', ls='--')  
@@ -291,6 +303,8 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('end position (m)')
 
+        # plt.subplots_adjust(wspace=0.4)
+        plt.tight_layout()
         plt.savefig('./figures/' + self.task_name + '.png')
         plt.show()
 
@@ -310,6 +324,12 @@ class eval():
         task_name = self.task_name
         model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
 
+        try:
+            policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+            policy2 = th.jit.load('./saves/traced_actor/101214_tip_traced.pt')
+        except:
+            print("invalid eval name")
+
         state, info = env.reset()  # init state
         print(state)
         isdone = False 
@@ -320,17 +340,11 @@ class eval():
         # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
         # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
         
-        try:
-            policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
-            policy2 = th.jit.load('./saves/traced_actor/101214_tip_traced.pt')
-        except:
-            print("invalid eval name")
-
         while not isdone:
             step += 1
             # if step == 2:
             #     time.sleep(5)
-            time.sleep(self.dt / 2)
+            # time.sleep(self.dt / 2)
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
@@ -338,7 +352,8 @@ class eval():
                 policy = policy1
             else:
                 policy = policy2
-            action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+            # action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+            action = utpr_lqr(state)
 
             # time.sleep(self.dt)
             state, reward, isdone, truncated, info = env.step(action)
