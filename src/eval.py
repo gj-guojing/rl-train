@@ -322,7 +322,7 @@ class eval():
         
         try:
             policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
-            policy2 = th.jit.load('./saves/traced_actor/101214_tip_traced.pt')
+            policy2 = th.jit.load('./saves/traced_actor/102820_tip_traced.pt')
         except:
             print("invalid eval name")
 
@@ -330,11 +330,11 @@ class eval():
             step += 1
             # if step == 2:
             #     time.sleep(5)
-            time.sleep(self.dt / 2)
+            # time.sleep(self.dt / 2)
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
-            if step < 10 / self.dt:
+            if step < 3.5 / self.dt:
                 policy = policy1
             else:
                 policy = policy2

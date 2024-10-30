@@ -83,7 +83,7 @@ class TipEnv(gym.Env):
         self.is_noise = False
         self.noise_scale = 0.001
         # curriculum learning
-        self.stage = 1
+        self.stage = 3
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -140,7 +140,7 @@ class TipEnv(gym.Env):
             self.is_random = True
             self.reset_flag = 2 if self.is_random else 1
             self.is_noise = False
-        # self.init_pos = [0.02, 0.0, 0.0]
+        self.init_pos = [2 * np.pi / 180, 0.0, 0.0]
 
         if self.sim == "mujoco":
             # reset the simulation
