@@ -2,6 +2,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import torch as th
+import pandas as pd
 import time
 from utils.registry import *
 from utils.model import *
@@ -308,6 +309,13 @@ class eval():
         plt.savefig('./figures/' + self.task_name + '.png')
         plt.show()
 
+    def save_xlsx(self):
+        s_data = pd.DataFrame(self.s_list, columns=['joint1', 'joint2', 'joint3', 'velocity1', 'velocity2', 'velocity3'])
+        a_data = pd.DataFrame(self.a_list, columns=['torque1', 'torque2'])
+        xy_data = pd.DataFrame(self.xy_list, columns=['x', 'y'])
+        data = pd.concat([s_data, a_data, xy_data], axis=1)
+        data.to_excel('RL.xlsx', index=False)
+
     def eval(self):
         """ Evaluates performance of trained model in sire.
 
@@ -326,7 +334,7 @@ class eval():
 
         try:
             policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
-            policy2 = th.jit.load('./saves/traced_actor/101214_tip_traced.pt')
+            policy2 = th.jit.load('./saves/traced_actor/102820_tip_traced.pt')
         except:
             print("invalid eval name")
 
@@ -348,12 +356,14 @@ class eval():
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
-            if step < 10 / self.dt:
+            if step < 12 / self.dt:
                 policy = policy1
             else:
                 policy = policy2
-            # action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
-            action = utpr_lqr(state)
+            print(step)
+            action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+            # action = utpr_lqr(state)
+            # print(action)
 
             # time.sleep(self.dt)
             state, reward, isdone, truncated, info = env.step(action)
@@ -364,6 +374,7 @@ class eval():
 
             # print action
             x, y, q = model.forward_kinematics(*state[:3])
+            print(x,y,*state[:3])
             self.r.append(reward)
             self.t.append(step * env.frame_skip / 1000)
             self.s_list.append(state)
@@ -382,6 +393,7 @@ class eval():
                 self.plot_paper()
             except:
                 print("invalid task name")
+        self.save_xlsx()
 
         env.close()
 

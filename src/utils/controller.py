@@ -111,7 +111,7 @@ def utpr_lqr(x):
 
     # 设置参数
     T = 0.01
-    u_bar = np.array([20, 20])
+    u_bar = np.array([10, 10])
     
     # 计算 A, B 矩阵
     A, B, C = utpr_lti(T, x)  # 确保 utpr_lti 函数已定义

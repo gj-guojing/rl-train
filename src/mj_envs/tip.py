@@ -86,7 +86,7 @@ class TipEnv(gym.Env):
         self.stage = 1
         self.noise = False
         self.noise_scale_q = 0
-        self.noise_scale_v = 0.106
+        self.noise_scale_v = 0
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -134,7 +134,7 @@ class TipEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         # self.init_pos = self.generator.get_init_pos()
-        self.init_pos = [0, 0, 0]
+        self.init_pos = [0.0, 0, 0]
         print(self.stage)
         if self.stage >= 2:
             self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
@@ -144,7 +144,7 @@ class TipEnv(gym.Env):
             self.reset_flag = 2 if self.is_random else 1
             self.is_noise = False
         # self.init_pos = [0.02, 0.0, 0.0]
-        self.init_pos = [0.01, 0.0, 0.0]
+        self.init_pos = [0.8*np.pi/180, 0.0, 0.0]
         # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         print("init_pos:", self.init_pos)
 
@@ -231,7 +231,7 @@ class TipEnv(gym.Env):
 
         if self.sim == "mujoco":
             # add external force
-            # self.mj_exfrc(exfrc=3, t_start=5, t_end=5.1)
+            self.mj_exfrc(exfrc=-1.5, t_start=5, t_end=5.1)
             # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
             # self.mj_rdexf(exf_max=3)
             # print("qfrc", self.data.qfrc_applied)
@@ -248,15 +248,15 @@ class TipEnv(gym.Env):
             obs[0] -= np.pi/2
 
         # sensor noise
-        if self.is_noise:
-            noise = np.random.uniform(-self.noise_scale, self.noise_scale, 6)
-            # print("noise =", noise)
-        if self.noise:
-            noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
-            noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
-            noise = [*noise_q, *noise_v]
-            # print("noise =", noise)
-            obs += noise
+        # if self.is_noise:
+        #     noise = np.random.uniform(-self.noise_scale, self.noise_scale, 6)
+        #     # print("noise =", noise)
+        # if self.noise:
+        #     noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
+        #     noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
+        #     noise = [*noise_q, *noise_v]
+        #     # print("noise =", noise)
+        #     obs += noise
 
         reward = self.cal_reward(obs, action)
         # print(obs, reward)
