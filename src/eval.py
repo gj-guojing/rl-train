@@ -256,7 +256,7 @@ class eval():
         plt.show()
 
     def plot_paper(self):
-        plt.rcParams['font.family'] = 'Times New Roman'  # 设置全局字体为 Times New Roman
+        # plt.rcParams['font.family'] = 'Times New Roman'  # 设置全局字体为 Times New Roman
         plt.rcParams['font.size'] = 16    
         s_list = np.array(self.s_list)
         a_list = np.array(self.a_list)
@@ -280,8 +280,8 @@ class eval():
         plt.legend(['joint 0', 'joint 1', 'joint 2', 'joint 0_target', 'joint 1_target', 'joint 2_target'])
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
-        # plt.ylim([-np.pi, np.pi])
-        plt.ylim([-2, 2])
+        plt.ylim([-np.pi, np.pi])
+        # plt.ylim([-2, 2])
         
         plt.subplot(143)
         plt.plot(t, s_list[:,3], linewidth=2)
@@ -355,12 +355,13 @@ class eval():
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
-            if step < 3.5 / self.dt:
+            if step < 11 / self.dt:
                 policy = policy1
             else:
                 policy = policy2
-            # action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
-            action = utpr_lqr(state)
+            action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+            # print(action)
+            # action = utpr_lqr(state)
 
             # time.sleep(self.dt)
             state, reward, isdone, truncated, info = env.step(action)

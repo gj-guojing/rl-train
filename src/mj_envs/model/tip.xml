@@ -23,12 +23,12 @@
             <inertial mass="1.915" pos="0 0 0.245436" fullinertia="0.02 0.025720752 0.02 0 0 0" />
             <!-- body1 -->
 			<body pos="0 0 0.325">
-				<joint name="joint1" axis="0 1 0" range="-150 150" />
+				<joint name="joint1" axis="0 1 0" range="-114.6 114.6" />
 				<geom type="capsule" size="0.01" fromto="0 0 0.02 0 0 0.18" rgba="0.0 0.9 0 0.9"  contype="1" conaffinity="1"/>	
                 <inertial mass="1.469" pos="0 0 0.165468" fullinertia="0.007 0.007667511 0.007 0 0 0" />
                 <!-- body2 -->
                 <body pos="0 0 0.2">
-                    <joint name="joint2" axis="0 1 0" range="-150 150" />
+                    <joint name="joint2" axis="0 1 0" range="-114.6 114.6" />
                     <geom type="capsule" size="0.01" fromto="0 0 0.02 0 0 0.18" rgba="0 0 0.9 0.9"  contype="1" conaffinity="1"/>	
                     <inertial mass="1.141" pos="0 0 0.127337" fullinertia="0.004 0.004949014 0.004 0 0 0" />
                 </body>
