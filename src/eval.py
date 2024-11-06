@@ -363,7 +363,6 @@ class eval():
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
-            if step < 12 / self.dt:
             if step < 11 / self.dt:
                 policy = policy1
             else:
