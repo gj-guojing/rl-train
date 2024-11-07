@@ -77,15 +77,15 @@ class TipEnv(gym.Env):
         if render_mode:
             self.render()
         # domain randomization
-        self.is_random = False
+        self.is_random = True
         self.reset_flag = 2 if self.is_random else 1
         # sensor noise
-        self.is_noise = False
-        self.noise_scale_q = 0
-        self.noise_scale_v = 0
+        self.is_noise = True
+        self.noise_scale_q = 0.01
+        self.noise_scale_v = 0.05
         # curriculum learning
-        self.is_cur = True
-        self.stage = 1 if self.is_cur else 3
+        # self.is_cur = not True
+        # self.stage = 1 if self.is_cur else 3
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -133,21 +133,22 @@ class TipEnv(gym.Env):
         self.time_step = 0
         self.epi_reward = 0
      
-        print(self.stage)
+        # print(self.stage)
         self.init_pos = [0.0, 0.0, 0.0]
-        if self.stage >= 2:
-            self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
-            print("init_pos:", self.init_pos)
-        if self.stage >= 3:
-            self.is_random = True
-            # print('with random')
-            # self.reset_flag = 2 if self.is_random else 1
-            # self.is_noise = False
+        # if self.stage >= 2:
+        #     # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+        #     self.init_pos = [0.8*np.pi/180, 0.0, 0.0]
+        #     print("init_pos:", self.init_pos)
+        # if self.stage >= 3:
+        #     self.is_random = True
+        #     print('with random')
+        #     self.reset_flag = 2 if self.is_random else 1
+        #     self.is_noise = True
                     
         # set init position
         # self.init_pos = self.generator.get_init_pos()
         # self.init_pos = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
-        # self.init_pos = [1*np.pi/180, 0.0, 0.0]
+        self.init_pos = [0.8*np.pi/180, 0.0, 0.0]
         # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
 
         if self.sim == "mujoco":
@@ -161,7 +162,7 @@ class TipEnv(gym.Env):
             obs = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, 
                                                 reset=self.reset_flag, 
                                                 position=self.init_pos, 
-                                                random_coefficient=0.1), 
+                                                random_coefficient=0.01), 
                                             success_callback_new)[0:6]).astype(np.float32)  # reset sire
             obs[0] -= np.pi/2
 
@@ -174,14 +175,14 @@ class TipEnv(gym.Env):
         # end_des = [0.1, 0.6]
         threshold = 1
         x, y, q = self.tip_model.forward_kinematics(*obs[:3])       
-        print(x, y)
+        print(obs[:3])
         # if self.time_step * self.dt > threshold:
         #     self.end_diff += np.abs(np.array([x,y]) - end_des)
         # print("total end_diff:", self.end_diff)
 
-        if self.time_step * self.dt > threshold:
-            self.q_diff += np.abs(obs[:3] - _des) 
-        print("total q_diff:", self.q_diff)
+        # if self.time_step * self.dt > threshold:
+        #     self.q_diff += np.abs(obs[:3] - _des) 
+        # print("total q_diff:", self.q_diff)
         dist = "L2"
         if dist == "L1":
             r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
@@ -194,9 +195,9 @@ class TipEnv(gym.Env):
             r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0016)         
         r_torque = 1 + neg_quad(real=action, des=[0,0], coef=0.5)
         r_smooth = 1 + neg_quad(real=action, des=self.last_action, coef=0.5)
-        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
-        r_integral = neg_quad(real=self.end_diff, des=[0,0], coef=0.0002)                                              
-        # r_integral = 0
+        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0001)
+        # r_integral = neg_quad(real=self.end_diff, des=[0,0], coef=0.0002)                                              
+        r_integral = 0
         
         reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_end + 0.2 * r_jv + 0.1 * r_ja + 0.15 * r_torque + 0.15 * r_smooth + r_integral, 0.1)
@@ -244,7 +245,7 @@ class TipEnv(gym.Env):
 
         if self.sim == "mujoco":
             # add external force
-            self.mj_exfrc(exfrc=-1.5, t_start=5, t_end=5.1)
+            # self.mj_exfrc(exfrc=-1.5, t_start=5, t_end=5.1)
             # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
             # self.mj_rdexf(exf_max=3)
             # print("qfrc", self.data.qfrc_applied)
@@ -265,7 +266,7 @@ class TipEnv(gym.Env):
             noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
             noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
             noise = [*noise_q, *noise_v]
-            # print("noise =", noise)
+            print("noise =", noise)
             obs += noise
 
         reward = self.cal_reward(obs, action)
