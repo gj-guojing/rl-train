@@ -282,7 +282,7 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
         plt.ylim([-np.pi, np.pi])
-        plt.ylim([-0.5, 0.5])
+        plt.ylim([-2, 2])
         
         plt.subplot(143)
         plt.plot(t, s_list[:,3], linewidth=2)
@@ -347,12 +347,6 @@ class eval():
         # load trained model
         # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
         # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
-        
-        try:
-            policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
-            policy2 = th.jit.load('./saves/traced_actor/102820_tip_traced.pt')
-        except:
-            print("invalid eval name")
 
         while not isdone:
             step += 1

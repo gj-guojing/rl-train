@@ -172,7 +172,7 @@ class TipFreeEnv(gym.Env):
         _action = self.MAX_TORQUE * action
 
         # add external force
-        self.mj_exfrc(exfrc=2.5, t_start=5, t_end=5.1)
+        # self.mj_exfrc(exfrc=2.5, t_start=5, t_end=5.1)
         # print("qfrc", self.data.qfrc_applied)
         # print("xfrc", self.data.xfrc_applied)
         

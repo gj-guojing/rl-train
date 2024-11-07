@@ -77,15 +77,15 @@ class TipEnv(gym.Env):
         if render_mode:
             self.render()
         # domain randomization
-        self.is_random = True
+        self.is_random = not True
         self.reset_flag = 2 if self.is_random else 1
         # sensor noise
-        self.is_noise = True
-        self.noise_scale_q = 0.01
-        self.noise_scale_v = 0.05
+        self.is_noise = not True
+        self.noise_scale_q = 0.002
+        self.noise_scale_v = 0.01
         # curriculum learning
-        # self.is_cur = not True
-        # self.stage = 1 if self.is_cur else 3
+        self.is_cur = not True
+        self.stage = 1 if self.is_cur else 3
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -180,8 +180,8 @@ class TipEnv(gym.Env):
         #     self.end_diff += np.abs(np.array([x,y]) - end_des)
         # print("total end_diff:", self.end_diff)
 
-        # if self.time_step * self.dt > threshold:
-        #     self.q_diff += np.abs(obs[:3] - _des) 
+        if self.time_step * self.dt > threshold:
+            self.q_diff += np.abs(obs[:3] - _des) 
         # print("total q_diff:", self.q_diff)
         dist = "L2"
         if dist == "L1":
@@ -195,14 +195,13 @@ class TipEnv(gym.Env):
             r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0016)         
         r_torque = 1 + neg_quad(real=action, des=[0,0], coef=0.5)
         r_smooth = 1 + neg_quad(real=action, des=self.last_action, coef=0.5)
-        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0001)
-        # r_integral = neg_quad(real=self.end_diff, des=[0,0], coef=0.0002)                                              
-        r_integral = 0
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0001)                                             
+        # r_integral = 0
         
-        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        reward = max(0.5 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.1 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_end + 0.2 * r_jv + 0.1 * r_ja + 0.15 * r_torque + 0.15 * r_smooth + r_integral, 0.1)
-        # print(r_jp, r_jv, r_ja, r_torque, r_smooth)
-        # print(reward)
+        print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
+        print(reward)
         return reward
     
     def cal_isdone(self, obs):
@@ -245,7 +244,7 @@ class TipEnv(gym.Env):
 
         if self.sim == "mujoco":
             # add external force
-            # self.mj_exfrc(exfrc=-1.5, t_start=5, t_end=5.1)
+            # self.mj_exfrc(exfrc=-.2, t_start=5, t_end=5.1)
             # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
             # self.mj_rdexf(exf_max=3)
             # print("qfrc", self.data.qfrc_applied)
