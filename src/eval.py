@@ -367,8 +367,7 @@ class eval():
                 policy = policy1
             else:
                 policy = policy2
-            # print(step)
-            action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+            print(step)
             # action = utpr_lqr(state)
             # print(action)
             action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
