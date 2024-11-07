@@ -12,6 +12,7 @@ def get_mean_epi_rew(input, interval=50):
 class Recorder:
     def __init__(self):
         self.epi_info = []
+        
         self.cnt = 0
     
     def record(self, epi_len, epi_rew):
@@ -47,6 +48,8 @@ class Recorder:
         df.to_csv(f"{task_name}.csv", index=False)
 
     def save_png(self, task_name):
+        plt.rcParams["font.family"] = "Times New Roman"
+        plt.rcParams['font.size'] = 20
         df = pd.DataFrame(self.epi_info, columns=['Episode Length', 'Episode Reward'])
         df.index = df.index + 1  # start index from 1
         fig, ax1 = plt.subplots()
@@ -65,7 +68,7 @@ class Recorder:
         # plot episode reward
         ax2 = ax1.twinx()  
         red = 'tab:red'
-        ax2.set_ylabel('Episode Reward', color=red)
+        ax2.set_ylabel('Average Episode Reward', color=red)
         # ax2.plot(df.index, df['Episode Reward'].tolist(), color=red)
         ax2.plot(df.index, get_mean_epi_rew(df['Episode Reward'].tolist()), color=red, linestyle='--')
         ax2.tick_params(axis='y', labelcolor=red)
@@ -86,7 +89,7 @@ class Recorder:
 
 if __name__ == "__main__":
     recorder = Recorder()
-    recorder.load_csv("./saves/epi/072214_tip")
+    recorder.load_csv("./saves/epi/102820_tip")
     # import random
     # for i in range(100):
     #     recorder.record(i*(0.8+0.2*random.random()), i*(0.8+0.2*random.random())**(0.8+0.2*random.random()))

@@ -282,7 +282,7 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
         plt.ylim([-np.pi, np.pi])
-        # plt.ylim([-2, 2])
+        plt.ylim([-0.5, 0.5])
         
         plt.subplot(143)
         plt.plot(t, s_list[:,3], linewidth=2)
@@ -367,7 +367,7 @@ class eval():
                 policy = policy1
             else:
                 policy = policy2
-            print(step)
+            # print(step)
             action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
             # action = utpr_lqr(state)
             # print(action)
@@ -384,7 +384,7 @@ class eval():
 
             # print action
             x, y, q = model.forward_kinematics(*state[:3])
-            print(x,y,*state[:3])
+            # print(x,y,*state[:3])
             self.r.append(reward)
             self.t.append(step * env.frame_skip / 1000)
             self.s_list.append(state)
