@@ -282,7 +282,7 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
         plt.ylim([-np.pi, np.pi])
-        plt.ylim([-2, 2])
+        plt.ylim([-.2, .2])
         
         plt.subplot(143)
         plt.plot(t, s_list[:,3], linewidth=2)
