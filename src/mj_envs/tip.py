@@ -11,6 +11,7 @@ from utils.generator import InitPosGenerator
 from utils.recorder import Recorder
 from utils.cmd import RobotSocket, cmd, success_callback_new
 from utils.function import exp_neg_L1, exp_neg_L2, neg_quad
+from utils.controller import *
 
 class TipEnv(gym.Env):
     def __init__(self):
@@ -139,7 +140,7 @@ class TipEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.013962634, 0.0, 0.0]
+            self.init_pos = [0.0, 0.0, 0.0]
         elif self.stage >= 2:
             self.init_pos = [np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
             if self.stage >= 3:
@@ -188,11 +189,20 @@ class TipEnv(gym.Env):
             r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0016)         
         r_torque = 1 + neg_quad(real=action, des=[0,0], coef=0.5)
         r_smooth = 1 + neg_quad(real=action, des=self.last_action, coef=0.5)
-        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
+        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
         # r_integral = 0
-        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+
+        # lqr teacher
+        action_lqr = utpr_lqr(obs)
+        r_lqr = exp_neg_L2(real=action, des=action_lqr, coef=1)
+
+        # reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        r_rl = 0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth 
+        reward = 0.5 * r_lqr + 0.5 * r_rl
+
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
-        # print(reward)
+        print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
+
         return reward
     
     def cal_isdone(self, obs):
