@@ -103,7 +103,7 @@ def utpr_lti(T, x):
 
 def utpr_lqr(x):
     # 打印状态变量
-    print(x)
+    # print(x)
 
     ii = 0
     Q = np.diag([1000, 500, 200, 10000, 200, 100])
@@ -115,15 +115,20 @@ def utpr_lqr(x):
     
     # 计算 A, B 矩阵
     A, B, C = utpr_lti(T, x)  # 确保 utpr_lti 函数已定义
+    # print(A,B)
     ref = np.array([0., 0., -0., 0., 0., 0.])
 
     # 计算 LQR 增益矩阵
     P = solve_discrete_are(A, B, Q, R)
     F = np.linalg.inv(B.T @ P @ B + R) @ (B.T @ P @ A)
     F = -F
+    # print(F)
 
     # 计算控制输入 u
     ii += 1
     u = clamp(F @ (x - ref), u_bar)
 
-    return u
+    return u * 0.1
+
+if __name__ == "__main__":
+    print(utpr_lqr([0.01, 0.01, 0, 0, 0, 0]))

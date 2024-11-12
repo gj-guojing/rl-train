@@ -362,11 +362,10 @@ class eval():
             else:
                 policy = policy2
             # print(step)
-            # action = utpr_lqr(state)
             print(state)
-            action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
-            # print(action)
-            # action = utpr_lqr(state)
+            action = utpr_lqr(state)
+            # action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+            print("action: ", action)
 
             # time.sleep(self.dt)
             state, reward, isdone, truncated, info = env.step(action)
@@ -392,10 +391,7 @@ class eval():
         elif "two_link" in self.task_name:
             self.plot_two_link()
         else:
-            try:
-                self.plot_paper()
-            except:
-                print("invalid task name")
+            self.plot_paper()
         self.save_xlsx()
 
         env.close()
