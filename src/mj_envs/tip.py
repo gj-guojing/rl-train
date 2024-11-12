@@ -131,8 +131,8 @@ class TipEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         # self.init_pos = self.generator.get_init_pos()
-        self.init_pos = [0.0134, 0.0, 0.0]
-        # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+        # self.init_pos = [0.01, 0.0, 0.0]
+        self.init_pos = [np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
@@ -227,7 +227,7 @@ class TipEnv(gym.Env):
 
         if self.sim == "mujoco":
             # add external force
-            # self.mj_exfrc(exfrc=-4, t_start=5, t_end=5.1)
+            # self.mj_exfrc(exfrc=3, t_start=5, t_end=5.1)
             # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
             # self.mj_rdexf(exf_max=3)
             # print("qfrc", self.data.qfrc_applied)
