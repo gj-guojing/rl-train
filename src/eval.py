@@ -282,7 +282,7 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
         plt.ylim([-np.pi, np.pi])
-        plt.ylim([-.2, .2])
+        plt.ylim([-1, 1])
         
         plt.subplot(143)
         plt.plot(t, s_list[:,3], linewidth=2)
@@ -334,7 +334,7 @@ class eval():
 
         try:
             policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
-            policy2 = th.jit.load('./saves/traced_actor/102820_tip_traced.pt')
+            policy2 = th.jit.load('./saves/traced_actor/111018_tip_traced.pt')
         except:
             print("invalid eval name")
 
@@ -361,9 +361,9 @@ class eval():
                 policy = policy1
             else:
                 policy = policy2
-            print(step)
+            # print(step)
             # action = utpr_lqr(state)
-            # print(action)
+            print(state)
             action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
             # print(action)
             # action = utpr_lqr(state)

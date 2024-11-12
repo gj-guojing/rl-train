@@ -80,9 +80,9 @@ class TipEnv(gym.Env):
         is_random = True
         self.reset_flag = 2 if is_random else 1
         # sensor noise
-        self.noise = False
-        self.noise_scale_q = 0
-        self.noise_scale_v = 0.106
+        self.noise = not True
+        self.noise_scale_q = 0.002
+        self.noise_scale_v = 0.01
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -113,7 +113,8 @@ class TipEnv(gym.Env):
             self.data.xfrc_applied[self.exf_index] = [exfrc, 0, 0, 0, 0, 0]
             print("execute external force =", exfrc, ", time =", self.time_step * self.frame_skip / 1000)
         else:
-            mujoco.mju_zero(self.data.qfrc_applied)
+            self.data.xfrc_applied[self.exf_index] = [0, 0, 0, 0, 0, 0]
+            print("execute external force =", exfrc, ", time =", self.time_step * self.frame_skip / 1000)
 
     def mj_rdexf(self, exf_max):
         _rdexf = np.random.uniform(-exf_max, exf_max)
@@ -226,7 +227,7 @@ class TipEnv(gym.Env):
 
         if self.sim == "mujoco":
             # add external force
-            # self.mj_exfrc(exfrc=3, t_start=5, t_end=5.1)
+            # self.mj_exfrc(exfrc=-4, t_start=5, t_end=5.1)
             # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
             # self.mj_rdexf(exf_max=3)
             # print("qfrc", self.data.qfrc_applied)
@@ -247,7 +248,7 @@ class TipEnv(gym.Env):
             noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
             noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
             noise = [*noise_q, *noise_v]
-            # print("noise =", noise)
+            print("noise =", noise)
             obs += noise
 
         reward = self.cal_reward(obs, action)
