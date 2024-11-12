@@ -77,7 +77,7 @@ class TipEnv(gym.Env):
         if render_mode:
             self.render()
         # domain randomization
-        is_random = False
+        is_random = True
         self.reset_flag = 2 if is_random else 1
         # sensor noise
         self.noise = False
@@ -130,7 +130,7 @@ class TipEnv(gym.Env):
         self.epi_reward = 0
         # set init position
         # self.init_pos = self.generator.get_init_pos()
-        self.init_pos = [0.0, 0.0, 0.0]
+        self.init_pos = [0.0134, 0.0, 0.0]
         # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         print("init_pos:", self.init_pos)
 
@@ -159,7 +159,7 @@ class TipEnv(gym.Env):
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
         # print("total q_diff:", self.q_diff)
-        dist = "L1"
+        dist = "L2"
         if dist == "L1":
             r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
             r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
@@ -184,10 +184,10 @@ class TipEnv(gym.Env):
         #                       action[1]**2)
         # r_smooth = 1 - 0.5 * ((action[0] - self.last_action[0])**2 + 
         #                       (action[1] - self.last_action[1])**2)
-        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0005)
-        r_integral = 0
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
+        # r_integral = 0
         reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
-        print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
+        # print(r_jp, r_jv, r_ja, r_torque, r_smooth)
         # print(reward)
         return reward
     

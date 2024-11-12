@@ -120,21 +120,53 @@ class TipFreeEnv(gym.Env):
         self.obs_last = obs
         return obs, {}
     
+    # def cal_reward(self, obs, action):
+    #     # TODO: design reward function
+    #     # print(self.data.qpos[2])
+    #     if (self.data.qpos[2] >= 0.01):
+    #         print("fly!")
+    #         return 0
+    #     r_jp = np.exp(- 2 * max(obs[0]**2, 
+    #                             obs[1]**2, 
+    #                             obs[2]**2))  # 2
+    #     r_jv = np.exp(- 0.01 * max(obs[3]**2, 
+    #                                obs[4]**2, 
+    #                                obs[5]**2))  # 0.01
+    #     torque = 1 - 1 * max(action[0]**2, 
+    #                          action[1]**2)
+    #     reward = 0.5 * r_jp + 0.2 * r_jv + 0.3 * torque
+    #     return reward
     def cal_reward(self, obs, action):
-        # TODO: design reward function
-        # print(self.data.qpos[2])
-        if (self.data.qpos[2] >= 0.01):
-            print("fly!")
-            return 0
-        r_jp = np.exp(- 2 * max(obs[0]**2, 
-                                obs[1]**2, 
-                                obs[2]**2))  # 2
-        r_jv = np.exp(- 0.01 * max(obs[3]**2, 
-                                   obs[4]**2, 
-                                   obs[5]**2))  # 0.01
-        torque = 1 - 1 * max(action[0]**2, 
-                             action[1]**2)
-        reward = 0.5 * r_jp + 0.2 * r_jv + 0.3 * torque
+        # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
+        _des = [0, 0, 0]
+        threshold = 2
+        if self.time_step * self.dt > threshold:
+            self.q_diff += np.abs(obs[:3] - _des)
+        # print("total q_diff:", self.q_diff)
+        r_jp = exp_neg_L2(real=obs[:3], des=_des, coef=1)
+        r_jv = exp_neg_L2(real=obs[-3:], des=[0,0,0], coef=0.04)
+        r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0016)         
+        r_torque = 1 + neg_quad(real=action, des=[0,0], coef=0.5)
+        r_smooth = 1 + neg_quad(real=action, des=self.last_action, coef=0.5)
+        # print(r_jp, r_jv, r_ja, r_torque, r_smooth)
+        # r_jp = np.exp(- 1 * (obs[0]**2 + 
+        #                      obs[1]**2 +
+        #                      obs[2]**2))  # 2
+        # r_jv = np.exp(- 0.01 * (obs[3]**2 +
+        #                         obs[4]**2 +
+        #                         obs[5]**2))  # 0.01
+        # r_ja = np.exp(- 0.0001 * (((obs[3] - self.last_obs[3]) / self.dt)**2 +
+        #                           ((obs[4] - self.last_obs[4]) / self.dt)**2 +
+        #                           ((obs[5] - self.last_obs[5]) / self.dt)**2))  # 0.0001
+        # r_torque = 1 - 0.5 * (action[0]**2 + 
+        #                       action[1]**2)
+        # r_smooth = 1 - 0.5 * ((action[0] - self.last_action[0])**2 + 
+        #                       (action[1] - self.last_action[1])**2)
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
+        r_integral = 0
+        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
+        # print(reward)
         return reward
     
     def cal_isdone(self, obs):
