@@ -333,8 +333,7 @@ class eval():
         model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
 
         try:
-            policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
-            policy2 = th.jit.load('./saves/traced_actor/111018_tip_traced.pt')
+            policy = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
         except:
             print("invalid eval name")
 
@@ -358,13 +357,12 @@ class eval():
             
             # policy: tensor(1, 14) -> tensor(1, 2)
             if step < 11 / self.dt:
-                policy = policy1
+                action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
             else:
-                policy = policy2
+                action = utpr_lqr(state)
             # print(step)
             print("state: ", state)
             # action = utpr_lqr(state)
-            action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
             print("action: ", action)
 
             # time.sleep(self.dt)

@@ -82,8 +82,8 @@ class TipEnv(gym.Env):
         self.reset_flag = 2 if is_random else 1
         # sensor noise
         self.is_noise = not True
-        self.noise_scale_q = 0.002
-        self.noise_scale_v = 0.01
+        self.noise_scale_q = 0.004
+        self.noise_scale_v = 0.02
         # cur
         self.is_cur = True
         self.stage = 1 if self.is_cur else 3
@@ -140,9 +140,10 @@ class TipEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.0, 0.0, 0.0]
+            # self.init_pos = [0.0, 0.0, 0.0]
+            self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
-            self.init_pos = [np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+            self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
             if self.stage >= 3:
                 print("stege: 3")
                 self.reset_flag = 2
@@ -164,8 +165,8 @@ class TipEnv(gym.Env):
                                                 position=self.init_pos, 
                                                 random_coefficient=0.1), 
                                             success_callback_new)[0:6]).astype(np.float32)  # reset sire
-            if self.reset_flag == 2:
-                print("with random")
+            # if self.reset_flag == 2:
+                # print("with random")
             obs[0] -= np.pi/2
 
         self.last_obs = obs
@@ -193,15 +194,15 @@ class TipEnv(gym.Env):
         # r_integral = 0
 
         # lqr teacher
-        action_lqr = utpr_lqr(obs)
-        r_lqr = exp_neg_L2(real=action, des=action_lqr, coef=1)
+        # action_lqr = utpr_lqr(obs)
+        # r_lqr = exp_neg_L2(real=action, des=action_lqr, coef=10)
 
         # reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
         r_rl = 0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth 
-        reward = 0.5 * r_lqr + 0.5 * r_rl
+        reward = r_rl
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
-        print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
+        # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
 
         return reward
     
@@ -262,12 +263,12 @@ class TipEnv(gym.Env):
             obs[0] -= np.pi/2
 
         # sensor noise
-        # if self.is_noise:
-        #     noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
-        #     noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
-        #     noise = [*noise_q, *noise_v]
-        #     print("add noise =", noise)
-        #     obs += noise
+        if self.is_noise:
+            noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
+            noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
+            noise = [*noise_q, *noise_v]
+            # print("add noise =", noise)
+            obs += noise
 
         reward = self.cal_reward(obs, action)
         # print(obs, reward)
