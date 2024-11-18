@@ -282,7 +282,7 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
         plt.ylim([-np.pi, np.pi])
-        plt.ylim([-.2, .2])
+        plt.ylim([-1, 1])
         
         plt.subplot(143)
         plt.plot(t, s_list[:,3], linewidth=2)
@@ -333,7 +333,7 @@ class eval():
         model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
 
         try:
-            policy = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
+            policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
         except:
             print("invalid eval name")
 
@@ -346,6 +346,7 @@ class eval():
         # load trained model
         # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
         # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
+        policy2 = th.jit.load('./saves/traced_actor/111018_tip_traced.pt')
 
         while not isdone:
             step += 1
@@ -355,14 +356,14 @@ class eval():
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
-            if step < 11 / self.dt:
-                action = policy(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+            if step < 0.6 / self.dt:
+                action = policy1(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
             else:
-                action = utpr_lqr(state)
+                action = policy2(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
             # print(step)
-            print("state: ", state)
+            # print("state: ", state)
             # action = utpr_lqr(state)
-            print("action: ", action)
+            # print("action: ", action)
 
             # time.sleep(self.dt)
             state, reward, isdone, truncated, info = env.step(action)
