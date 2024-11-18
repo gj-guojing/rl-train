@@ -18,7 +18,7 @@ def env_registry(task, frame_skip, target, init, sim):
     Returns:
     env (obj): registered environment
     """
-    render_mode = False
+    render_mode = True
     env_tar = {
         'target': TargetEnv,
         'traj': TrajectoryEnv,

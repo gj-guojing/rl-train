@@ -282,7 +282,7 @@ class eval():
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
         plt.ylim([-np.pi, np.pi])
-        plt.ylim([-1, 1])
+        plt.ylim([-.2, .2])
         
         plt.subplot(143)
         plt.plot(t, s_list[:,3], linewidth=2)
@@ -351,7 +351,6 @@ class eval():
             step += 1
             # if step == 2:
             #     time.sleep(5)
-            # time.sleep(self.dt / 2)
             # time.sleep(self.dt / 2)
             # action = policy.state_to_action(state)  # actor net forward propagation
             

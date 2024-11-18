@@ -140,14 +140,14 @@ class TipEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            # self.init_pos = [0.0, 0.0, 0.0]
-            self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+            self.init_pos = [0.014, 0.0, 0.0]
+            # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
             if self.stage >= 3:
                 print("stege: 3")
                 self.reset_flag = 2
-                self.is_noise = True
+                self.is_noise = not True
             else:
                 print("stege: 2")
         print("init_pos:", self.init_pos)
@@ -175,7 +175,7 @@ class TipEnv(gym.Env):
     def cal_reward(self, obs, action):
         # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
         _des = [0, 0, 0]
-        threshold = 1
+        threshold = 2
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
         # print("total q_diff:", self.q_diff)
@@ -190,7 +190,7 @@ class TipEnv(gym.Env):
             r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0016)         
         r_torque = 1 + neg_quad(real=action, des=[0,0], coef=0.5)
         r_smooth = 1 + neg_quad(real=action, des=self.last_action, coef=0.5)
-        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
         # r_integral = 0
 
         # lqr teacher
@@ -198,7 +198,7 @@ class TipEnv(gym.Env):
         # r_lqr = exp_neg_L2(real=action, des=action_lqr, coef=10)
 
         # reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
-        r_rl = 0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth 
+        r_rl = 0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral
         reward = r_rl
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
