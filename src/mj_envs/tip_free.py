@@ -116,7 +116,7 @@ class TipFreeEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.0, 0.0, 0.0]
+            self.init_pos = [0.02, 0.0, 0.0]
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             self.init_pos = [np.random.uniform(-0.02, 0.02), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
@@ -162,9 +162,9 @@ class TipFreeEnv(gym.Env):
             print("fly!")
             return 0
         _des = [0, 0, 0]
-        # threshold = 2
-        # if self.time_step * self.dt > threshold:
-        #     self.q_diff += np.abs(obs[:3] - _des)
+        threshold = 2
+        if self.time_step * self.dt > threshold:
+            self.q_diff += np.abs(obs[:3] - _des)
         # print("total q_diff:", self.q_diff)
         dist = "L1"
         if dist == "L1":
@@ -191,8 +191,8 @@ class TipFreeEnv(gym.Env):
         #                       action[1]**2)
         # r_smooth = 1 - 0.5 * ((action[0] - self.last_action[0])**2 + 
         #                       (action[1] - self.last_action[1])**2)
-        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
-        r_integral = 0
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
+        # r_integral = 0
         reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
         print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print(reward)
