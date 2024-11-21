@@ -179,7 +179,7 @@ class TipEnv(gym.Env):
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
         # print("total q_diff:", self.q_diff)
-        dist = "L2"
+        dist = "L1"
         if dist == "L1":
             r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
             r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
@@ -267,7 +267,7 @@ class TipEnv(gym.Env):
             noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
             noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
             noise = [*noise_q, *noise_v]
-            # print("add noise =", noise)
+            print("add noise =", noise)
             obs += noise
 
         reward = self.cal_reward(obs, action)
