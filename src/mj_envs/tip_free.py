@@ -116,7 +116,7 @@ class TipFreeEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.02, 0.0, 0.0]
+            self.init_pos = [0.0, 0.0, 0.0]
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             self.init_pos = [np.random.uniform(-0.02, 0.02), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
