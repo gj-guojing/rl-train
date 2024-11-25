@@ -352,7 +352,7 @@ class eval():
             step += 1
             # if step == 2:
             #     time.sleep(5)
-            time.sleep(self.dt / 2)
+            # time.sleep(self.dt / 2)
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
@@ -364,9 +364,10 @@ class eval():
             # action = policy1(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
 
             # print(step)
-            # print("state: ", state)
-            action = utpr_lqr(state)
-            # print("action: ", action)
+            print("state: ", state)
+            # action = utpr_lqr(state)
+            action = np.array([.1, .1])
+            print("action: ", action)
 
             # time.sleep(self.dt)
             state, reward, isdone, truncated, info = env.step(action)
