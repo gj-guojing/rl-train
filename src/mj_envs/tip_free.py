@@ -116,7 +116,7 @@ class TipFreeEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.0, 0.0, 0.0]
+            self.init_pos = [0.014, 0.0, 0.0]
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             self.init_pos = [np.random.uniform(-0.02, 0.02), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
@@ -203,12 +203,12 @@ class TipFreeEnv(gym.Env):
         y = 0.325 * np.cos(obs[0]) + 0.2 * np.cos(obs[0] + obs[1]) + 0.2 * np.cos(obs[0] + obs[1] + obs[2])
         
         if (
-            (abs(obs[0]) >= np.pi/4) or  
-            (y <= 0.2) or
+            # (abs(obs[0]) >= np.pi/4) or  
+            # (y <= 0.2) or
             # (abs(obs[6]) >= 0.4) or              # x offset check 
             # (obs[7] <= 0.2) or                   # y height check
-            (self.time_step >= self.max_step) or   # max step check
-            (self.data.qpos[2] >= 0.01)            # 离地检测
+            (self.time_step >= self.max_step)    # max step check
+            # (self.data.qpos[2] >= 0.01)            # 离地检测
         ):   
             isdone = True 
             print("remain init pos:", len(self.generator.init_pos))
