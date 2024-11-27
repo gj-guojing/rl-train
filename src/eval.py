@@ -349,6 +349,9 @@ class eval():
         policy2 = th.jit.load('./saves/traced_actor/111018_tip_traced.pt')
 
         while not isdone:
+            # if step % 20 == 1:
+            #     print(step)
+            #     time.sleep(8)
             step += 1
             # if step == 2:
             #     time.sleep(5)
@@ -364,10 +367,9 @@ class eval():
             # action = policy1(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
 
             # print(step)
-            print("state: ", state)
+            # print("state: ", state)
             # action = utpr_lqr(state)
-            action = np.array([.1, .1])
-            print("action: ", action)
+            # print("action: ", action)
 
             # time.sleep(self.dt)
             state, reward, isdone, truncated, info = env.step(action)

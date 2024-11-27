@@ -27,7 +27,7 @@ class TipFreeEnv(gym.Env):
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # constants
         self.MAX_TORQUE = 10
-        self.TOTAL_TIME = 0.1
+        self.TOTAL_TIME = 10
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
         self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
