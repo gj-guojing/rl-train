@@ -1,0 +1,45 @@
+<mujoco model="tip">
+	<option timestep="0.001" gravity="0 0 -9.81"/>
+	<include file="./assets/common.xml"/>
+	<include file="./assets/world_axes.xml"/>
+
+	<default>
+		<!-- 电机驱动力限制 -->
+		<motor ctrlrange="-10 10" ctrllimited="true" />
+	</default>
+
+	<worldbody>		
+		<!-- 光线 -->
+		<light pos="0 0 3" dir="0 0 -1" directional="true" castshadow="false"/> 
+		<!-- 地面 -->
+		<geom name="floor" size="0 0 0.01" type="plane" material="groundplane" contype="1" conaffinity="1"/>
+
+        <!-- body0 -->
+        <body>
+			<!-- <geom name="PointFoot" type="sphere" mass="0.01" size="0.01" rgba="0.5 0.5 0.5 1" friction="1 1 1"/> -->
+			<!-- <freejoint/> -->
+			<joint name="joint0" axis="0 1 0" range="-90 90" />
+			<geom type="capsule" size="0.01" fromto="0 0 0.02 0 0 0.18" rgba="0.9 0 0 0.9"  contype="1" conaffinity="1"/>
+            <inertial mass="1.86317" pos="0 0 0.13666" fullinertia="0.01 0.012742895 0.01 0 0 0" />
+            <!-- body1 -->
+			<body pos="0 0 0.2">
+				<joint name="joint1" axis="0 1 0" range="-114.6 114.6" />
+				<geom type="capsule" size="0.01" fromto="0 0 0.02 0 0 0.18" rgba="0.0 0.9 0 0.9"  contype="1" conaffinity="1"/>	
+                <inertial mass="1.51346" pos="0 0 0.1575" fullinertia="0.008 0.008698776 0.008 0 0 0" />
+                <!-- body2 -->
+                <body pos="0 0 0.2">
+                    <joint name="joint2" axis="0 1 0" range="-114.6 114.6" />
+                    <geom type="capsule" size="0.01" fromto="0 0 0.02 0 0 0.18" rgba="0 0 0.9 0.9"  contype="1" conaffinity="1"/>	
+                    <inertial mass="1.0493" pos="0 0 0.1211" fullinertia="0.005 0.005254811 0.005 0 0 0" />
+                </body>
+			</body>
+		</body>
+	</worldbody>
+
+	<actuator>
+		<!-- <motor name="mt0" joint="joint0"/> -->
+		<motor name="mt1" joint="joint1"/>
+		<motor name="mt2" joint="joint2"/>
+	</actuator>
+
+</mujoco>
