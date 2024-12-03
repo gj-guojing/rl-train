@@ -353,13 +353,13 @@ class eval():
             #     print(step)
             #     time.sleep(8)
             step += 1
-            # if step == 2:
-            #     time.sleep(5)
-            # time.sleep(self.dt / 2)
+            if step == 2:
+                time.sleep(5)
+            # time.sleep(self.dt/2)
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
-            if step < 12 / self.dt:
+            if step < 11 / self.dt:
                 action = policy1(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
             else:
                 action = policy2(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]

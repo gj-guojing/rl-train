@@ -81,11 +81,11 @@ class TipEnv(gym.Env):
         is_random = not True
         self.reset_flag = 2 if is_random else 1
         # sensor noise
-        self.is_noise = not True
-        self.noise_scale_q = 0.004
-        self.noise_scale_v = 0.02
+        self.is_noise = True
+        self.noise_scale_q = 0.002
+        self.noise_scale_v = 0.01
         # cur
-        self.is_cur = True
+        self.is_cur = not True
         self.stage = 1 if self.is_cur else 3
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
@@ -140,14 +140,15 @@ class TipEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.0, 0.0, 0.0]
+            self.init_pos = [0.05, 0.0, 0.0]
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
-            self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+            self.init_pos = [0.05, 0.0, 0.0]
+            # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
             if self.stage >= 3:
                 print("stege: 3")
                 self.reset_flag = 2
-                self.is_noise = not True
+                self.is_noise = True
             else:
                 print("stege: 2")
         print("init_pos:", self.init_pos)
@@ -246,7 +247,7 @@ class TipEnv(gym.Env):
 
         if self.sim == "mujoco":
             # add external force
-            # self.mj_exfrc(exfrc=3, t_start=5, t_end=5.1)
+            self.mj_exfrc(exfrc=-4, t_start=5, t_end=5.1)
             # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
             # self.mj_rdexf(exf_max=3)
             # print("qfrc", self.data.qfrc_applied)
@@ -288,7 +289,11 @@ class TipEnv(gym.Env):
     def render(self):
         # render the simulation
         if self.sim =="mujoco":
-            self.viewer = mujoco.viewer.launch_passive(self.model, self.data)     
+            self.viewer = mujoco.viewer.launch_passive(self.model, self.data)   
+            self.viewer.cam.lookat = [0, 0, 0.35]
+            self.viewer.cam.distance = 1.5  # 设置相机与目标的距离
+            self.viewer.cam.azimuth = -90  # 设置相机绕z轴旋转的角度
+            self.viewer.cam.elevation = 0  # 设置相机绕x轴旋转的角度  
     
     def close(self):
         return
