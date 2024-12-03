@@ -60,9 +60,9 @@ class TipFreeEnv(gym.Env):
         is_random = True
         self.reset_flag = 2 if is_random else 1
         # sensor noise
-        self.is_noise = not True
-        self.noise_scale_q = 0.002
-        self.noise_scale_v = 0.01
+        self.is_noise = True
+        self.noise_scale_q = 0.001
+        self.noise_scale_v = 0.005
         # render
         if render_mode:
             self.render()
@@ -238,7 +238,7 @@ class TipFreeEnv(gym.Env):
         _action = self.MAX_TORQUE * action
 
         # add external force
-        # self.mj_exfrc(exfrc=1, t_start=5, t_end=5.1)
+        self.mj_exfrc(exfrc=-2.5, t_start=5, t_end=5.1)
         # print("qfrc", self.data.qfrc_applied)
         # print("xfrc", self.data.xfrc_applied)
         
@@ -277,6 +277,10 @@ class TipFreeEnv(gym.Env):
     def render(self):
         # render the simulation
         self.viewer = mujoco.viewer.launch_passive(self.model, self.data)     
+        self.viewer.cam.lookat = [0, 0, 0.35]
+        self.viewer.cam.distance = 1.5  # 设置相机与目标的距离
+        self.viewer.cam.azimuth = -90  # 设置相机绕z轴旋转的角度
+        self.viewer.cam.elevation = 0  # 设置相机绕x轴旋转的角度  
     
     def close(self):
         return 
