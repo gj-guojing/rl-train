@@ -70,7 +70,7 @@ def cmd(action=[0, 0], step=25, reset=0, delay=0, position=[0, 0, 0], random_coe
         cmd += " -p={%f,%f,%f}" % (position[0], position[1], position[2])
     if reset == 2:
         cmd += " -c=%f" % (random_coefficient)
-    # print(cmd)
+    print(cmd)
 
     return cmd
 

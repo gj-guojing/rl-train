@@ -51,6 +51,9 @@ def env_registry(task, frame_skip, target, init, sim):
     elif task == "tip_free":
         _env = TipFreeEnv()
         _env.make(frame_skip, render_mode, sim)
+    elif task == "tip_new":
+        _env = TipNewEnv()
+        _env.make(frame_skip, render_mode, sim)
     # except:
     else:
         print("invalid env")

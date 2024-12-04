@@ -368,7 +368,6 @@ class eval():
 
             # print(step)
             print("state: ", state)
-            action = np.array([0.1,0.1])
             # print("action: ", action)
 
             # time.sleep(self.dt)

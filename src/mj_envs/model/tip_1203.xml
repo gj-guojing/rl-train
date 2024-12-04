@@ -37,7 +37,7 @@
 	</worldbody>
 
 	<actuator>
-		<!-- <motor name="mt0" joint="joint0"/> -->
+		<motor name="mt0" joint="joint0"/>
 		<motor name="mt1" joint="joint1"/>
 		<motor name="mt2" joint="joint2"/>
 	</actuator>

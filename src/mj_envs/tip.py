@@ -42,8 +42,7 @@ class TipEnv(gym.Env):
         self.sim = sim
 
         if self.sim == "mujoco":
-            # self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip.xml")
-            self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip_1203.xml")
+            self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip.xml")
             self.data = mujoco.MjData(self.model)
             print("mujoco model loaded")
         elif self.sim == "sire":
@@ -141,7 +140,7 @@ class TipEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.01, 0.0, 0.0]
+            self.init_pos = [0.0, 0.0, 0.0]
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             # self.init_pos = [0.05, 0.0, 0.0]
@@ -242,7 +241,6 @@ class TipEnv(gym.Env):
             mujoco.mj_step(self.model, self.data)
 
     def step(self, action):
-        # time.sleep(self.frame_skip / 1000)
         self.time_step += 1
         _action = self.MAX_TORQUE * action
 
@@ -293,8 +291,8 @@ class TipEnv(gym.Env):
             self.viewer = mujoco.viewer.launch_passive(self.model, self.data)   
             self.viewer.cam.lookat = [0, 0, 0.35]
             self.viewer.cam.distance = 1.5  # 设置相机与目标的距离
-            self.viewer.cam.azimuth = -90  # 设置相机绕z轴旋转的角度
-            self.viewer.cam.elevation = 0  # 设置相机绕x轴旋转的角度  
+            self.viewer.cam.azimuth = -90   # 设置相机绕z轴旋转的角度
+            self.viewer.cam.elevation = 0   # 设置相机绕x轴旋转的角度  
     
     def close(self):
         return

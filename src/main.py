@@ -49,7 +49,7 @@ if __name__ == '__main__':
     parser.add_argument('--eval', type=str, default='', help='name of evaluating model')
     parser.add_argument('--load', type=str, default='', help='name of loaded model')
     parser.add_argument('--name', type=str, default='', help='name of training task')
-    parser.add_argument('--task', type=str, default='tip', help='training task')
+    parser.add_argument('--task', type=str, default='tip_new', help='training task')
     parser.add_argument('--device', type=str, default='cuda', help='training device')
     parser.add_argument('--step', type=int, default=1000000, help='total steps of training task')
     parser.add_argument('--fs', type=int, default=25, help='step length (ms) of training task')
