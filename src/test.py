@@ -4,6 +4,7 @@ import websocket as ws
 import numpy as np
 from algos.common.env_checker import check_env 
 import torch    
+import matplotlib.pyplot as plt
 import os
 
 from envs import *
@@ -13,7 +14,7 @@ from utils.plan import Trajectory
 from utils.registry import *
 from utils.net import Policy
 from utils.model import TIPModel
-
+from utils.controller import PID
 
 def cmd_test():
     """ 11.21: Tests websocket to communicate with sire and modifies success_callback method.
@@ -225,5 +226,53 @@ def delete_saves(file):
         print("not exist")
     print("deleted:", file)
 
+def utpr_pd_test():
+    import mujoco
+    model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip_1203.xml")
+    data = mujoco.MjData(model)
+    # viewer = mujoco.viewer.launch_passive(model, data)   
+
+    init = np.array([-0.5, 0.5, -0.5])
+    pos_target = np.array([0, 0, 0])  
+    data.qpos = init
+    
+    q_pos_list = []
+    t_list = []
+    t = 0
+
+    vel_controller = PID(kp=5, ki=0, kd=0)
+    pos_controller = PID(kp=5, ki=0, kd=0)
+    
+    while t < 5:
+        t += 0.001
+        t_list.append(t)
+        # 获取当前关节位置和速度
+        qpos = data.qpos[:3]  # 前3个关节
+        qvel = data.qvel[:3]
+        q_pos_list.append(np.copy(qpos))
+
+        # 计算控制力矩
+        vel_target = pos_controller.calculate(pos_target, qpos)
+        output = vel_controller.calculate(vel_target, qvel)
+
+        data.ctrl[:] = output
+        mujoco.mj_step(model, data)
+
+        # viewer.sync()
+
+        # 停止条件（可选）
+        if np.allclose(qpos, pos_target, atol=1e-1):
+            print("目标位置已达到")
+
+    plt.figure()
+    q_pos_list = np.array(q_pos_list)
+    plt.plot(t_list, q_pos_list[:,0], linewidth=2)
+    plt.plot(t_list, q_pos_list[:,1], linewidth=2)
+    plt.plot(t_list, q_pos_list[:,2], linewidth=2)
+    plt.legend(['joint 0', 'joint 1', 'joint 2'])
+    plt.xlabel('time (s)')
+    plt.ylabel('joint angle (rad)')
+    plt.show()
+
 if __name__ == "__main__":
-    delete_saves("120400_tip")
+    utpr_pd_test()

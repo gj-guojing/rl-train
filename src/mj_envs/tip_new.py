@@ -88,7 +88,8 @@ class TipNewEnv(TipEnv):
 
     def step(self, action):
         self.time_step += 1
-        _action = self.MAX_TORQUE * np.array([0, *action])
+        # _action = self.MAX_TORQUE * np.array([0, *action])
+        _action = self.MAX_TORQUE * action
 
         if self.sim == "mujoco":
             # add external force

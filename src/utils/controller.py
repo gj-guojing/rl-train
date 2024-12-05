@@ -1,19 +1,36 @@
 import numpy as np
 from scipy.linalg import solve_discrete_are
 
-# 定义 clamp 函数，用于限制 u 的范围
+def pd(target, pos, vel, kp, kd):
+    p_err = target - pos
+    v_err = 0 - vel
+    return kp * p_err + kd * v_err
 
-def PD_controller(s):
-    """ 
-    s = [j0p, j1p, j2p, j0v, j1v, j2v]
-    """
-    kp = 10
-    kd = 0.1
-    p = np.array([s[1], s[2]])
-    dp = np.array([s[4], s[5]])
-    torque = - kp * p - kd * dp
-    # print(p, dp, torque)
-    return torque
+class PID:
+    def __init__(self, kp, ki, kd):
+        self.kp = kp
+        self.ki = ki
+        self.kd = kd
+        self.max_integral = 10
+        self.max_output = 1000
+        self.reset()
+    
+    def reset(self):
+        self.integral = 0.0
+        self.error_last = 0.0
+
+    def calculate(self, target, actual):
+        error = target - actual                
+        self.integral += error
+        self.integral = clamp(self.integral, self.max_integral)    
+        differential = error - self.error_last 
+        # calculate
+        output = self.kp * error + self.ki * self.integral + self.kd * differential
+        output = clamp(output, self.max_output)
+        # update
+        self.error_last = error
+        print(output)
+        return output
 
 def clamp(value, u_bar):
     return np.maximum(-u_bar, np.minimum(value, u_bar))
