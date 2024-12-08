@@ -24,12 +24,13 @@ class PID:
         self.integral += error
         self.integral = clamp(self.integral, self.max_integral)    
         differential = error - self.error_last 
+        # print(error, self.integral, differential)
         # calculate
         output = self.kp * error + self.ki * self.integral + self.kd * differential
         output = clamp(output, self.max_output)
         # update
         self.error_last = error
-        print(output)
+        # print(output)
         return output
 
 def clamp(value, u_bar):

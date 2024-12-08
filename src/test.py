@@ -230,48 +230,56 @@ def utpr_pd_test():
     import mujoco
     model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip_1203.xml")
     data = mujoco.MjData(model)
-    # viewer = mujoco.viewer.launch_passive(model, data)   
+    viewer = mujoco.viewer.launch_passive(model, data)   
 
-    init = np.array([-0.5, 0.5, -0.5])
-    pos_target = np.array([0, 0, 0])  
+    init = np.array([-0.5])
+    pos_target = np.array([0])  
+    vel_target = np.array([1])
     data.qpos = init
     
     q_pos_list = []
+    q_vel_list = []
     t_list = []
     t = 0
 
-    vel_controller = PID(kp=5, ki=0, kd=0)
-    pos_controller = PID(kp=5, ki=0, kd=0)
+    vel_controller = PID(kp=10, ki=0, kd=0)
+    pos_controller = PID(kp=0, ki=0, kd=0)
     
-    while t < 5:
+    while t < 10:
         t += 0.001
         t_list.append(t)
         # 获取当前关节位置和速度
         qpos = data.qpos[:3]  # 前3个关节
         qvel = data.qvel[:3]
         q_pos_list.append(np.copy(qpos))
+        q_vel_list.append(np.copy(qvel))
 
         # 计算控制力矩
-        vel_target = pos_controller.calculate(pos_target, qpos)
+        # vel_target = pos_controller.calculate(pos_target, qpos)
         output = vel_controller.calculate(vel_target, qvel)
+        print(output)
 
         data.ctrl[:] = output
         mujoco.mj_step(model, data)
 
-        # viewer.sync()
+        viewer.sync()
 
-        # 停止条件（可选）
         if np.allclose(qpos, pos_target, atol=1e-1):
             print("目标位置已达到")
 
-    plt.figure()
     q_pos_list = np.array(q_pos_list)
+    q_vel_list = np.array(q_vel_list)
+    plt.figure()
+    plt.subplot(211)    
     plt.plot(t_list, q_pos_list[:,0], linewidth=2)
-    plt.plot(t_list, q_pos_list[:,1], linewidth=2)
-    plt.plot(t_list, q_pos_list[:,2], linewidth=2)
-    plt.legend(['joint 0', 'joint 1', 'joint 2'])
+    plt.legend(['qpos'])
     plt.xlabel('time (s)')
-    plt.ylabel('joint angle (rad)')
+    plt.ylabel('joint angle (rad)')   
+    plt.subplot(212)    
+    plt.plot(t_list, q_vel_list[:,0], linewidth=2)
+    plt.legend(['qvel'])
+    plt.xlabel('time (s)')
+    plt.ylabel('joint velocity (rad)')
     plt.show()
 
 if __name__ == "__main__":
