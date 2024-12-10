@@ -360,11 +360,11 @@ class eval():
             
             # policy: tensor(1, 14) -> tensor(1, 2)
             if step < 11 / self.dt:
-                action = policy1(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+                action = policy1(th.from_numpy(state.reshape(1,-1))).numpy()[0]
             else:
-                action = policy2(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+                action = policy2(th.from_numpy(state.reshape(1,-1))).numpy()[0]
 
-            # action = policy1(th.from_numpy(state.reshape(1,-1)).float()).detach().numpy()[0]
+            # action = policy1(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
 
             # print(step)
             print("state: ", state)
