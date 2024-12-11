@@ -34,8 +34,6 @@ class TipEnv(gym.Env):
         self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
         # external force index
         self.exf_index = 3
-        # action buffer
-        self.last_action = [0, 0]
 
     def make(self, frame_skip=25, render_mode=False, sim=None):
         # set simulation platform
@@ -87,6 +85,8 @@ class TipEnv(gym.Env):
         # cur
         self.is_cur = True
         self.stage = 1 if self.is_cur else 3
+        # control type
+        self.control_type = 'P'  # P: position, T: torque
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -140,7 +140,7 @@ class TipEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.0, 0.0, 0.0]
+            self.init_pos = [0.05, 0.0, 0.0]
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             # self.init_pos = [0.05, 0.0, 0.0]
@@ -170,6 +170,8 @@ class TipEnv(gym.Env):
                 # print("with random")
             obs[0] -= np.pi/2
 
+        # last buffer
+        self.last_action = [0, 0]
         self.last_obs = obs
         return obs, {}
     
@@ -189,8 +191,8 @@ class TipEnv(gym.Env):
             r_jp = exp_neg_L2(real=obs[:3], des=_des, coef=1)
             r_jv = exp_neg_L2(real=obs[-3:], des=[0,0,0], coef=0.04)
             r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0016)         
-        r_torque = 1 + neg_quad(real=action, des=[0,0], coef=0.5)
-        r_smooth = 1 + neg_quad(real=action, des=self.last_action, coef=0.5)
+        r_torque = max(1 + neg_quad(real=action, des=[0,0], coef=0.005), 0)
+        r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.005), 0)
         r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
         # r_integral = 0
 
@@ -242,7 +244,13 @@ class TipEnv(gym.Env):
 
     def step(self, action):
         self.time_step += 1
-        _action = self.MAX_TORQUE * action
+
+        if self.control_type == 'T':
+            _action = self.MAX_TORQUE * action
+        elif self.control_type == 'P':
+            # print('nn output: ', action)
+            _action = clamp(pd_controller(action, self.last_obs[1:3], self.last_obs[4:6], 10, 1.5), self.MAX_TORQUE)
+            # print('pd output: ', _action)
 
         if self.sim == "mujoco":
             # add external force
@@ -270,7 +278,7 @@ class TipEnv(gym.Env):
             print("add noise =", noise)
             obs += noise
 
-        reward = self.cal_reward(obs, action)
+        reward = self.cal_reward(obs, _action)
         # print(obs, reward)
         isdone = self.cal_isdone(obs)
         self.epi_reward += reward
@@ -280,7 +288,7 @@ class TipEnv(gym.Env):
             self.viewer.sync()
 
         # buffer
-        self.last_action = action
+        self.last_action = _action
         self.last_obs = obs
         
         return obs, reward, isdone, False, {}

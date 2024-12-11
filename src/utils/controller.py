@@ -1,10 +1,8 @@
 import numpy as np
 from scipy.linalg import solve_discrete_are
 
-def pd(target, pos, vel, kp, kd):
-    p_err = target - pos
-    v_err = 0 - vel
-    return kp * p_err + kd * v_err
+def pd_controller(target, pos, vel, kp, kd):
+    return kp * (target - pos) + kd * (0 - vel)
 
 class PID:
     def __init__(self, kp, ki, kd):
