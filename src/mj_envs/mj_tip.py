@@ -27,7 +27,7 @@ class MjTipEnv(gym.Env):
         # tip model
         self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
 
-    def make(self, frame_skip=25, render_mode=False):
+    def make(self, frame_skip=25, render_mode=False, sim='mujoco'):
         # load mujoco model and data
         self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip.xml")
         self.data = mujoco.MjData(self.model)

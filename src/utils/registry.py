@@ -5,7 +5,7 @@ from datetime import datetime
 import json
 # from utils.log import *
 
-def env_registry(task, frame_skip, target, init, sim):
+def env_registry(args):
     """ Registers reinforcement learning environment.
 
     Args:
@@ -18,6 +18,13 @@ def env_registry(task, frame_skip, target, init, sim):
     Returns:
     env (obj): registered environment
     """
+    task = args.task
+    frame_skip = args.fs
+    target = args.target
+    init = args.init
+    sim = args.sim
+    ct = args.ct
+
     render_mode = True
     env_tar = {
         'target': TargetEnv,
@@ -34,6 +41,11 @@ def env_registry(task, frame_skip, target, init, sim):
     env_mj = {
         "biped": BipedEnv,
         "mj_tip": MjTipEnv,
+        "tip_free": TipFreeEnv,
+        "tip_new": TipNewEnv
+    }
+    env_2412 = {
+        "tip": TipEnv
     }
     # try:
     if task in env_tar:
@@ -44,16 +56,11 @@ def env_registry(task, frame_skip, target, init, sim):
         _env.make(frame_skip, init)
     elif task in env_mj:
         _env = env_mj[task]()
-        _env.make(frame_skip, render_mode)
-    elif task == "tip":
-        _env = TipEnv()
         _env.make(frame_skip, render_mode, sim)
-    elif task == "tip_free":
-        _env = TipFreeEnv()
-        _env.make(frame_skip, render_mode, sim)
-    elif task == "tip_new":
-        _env = TipNewEnv()
-        _env.make(frame_skip, render_mode, sim)
+    elif task in env_2412:
+        print(task)
+        _env = env_2412[task]()
+        _env.make(frame_skip, render_mode, sim, ct)
     # except:
     else:
         print("invalid env")

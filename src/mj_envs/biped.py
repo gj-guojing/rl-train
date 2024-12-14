@@ -22,7 +22,7 @@ class BipedEnv(gym.Env):
         self.MAX_TORQUE = 10
         self.TOTAL_TIME = 25
 
-    def make(self, frame_skip=25, render_mode=False):
+    def make(self, frame_skip=25, render_mode=False, sim='mujoco'):
         # set frame skip and step
         self.frame_skip = frame_skip
         self.max_step = int(1000 * self.TOTAL_TIME / frame_skip)

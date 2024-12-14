@@ -35,7 +35,7 @@ class TipEnv(gym.Env):
         # external force index
         self.exf_index = 3
 
-    def make(self, frame_skip=25, render_mode=False, sim=None):
+    def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
         # set simulation platform
         self.sim = sim
 
@@ -86,7 +86,7 @@ class TipEnv(gym.Env):
         self.is_cur = True
         self.stage = 1 if self.is_cur else 3
         # control type
-        self.control_type = 'P'  # P: position, T: torque
+        self.control_type = ct  # P: position, T: torque
 
 #* obs = [j0p, j1p, j2p, j0v, j1v, j2v, x, y, q, vx, vy, wz, j1f, j2f]
 
@@ -140,7 +140,7 @@ class TipEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.05, 0.0, 0.0]
+            self.init_pos = [0.00, 0.0, 0.0]
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             # self.init_pos = [0.05, 0.0, 0.0]
