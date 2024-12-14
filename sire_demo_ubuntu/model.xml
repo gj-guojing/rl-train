@@ -1,6 +1,6 @@
 <Model name="object" time="0">
-		<Environment __prop_name__="environment" gravity="{0,-9.81,0,0,0,0}"/>
-		<VariablePoolElement __prop_name__="variable_pool"/>
+    <Environment __prop_name__="environment" gravity="{0,-9.81,0,0,0,0}"/>
+    <VariablePoolElement __prop_name__="variable_pool"/>
     <PartPoolElement __prop_name__="part_pool">
         <Part name="ground" active="true" pe="{0,0,0,-0,0,-0}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1,0,0,0,1,1,1,0,0,0}">
             <MarkerPoolElement __prop_name__="marker_pool">
@@ -9,21 +9,21 @@
             </MarkerPoolElement>
             <GeometryPoolElement __prop_name__="geometry_pool"/>
         </Part>
-        <Part name="part_1" active="true" pe="{-0.0524606439173541,0.126189684363567,0,0.982393883397448,0,0.982393883397448}" vel="{2.99939362779126e-241,-9.59805960893204e-240,0,0,0,-0.0011415959555}" acc="{0,0,0,0,0,-0.212279602111111}" inertia="{0,0.990832966176938,-0.0012028951077742,0,0,0,-0.0522080132642536,0,0,0}">
+        <Part name="part_1" active="true" pe="{0,0.13666,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1.86317,0.214859095949055,0.000505778093383557,0,0,0,0.0299026086451115,0,0,0}">
             <MarkerPoolElement __prop_name__="marker_pool">
                 <Marker name="joint_0_i" active="true" pe="{-0.13666,-8.36801157857387e-18,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
                 <Marker name="joint_1_j" active="true" pe="{0.06334,3.87845641289967e-18,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
             </MarkerPoolElement>
             <GeometryPoolElement __prop_name__="geometry_pool"/>
         </Part>
-        <Part name="part_2" active="true" pe="{-0.00175303804008995,0.32316110684781,0,0.537158678397448,0,0.537158678397448}" vel="{-0.185995516986942,-0.0773236309773456,0,0,0,-1.0082820559555}" acc="{0.213220938855708,0.088891042905875,0,0,0,0.942760801929292}" inertia="{0,0.577761851523115,-0.000902609161947579,0,0,0,0.0773069904316264,0,0,0}">
+        <Part name="part_2" active="true" pe="{0,0.3575,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1.51346,0.126412192699803,-0.000417645409355427,0,0,0,0.0234943909249107,0,0,0}">
             <MarkerPoolElement __prop_name__="marker_pool">
                 <Marker name="joint_1_i" active="true" pe="{-0.1575,-9.64409354328541e-18,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
                 <Marker name="joint_2_j" active="true" pe="{0.0425,2.60237444818812e-18,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
             </MarkerPoolElement>
             <GeometryPoolElement __prop_name__="geometry_pool"/>
         </Part>
-        <Part name="part_3" active="true" pe="{-0.0399367400614986,0.466602484207431,0,1.03713777839745,0,1.03713777839745}" vel="{-0.186111772428754,-0.0773176683907929,0,0,0,-1.0086045131195}" acc="{0.211132375416511,0.08905699238282,0,0,0,0.936881930025251}" inertia="{0,0.166810220021565,-0.000350663903882984,0,0,0,-0.0110389357354439,0,0,0}">
+        <Part name="part_3" active="true" pe="{0,0.5211,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1.0493,0.0413378842171352,-0.00102511750583314,0,0,0,0.00324011037410637,0,0,0}">
             <MarkerPoolElement __prop_name__="marker_pool"> 
                 <Marker name="joint_2_i" active="true" pe="{-0.1211,-7.41523636883722e-18,0,3.06161699786838e-17,0,3.06161699786838e-17}"/>
                 <Marker name="general_motion_0_i" active="true" pe="{0.0789000000000001,4.83123162263631e-18,0,-0,0,-0}"/>
@@ -31,27 +31,29 @@
             <GeometryPoolElement __prop_name__="geometry_pool"/>
         </Part>
     </PartPoolElement>
-		<MotionPoolElement __prop_name__="motion_pool">
-			<Motion name="motion_0" active="true" prt_m="part_2" prt_n="part_1" mak_i="joint_1_i" mak_j="joint_1_j" cf="{0}" component="5" rotate_range="0" mp_offset="0" mp_factor="1" mp="{0}" mv="0" ma="0" frc_coe="{0,0,0}"/>
-			<Motion name="motion_1" active="true" prt_m="part_3" prt_n="part_2" mak_i="joint_2_i" mak_j="joint_2_j" cf="{0}" component="5" rotate_range="0" mp_offset="0" mp_factor="1" mp="{0}" mv="0" ma="0" frc_coe="{0,0,0}"/>
-		</MotionPoolElement>
-		<JointPoolElement __prop_name__="joint_pool">
-			<RevoluteJoint name="joint_0" active="true" prt_m="part_1" prt_n="ground" mak_i="joint_0_i" mak_j="joint_0_j" cf="{0,0,0,0,0}"/>
-			<RevoluteJoint name="joint_1" active="true" prt_m="part_2" prt_n="part_1" mak_i="joint_1_i" mak_j="joint_1_j" cf="{0,0,0,0,0}"/>
-			<RevoluteJoint name="joint_2" active="true" prt_m="part_3" prt_n="part_2" mak_i="joint_2_i" mak_j="joint_2_j" cf="{0,0,0,0,0}"/>
-		</JointPoolElement>
-		<GeneralMotionPoolElement __prop_name__="general_motion_pool">
-			<GeneralMotion name="general_motion_0" active="true" prt_m="part_3" prt_n="ground" mak_i="general_motion_0_i" mak_j="general_motion_0_j" cf="{0,0,0,0,0,0}" pose_type="EULER321"/>
-		</GeneralMotionPoolElement>
-		<ForcePoolElement __prop_name__="force_pool">
-			<SingleComponentForce name="f2" active="true" prt_m="part_2" prt_n="part_1" mak_i="joint_1_i" mak_j="joint_1_j" component="5"/>
-			<SingleComponentForce name="f3" active="true" prt_m="part_3" prt_n="part_2" mak_i="joint_2_i" mak_j="joint_2_j" component="5"/>
-		</ForcePoolElement>
-		<SolverPoolElement __prop_name__="solver_pool">
-			<InverseKinematicSolver max_iter_count="100" max_error="1e-10"/>
-			<InverseDynamicSolver max_iter_count="100" max_error="1e-10"/>
-			<ForwardKinematicSolver max_iter_count="100" max_error="1e-10"/>
-			<ForwardDynamicSolver max_iter_count="100" max_error="1e-10"/>
-		</SolverPoolElement>
-		<CalibratorPoolElement __prop_name__="calibrator_pool"/>
-	</Model>
+    <MotionPoolElement __prop_name__="motion_pool">
+        <!-- <Motion name="motion_0" active="true" prt_m="part_1" prt_n="ground" mak_i="joint_0_i" mak_j="joint_0_j" cf="{0}" mp="{0}" mv="{0}" ma="{0}" component="5" pitch="0" rotate_range="0" mp_offset="0" mp_factor="1" frc_coe="{0.716819651138463,0.0883552112396019,0.0299026086451115}"/> -->
+        <Motion name="motion_1" active="true" prt_m="part_2" prt_n="part_1" mak_i="joint_1_i" mak_j="joint_1_j" cf="{0}" mp="{0}" mv="{0}" ma="{0}" component="5" pitch="0" rotate_range="0" mp_offset="0" mp_factor="1" frc_coe="{0.564186297033978,-0.0124399781118939,-0.0144814049341108}"/>
+        <Motion name="motion_2" active="true" prt_m="part_3" prt_n="part_2" mak_i="joint_2_i" mak_j="joint_2_j" cf="{0}" mp="{0}" mv="{0}" ma="{0}" component="5" pitch="0" rotate_range="0" mp_offset="0" mp_factor="1" frc_coe="{0.410788179496041,-0.0176286454882691,0.0113473890010838}"/>
+    </MotionPoolElement>
+    <JointPoolElement __prop_name__="joint_pool">
+        <RevoluteJoint name="joint_0" active="true" prt_m="part_1" prt_n="ground" mak_i="joint_0_i" mak_j="joint_0_j" cf="{0,0,0,0,0}"/>
+        <RevoluteJoint name="joint_1" active="true" prt_m="part_2" prt_n="part_1" mak_i="joint_1_i" mak_j="joint_1_j" cf="{0,0,0,0,0}"/>
+        <RevoluteJoint name="joint_2" active="true" prt_m="part_3" prt_n="part_2" mak_i="joint_2_i" mak_j="joint_2_j" cf="{0,0,0,0,0}"/>
+    </JointPoolElement>
+    <GeneralMotionPoolElement __prop_name__="general_motion_pool">
+        <GeneralMotion name="general_motion_0" active="true" prt_m="part_3" prt_n="ground" mak_i="general_motion_0_i" mak_j="general_motion_0_j" cf="{0,0,0,0,0,0}" mp="{0,0,0,0,-0,-0}" mv="{0,0,0,0,0,0}" ma="{0,0,0,0,0,0}" pose_type="EULER321" vel_type="VEL" acc_type="ACC"/>
+    </GeneralMotionPoolElement>
+    <ForcePoolElement __prop_name__="force_pool">
+        <SingleComponentForce name="f1" active="true" prt_m="part_1" prt_n="ground" mak_i="joint_0_i" mak_j="joint_0_j" component="5"/>
+        <SingleComponentForce name="f2" active="true" prt_m="part_2" prt_n="part_1" mak_i="joint_1_i" mak_j="joint_1_j" component="5"/>
+        <SingleComponentForce name="f3" active="true" prt_m="part_3" prt_n="part_2" mak_i="joint_2_i" mak_j="joint_2_j" component="5"/>
+    </ForcePoolElement>
+    <SolverPoolElement __prop_name__="solver_pool">
+        <InverseKinematicSolver root_num="1" which_root="0" max_iter_count="100" max_error="0.0000000001"/>
+        <ForwardKinematicSolver root_num="1" which_root="0" max_iter_count="100" max_error="0.0000000001"/>
+        <InverseDynamicSolver root_num="1" which_root="0" max_iter_count="100" max_error="0.0000000001"/>
+        <ForwardDynamicSolver root_num="1" which_root="0" max_iter_count="100" max_error="0.0000000001"/>
+    </SolverPoolElement>
+    <CalibratorPoolElement __prop_name__="calibrator_pool"/>
+</Model>
