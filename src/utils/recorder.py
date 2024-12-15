@@ -30,7 +30,7 @@ class Recorder:
         self.disp_single(epi_len, epi_rew)
 
     def disp_single(self, epi_len, epi_rew):
-        print(f"epi_len: {epi_len}, epi_reward: {epi_rew}")
+        print(f"\nepi_len: {epi_len}, epi_reward: {epi_rew}")
     
     def disp_all(self):
         for i in range(len(self.epi_info)):

@@ -217,3 +217,33 @@ def success_callback_12_link(msg):
     # print(obs_list)
 
     return obs_list
+
+def success_callback_3a(msg):
+    """ Parses information returned from sire.
+
+    Args:
+        msg (str): observation in json format sent by sire
+
+    Returns:
+        obs_list (list): list of observation
+    """
+    # parse json string
+    data_dict = json.loads(msg.data.decode('utf-8'))
+    # print(data_dict)
+    # parse dict
+    joint_p = data_dict['joint_p'][5]
+    joint_v = data_dict['joint_v'][5]
+    motors_p = data_dict['motors_p']
+    motors_v = data_dict['motors_v']
+    motors_a = data_dict['motors_a']
+    general_motion_p = data_dict['general_motion_p'][0] 
+    general_motion_v = data_dict['general_motion_v'][0]
+    # merge list of all obs
+    gm_p = [general_motion_p[0], general_motion_p[1], general_motion_p[3]]
+    gm_v = [general_motion_v[0], general_motion_v[1], general_motion_v[5]]
+    obs_list = [*motors_p, *motors_v]
+    # print("obs =", motors_p)
+    # print("vel =", motors_v)
+    # print("acc1 =", motors_a)
+
+    return obs_list

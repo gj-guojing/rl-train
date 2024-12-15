@@ -9,7 +9,7 @@ import websocket as ws
 from utils.model import TIPModel
 from utils.generator import InitPosGenerator
 from utils.recorder import Recorder
-from utils.cmd import RobotSocket, cmd, cmd_3a, success_callback_new
+from utils.cmd import RobotSocket, cmd, cmd_3a, success_callback_new, success_callback_3a
 from utils.function import exp_neg_L1, exp_neg_L2, neg_quad
 from utils.controller import *
 
@@ -36,6 +36,7 @@ class TipEnv(gym.Env):
         self.exf_index = 3
         # cmd function
         self.cmd_func = cmd
+        self.callback = success_callback_new
         # xml path
         self.xml_path = "./mj_envs/model/tip.xml"
 
@@ -170,12 +171,14 @@ class TipEnv(gym.Env):
                                                           reset=self.reset_flag, 
                                                           position=self.init_pos, 
                                                           random_coefficient=0.1), 
-                                            success_callback_new)[0:6]).astype(np.float32)  # reset sire
+                                            self.callback)[0:6]).astype(np.float32)  # reset sire
             # if self.reset_flag == 2:
                 # print("with random")
-            obs[0] -= np.pi/2
+            if self.callback == success_callback_new:
+                obs[0] -= np.pi/2
 
         # last buffer
+        self.last_acc = [0, 0, 0]
         self.last_action = [0, 0]
         self.last_obs = obs
         return obs, {}
@@ -272,7 +275,7 @@ class TipEnv(gym.Env):
         elif self.sim == "sire":
             obs = np.array(self.rws.sendCmd(self.cmd_func(action=_action, 
                                                           step=self.frame_skip), 
-                                            success_callback_new)[0:6]).astype(np.float32)  # simu with sire
+                                            self.callback)[0:6]).astype(np.float32)  # simu with sire
             obs[0] -= np.pi/2
 
         # sensor noise
@@ -284,17 +287,19 @@ class TipEnv(gym.Env):
             obs += noise
 
         reward = self.cal_reward(obs, _action)
-        # print(obs, reward)
-        isdone = self.cal_isdone(obs)
         self.epi_reward += reward
+
+        # buffer
+        self.last_acc = (obs[3:6] - self.last_obs[3:6]) / self.dt
+        print("acc =", self.last_acc)
+        self.last_action = _action
+        self.last_obs = obs
 
         # render the simulation
         if self.render_mode and self.sim == "mujoco":
             self.viewer.sync()
 
-        # buffer
-        self.last_action = _action
-        self.last_obs = obs
+        isdone = self.cal_isdone(obs)
         
         return obs, reward, isdone, False, {}
 
