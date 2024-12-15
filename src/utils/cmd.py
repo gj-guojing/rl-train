@@ -118,6 +118,30 @@ def cmd_two_link(action=[0, 0], step=25, reset=0, delay=0, position=[0, 0]):
 
     return cmd
 
+def cmd_3a(action=[0, 0, 0], step=25, reset=0, delay=0, position=[0, 0, 0], random_coefficient = 0.1):
+    """ Transfers number to command sent to sire.
+
+    Args:
+        action (list, optional): a. Defaults to [0, 0, 0].
+        step (int, optional): s. Defaults to 25.
+        reset (int, optional): r. Defaults to 0.
+        delay (int, optional): d. Defaults to 0.
+        position (list, optional): p. Defaults to [0, 0, 0].
+
+    Returns:
+        cmd (str): command sent to sire
+    """
+    cmd = "sim_act -a={%f,%f,%f} -s=%d -r=%d" % (*action, step, reset)   
+    if delay != 0:
+        cmd += " -d=%d" % (delay)
+    if (reset > 0) and (position != [0, 0, 0]):
+        cmd += " -p={%f,%f,%f}" % (position[0], position[1], position[2])
+    if reset == 2:
+        cmd += " -c=%f" % (random_coefficient)
+    # print(cmd)
+
+    return cmd
+
 def success_callback(msg):
     """ Parses information returned from sire.
 

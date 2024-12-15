@@ -9,7 +9,7 @@ import websocket as ws
 from utils.model import TIPModel
 from utils.generator import InitPosGenerator
 from utils.recorder import Recorder
-from utils.cmd import RobotSocket, cmd, success_callback_new
+from utils.cmd import RobotSocket, cmd, cmd_3a, success_callback_new
 from utils.function import exp_neg_L1, exp_neg_L2, neg_quad
 from utils.controller import *
 
@@ -34,13 +34,17 @@ class TipEnv(gym.Env):
         self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
         # external force index
         self.exf_index = 3
+        # cmd function
+        self.cmd_func = cmd
+        # xml path
+        self.xml_path = "./mj_envs/model/tip.xml"
 
     def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
         # set simulation platform
         self.sim = sim
 
         if self.sim == "mujoco":
-            self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip.xml")
+            self.model = mujoco.MjModel.from_xml_path(self.xml_path)
             self.data = mujoco.MjData(self.model)
             print("mujoco model loaded")
         elif self.sim == "sire":
@@ -110,6 +114,7 @@ class TipEnv(gym.Env):
         return obs
     
     def mj_set_state(self, state):
+        print(self.data.qpos, state)
         self.data.qpos = state
     
     def mj_exfrc(self, exfrc, t_start, t_end):
@@ -161,10 +166,10 @@ class TipEnv(gym.Env):
             # get initial observation
             obs = self.mj_get_state()
         elif self.sim == "sire":
-            obs = np.array(self.rws.sendCmd(cmd(step=self.frame_skip, 
-                                                reset=self.reset_flag, 
-                                                position=self.init_pos, 
-                                                random_coefficient=0.1), 
+            obs = np.array(self.rws.sendCmd(self.cmd_func(step=self.frame_skip, 
+                                                          reset=self.reset_flag, 
+                                                          position=self.init_pos, 
+                                                          random_coefficient=0.1), 
                                             success_callback_new)[0:6]).astype(np.float32)  # reset sire
             # if self.reset_flag == 2:
                 # print("with random")
@@ -265,8 +270,8 @@ class TipEnv(gym.Env):
             # get observation
             obs = self.mj_get_state()
         elif self.sim == "sire":
-            obs = np.array(self.rws.sendCmd(cmd(action=_action, 
-                                                step=self.frame_skip), 
+            obs = np.array(self.rws.sendCmd(self.cmd_func(action=_action, 
+                                                          step=self.frame_skip), 
                                             success_callback_new)[0:6]).astype(np.float32)  # simu with sire
             obs[0] -= np.pi/2
 

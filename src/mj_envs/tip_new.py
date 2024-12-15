@@ -6,57 +6,11 @@ class TipNewEnv(TipEnv):
         #* open mujoco viewer directly:
         #* $ python -m mujoco.viewer --mjcf=./mj_envs/model/tip_1203.xml
         super().__init__()
+        self.cmd_func = cmd_3a
+        self.xml_path = "./mj_envs/model/tip_1203.xml"
 
     def make(self, frame_skip=25, render_mode=False, sim=None):
-        # set simulation platform
-        self.sim = sim
-
-        if self.sim == "mujoco":
-            self.model = mujoco.MjModel.from_xml_path("./mj_envs/model/tip_1203.xml")
-            self.data = mujoco.MjData(self.model)
-            print("mujoco model loaded")
-        elif self.sim == "sire":
-            # websocket connect
-            self.websocket = ws.WebSocket()
-            try:
-                self.websocket.connect("ws://127.0.0.1:5868")
-            except:
-                if os.name == "nt":
-                    print("windows")
-                    os.system("start mj_envs\start_sire.bat")
-                elif os.name =="posix":
-                    print("unix")
-                    os.system("bash mj_envs/start_sire.sh")
-                self.websocket.connect("ws://127.0.0.1:5868")
-            self.rws = RobotSocket(self.websocket)
-            print("sire websocket connected")
-
-        # set frame skip and step
-        self.frame_skip = frame_skip
-        self.max_step = int(1000 * self.TOTAL_TIME / self.frame_skip)
-        self.dt = frame_skip / 1000
-        # q difference
-        self.q_diff = np.array([0.0, 0.0, 0.0])
-        # render
-        self.render_mode = render_mode
-        # init pos generator
-        self.generator = InitPosGenerator(3,
-                                          lower_pos=[-0.05, -0.01, -0.01],
-                                          upper_pos=[0.05, 0.01, 0.01], 
-                                          step=0.01)
-        # render
-        if render_mode:
-            self.render()
-        # domain randomization
-        is_random = not True
-        self.reset_flag = 2 if is_random else 1
-        # sensor noise
-        self.is_noise = not True
-        self.noise_scale_q = 0.002
-        self.noise_scale_v = 0.01
-        # cur
-        self.is_cur = True
-        self.stage = 1 if self.is_cur else 3
+        super().make(frame_skip, render_mode, sim)
 
     def mj_get_state(self):
         obs = super().mj_get_state()
@@ -88,8 +42,13 @@ class TipNewEnv(TipEnv):
 
     def step(self, action):
         self.time_step += 1
-        _action = self.MAX_TORQUE * np.array([0, *action])
-        # _action = self.MAX_TORQUE * action
+
+        if self.control_type == 'T':
+            _action = self.MAX_TORQUE * action
+        elif self.control_type == 'P':
+            # print('nn output: ', action)
+            _action = clamp(pd_controller(action, self.last_obs[1:3], self.last_obs[4:6], 10, 1.5), self.MAX_TORQUE)
+            # print('pd output: ', _action)
 
         if self.sim == "mujoco":
             # add external force
@@ -100,12 +59,12 @@ class TipNewEnv(TipEnv):
             # print("xfrc", self.data.xfrc_applied) 
 
             # multi-step
-            self.multi_mj_step(_action, self.frame_skip)
+            self.multi_mj_step([0, *_action], self.frame_skip)
             # get observation
             obs = self.mj_get_state()
         elif self.sim == "sire":
-            obs = np.array(self.rws.sendCmd(cmd(action=_action, 
-                                                step=self.frame_skip), 
+            obs = np.array(self.rws.sendCmd(self.cmd_func(action=[0, *_action], 
+                                                          step=self.frame_skip), 
                                             success_callback_new)[0:6]).astype(np.float32)  # simu with sire
             obs[0] -= np.pi/2
 
@@ -117,7 +76,7 @@ class TipNewEnv(TipEnv):
             print("add noise =", noise)
             obs += noise
 
-        reward = self.cal_reward(obs, action)
+        reward = self.cal_reward(obs, _action)
         # print(obs, reward)
         isdone = self.cal_isdone(obs)
         self.epi_reward += reward
@@ -127,7 +86,7 @@ class TipNewEnv(TipEnv):
             self.viewer.sync()
 
         # buffer
-        self.last_action = action
+        self.last_action = _action
         self.last_obs = obs
         
         return obs, reward, isdone, False, {}
