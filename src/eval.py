@@ -367,7 +367,7 @@ class eval():
             # action = policy1(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
 
             # print(step)
-            print("state: ", state)
+            # print("state: ", state)
             # print("action: ", action)
 
             # time.sleep(self.dt)
