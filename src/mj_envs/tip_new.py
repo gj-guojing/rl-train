@@ -43,7 +43,6 @@ class TipNewEnv(TipEnv):
         super().multi_mj_step(action, step)
 
     def step(self, action):
-        print()
         self.time_step += 1
 
         if self.control_type == 'T':
@@ -55,7 +54,7 @@ class TipNewEnv(TipEnv):
 
         frc = self.mf.cal_friction(v=self.last_obs[3:6], a=self.last_acc)
         trq_frc = [0, *_action] - frc
-        print("action =", [0, *_action], "-->", trq_frc)
+        print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)
         
         if self.sim == "mujoco":
             # add external force
@@ -89,7 +88,6 @@ class TipNewEnv(TipEnv):
 
         # buffer
         self.last_acc = (obs[3:6] - self.last_obs[3:6]) / self.dt
-        print("acc =", self.last_acc)
         self.last_action = _action
         self.last_obs = obs
 

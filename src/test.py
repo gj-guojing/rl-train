@@ -283,4 +283,4 @@ def utpr_pd_test():
     plt.show()
 
 if __name__ == "__main__":
-    utpr_pd_test()
+    delete_saves("120604_tip_new")

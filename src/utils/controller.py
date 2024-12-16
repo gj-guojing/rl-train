@@ -157,9 +157,16 @@ class friction:
         self.frc_coe = np.array([[0.716819651138463,  0.0883552112396019,  0.0299026086451115],
                                  [0.564186297033978, -0.0124399781118939, -0.0144814049341108],
                                  [0.410788179496041, -0.0176286454882691,  0.0113473890010838]])
+        
+    def s_sgn(self, value):
+         return [np.sign(num) if np.isclose(num, 0, atol=1e-2) else 0 for num in value]
             
     def cal_friction(self, v, a):
-        _friction = self.frc_coe[:,0] * np.sign(v) + self.frc_coe[:,1] * v + self.frc_coe[:,2] * a
-        print("friction =", _friction)
-
+        _friction = self.frc_coe[:,0] * self.s_sgn(v) + self.frc_coe[:,1] * v + self.frc_coe[:,2] * a
+        # print("v =", v, "a =", a)
+        # print("friction =", _friction)
         return _friction
+    
+if __name__ == "__main__":
+    mf = friction()
+    mf.cal_friction(v=[0.01, -0.01, 1], a=[100, -100, 100])

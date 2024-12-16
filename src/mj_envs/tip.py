@@ -27,7 +27,7 @@ class TipEnv(gym.Env):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # constants
-        self.MAX_TORQUE = 10
+        self.MAX_TORQUE = 20
         self.TOTAL_TIME = 10
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
@@ -146,14 +146,14 @@ class TipEnv(gym.Env):
         # cur stage
         if self.stage == 1:
             print("stage: 1")
-            self.init_pos = [0.00, 0.0, 0.0]
+            self.init_pos = [0.0, 0.0, 0.0]
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             # self.init_pos = [0.14, 0.0, 0.0]
-            self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+            self.init_pos = [np.random.uniform(-0.03, 0.03), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
             if self.stage >= 3:
                 print("stege: 3")
-                self.reset_flag = 2
+                # self.reset_flag = 2
                 self.is_noise = not True
             else:
                 print("stege: 2")
@@ -291,7 +291,6 @@ class TipEnv(gym.Env):
 
         # buffer
         self.last_acc = (obs[3:6] - self.last_obs[3:6]) / self.dt
-        print("acc =", self.last_acc)
         self.last_action = _action
         self.last_obs = obs
 
