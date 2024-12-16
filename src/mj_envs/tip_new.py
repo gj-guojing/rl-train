@@ -70,9 +70,11 @@ class TipNewEnv(TipEnv):
             obs = self.mj_get_state()
         elif self.sim == "sire":
             # add friction
-            obs = np.array(self.rws.sendCmd(self.cmd_func(action=trq_frc, 
+            result = np.array(self.rws.sendCmd(self.cmd_func(action=trq_frc, 
                                                           step=self.frame_skip), 
-                                            self.callback)[0:6]).astype(np.float32)  # simu with sire
+                                               self.callback)[0:9]).astype(np.float32)  # simu with sire
+            obs = result[0:6]
+            acc = result[6:9]
             # obs[0] -= np.pi/2
 
         # sensor noise
@@ -87,7 +89,7 @@ class TipNewEnv(TipEnv):
         self.epi_reward += reward
 
         # buffer
-        self.last_acc = (obs[3:6] - self.last_obs[3:6]) / self.dt
+        self.last_acc = acc
         self.last_action = _action
         self.last_obs = obs
 

@@ -337,6 +337,7 @@ class eval():
         except:
             print("invalid eval name")
 
+        env.stage = 3
         state, info = env.reset()  # init state
         print(state)
         isdone = False 

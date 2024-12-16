@@ -241,7 +241,7 @@ def success_callback_3a(msg):
     # merge list of all obs
     gm_p = [general_motion_p[0], general_motion_p[1], general_motion_p[3]]
     gm_v = [general_motion_v[0], general_motion_v[1], general_motion_v[5]]
-    obs_list = [*motors_p, *motors_v]
+    obs_list = [*motors_p, *motors_v, *motors_a]
     # print("obs =", motors_p)
     # print("vel =", motors_v)
     # print("acc1 =", motors_a)

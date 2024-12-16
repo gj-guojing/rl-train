@@ -159,7 +159,7 @@ class friction:
                                  [0.410788179496041, -0.0176286454882691,  0.0113473890010838]])
         
     def s_sgn(self, value):
-         return [np.sign(num) if np.isclose(num, 0, atol=1e-2) else 0 for num in value]
+        return [0 if np.isclose(num, 0, atol=1e-2) else np.sign(num) for num in value]
             
     def cal_friction(self, v, a):
         _friction = self.frc_coe[:,0] * self.s_sgn(v) + self.frc_coe[:,1] * v + self.frc_coe[:,2] * a
@@ -169,4 +169,4 @@ class friction:
     
 if __name__ == "__main__":
     mf = friction()
-    mf.cal_friction(v=[0.01, -0.01, 1], a=[100, -100, 100])
+    mf.cal_friction(v=[0.001, -0.01, 1], a=[100, -100, 100])

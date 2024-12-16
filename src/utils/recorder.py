@@ -15,14 +15,14 @@ class Recorder:
         
         self.cnt = 0
     
-    def record(self, epi_len, epi_rew):
+    def record(self, epi_len, epi_rew, max_epi_len):
         """ Records episode length and episode reward.
 
         Args:
             epi_len (int): episode length
             epi_rew (double): episode reward
         """
-        if epi_len == 400:
+        if epi_len == max_epi_len:
             self.cnt += 1
         else:
             self.cnt = 0
@@ -30,7 +30,7 @@ class Recorder:
         self.disp_single(epi_len, epi_rew)
 
     def disp_single(self, epi_len, epi_rew):
-        print(f"\nepi_len: {epi_len}, epi_reward: {epi_rew}")
+        print(f"epi_len: {epi_len}, epi_reward: {epi_rew}")
     
     def disp_all(self):
         for i in range(len(self.epi_info)):
