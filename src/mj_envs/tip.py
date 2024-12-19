@@ -115,7 +115,7 @@ class TipEnv(gym.Env):
         return obs
     
     def mj_set_state(self, state):
-        print(self.data.qpos, state)
+        # print(self.data.qpos, state)
         self.data.qpos = state
     
     def mj_exfrc(self, exfrc, t_start, t_end):
@@ -150,7 +150,7 @@ class TipEnv(gym.Env):
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             # self.init_pos = [0.14, 0.0, 0.0]
-            self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+            # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
             if self.stage >= 3:
                 print("stege: 3")
                 # self.reset_flag = 2
@@ -184,8 +184,8 @@ class TipEnv(gym.Env):
         return obs, {}
     
     def cal_reward(self, obs, action):
-        # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
-        _des = [0, 0, 0]
+        _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
+        # _des = [0, 0, 0]
         threshold = 2
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)

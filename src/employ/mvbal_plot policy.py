@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 directory_path = 'employ'
 
 # 获取目录下所有符合条件的文件
-file_name = 'mvbaltap_2024-12-17--13-59-46'
+file_name = 'mvbaltap_2024-12-17--17-54-32'
 files = glob.glob(os.path.join(directory_path, file_name + '.txt'))
 print(files)
 
@@ -22,7 +22,7 @@ print(latest_file)
 data = pd.read_csv(latest_file, delimiter='\t')
 
 start_row = 0
-end_row = 50
+end_row = 1000
 
 plt.figure(figsize=(20, 10))  # 改变整体大图的大小
 
