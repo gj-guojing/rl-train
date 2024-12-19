@@ -6,6 +6,7 @@ from algos.common.env_checker import check_env
 import torch    
 import matplotlib.pyplot as plt
 import os
+import pandas as pd
 
 from envs import *
 from mj_envs import *
@@ -282,5 +283,17 @@ def utpr_pd_test():
     plt.ylabel('joint velocity (rad)')
     plt.show()
 
+def test_policy_output():
+    policy = th.jit.load('./saves/traced_actor/121620_tip_new_traced.pt')
+    data = pd.read_csv('./employ/mvbaltap_2024-12-17--13-59-46.txt', delimiter='\t')
+    n = 0
+    for i in range(50):
+        state = np.array([data['q1'][i], data['q2'][i], data['q3'][i], data['qd1'][i], data['qd2'][i], data['qd3'][i]])
+        action = policy(th.from_numpy(state.reshape(1,-1))).numpy()[0]
+        if np.isclose(action * 10, np.array([data['t2_cmd'][i], data['t3_cmd'][i]]), atol=1e-3).all():
+            n += 1
+        print(i, n)
+        print(action * 10, np.array([data['t2_cmd'][i], data['t3_cmd'][i]]))
+
 if __name__ == "__main__":
-    delete_saves("120604_tip_new")
+    test_policy_output()

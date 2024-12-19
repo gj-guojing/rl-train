@@ -10,6 +10,13 @@ class TipNewEnv(TipEnv):
         self.callback = success_callback_3a
         self.xml_path = "./mj_envs/model/tip_1203.xml"
         self.mf = friction()
+        # dims and spaces
+        self.action_space_dim = 2
+        self.observation_space_dim = 16
+        self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
+        self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
+
+        self.TOTAL_TIME = 10
 
     def make(self, frame_skip=25, render_mode=False, sim=None):
         super().make(frame_skip, render_mode, sim)
@@ -29,7 +36,10 @@ class TipNewEnv(TipEnv):
 
     def reset(self, seed=None):
         obs, _ = super().reset(seed)
-        return obs, {}
+        self.state_buffer = np.array([*self.last_obs, *self.last_action])
+        _state = np.array([*self.state_buffer, *self.state_buffer])
+        # print(_state)
+        return _state, {}
     
     def cal_reward(self, obs, action):
         reward = super().cal_reward(obs, action)
@@ -54,7 +64,7 @@ class TipNewEnv(TipEnv):
 
         frc = self.mf.cal_friction(v=self.last_obs[3:6], a=self.last_acc)
         trq_frc = [0, *_action] - frc
-        print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)
+        # print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)
         
         if self.sim == "mujoco":
             # add external force
@@ -70,8 +80,11 @@ class TipNewEnv(TipEnv):
             obs = self.mj_get_state()
         elif self.sim == "sire":
             # add friction
+            _delay = np.random.uniform(0, 1) if self.stage == 3 else 0
             result = np.array(self.rws.sendCmd(self.cmd_func(action=trq_frc, 
-                                                          step=self.frame_skip), 
+                                                             step=self.frame_skip,
+                                                             delay=_delay), 
+                                                            #  delay=0), 
                                                self.callback)[0:9]).astype(np.float32)  # simu with sire
             obs = result[0:6]
             acc = result[6:9]
@@ -92,14 +105,16 @@ class TipNewEnv(TipEnv):
         self.last_acc = acc
         self.last_action = _action
         self.last_obs = obs
-
+        _state = np.array([*self.state_buffer, *obs, *_action])
+        self.state_buffer = np.array([*self.last_obs, *self.last_action])
+        # print(_state)
         # render the simulation
         if self.render_mode and self.sim == "mujoco":
             self.viewer.sync()
 
         isdone = self.cal_isdone(obs)
         
-        return obs, reward, isdone, False, {}
+        return _state, reward, isdone, False, {}
 
     def render(self):
         super().render()

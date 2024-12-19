@@ -150,7 +150,7 @@ class TipEnv(gym.Env):
             # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             # self.init_pos = [0.14, 0.0, 0.0]
-            self.init_pos = [np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+            self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
             if self.stage >= 3:
                 print("stege: 3")
                 # self.reset_flag = 2

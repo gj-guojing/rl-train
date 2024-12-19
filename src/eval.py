@@ -330,7 +330,7 @@ class eval():
         self.xy_list = []
         env = self.env
         task_name = self.task_name
-        model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
+        model = TIPModel(l1=0.2, l2=0.2, l3=0.2)
 
         try:
             policy1 = th.jit.load('./saves/traced_actor/' + task_name + '_traced.pt')
@@ -343,6 +343,7 @@ class eval():
         isdone = False 
         score = 0
         step = 0
+        a = [np.array([0, 0])] * 10
 
         # load trained model
         # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
@@ -371,8 +372,11 @@ class eval():
             # print("state: ", state)
             # print("action: ", action)
 
-            # time.sleep(self.dt)
-            state, reward, isdone, truncated, info = env.step(action)
+            a.append(action)
+            _a = np.mean(a[-5:], axis = 0)
+            print(action, _a)
+            state, reward, isdone, truncated, info = env.step(_a)
+            # state, reward, isdone, truncated, info = env.step(action)
 
             # print('\nstep: ', step)
             # print('state: ', state)
