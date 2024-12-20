@@ -42,10 +42,10 @@ def env_registry(args):
         "biped": BipedEnv,
         "mj_tip": MjTipEnv,
         "tip_free": TipFreeEnv,
-        "tip_new": TipNewEnv
     }
     env_2412 = {
-        "tip": TipEnv
+        "tip": TipEnv,
+        "tip_new": TipNewEnv,
     }
     # try:
     if task in env_tar:

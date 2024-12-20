@@ -18,8 +18,8 @@ class TipNewEnv(TipEnv):
 
         self.TOTAL_TIME = 10
 
-    def make(self, frame_skip=25, render_mode=False, sim=None):
-        super().make(frame_skip, render_mode, sim)
+    def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
+        super().make(frame_skip, render_mode, sim, ct)
 
     def mj_get_state(self):
         obs = super().mj_get_state()
@@ -80,7 +80,7 @@ class TipNewEnv(TipEnv):
             obs = self.mj_get_state()
         elif self.sim == "sire":
             # add friction
-            _delay = np.random.uniform(0, 1) if self.stage == 3 else 0
+            _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
             result = np.array(self.rws.sendCmd(self.cmd_func(action=trq_frc, 
                                                              step=self.frame_skip,
                                                              delay=_delay), 

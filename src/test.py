@@ -296,4 +296,4 @@ def test_policy_output():
         print(action * 10, np.array([data['t2_cmd'][i], data['t3_cmd'][i]]))
 
 if __name__ == "__main__":
-    test_policy_output()
+    delete_saves('121923_tip_new')

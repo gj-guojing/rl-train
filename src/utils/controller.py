@@ -2,6 +2,7 @@ import numpy as np
 from scipy.linalg import solve_discrete_are
 
 def pd_controller(target, pos, vel, kp, kd):
+    # print(kp * (target - pos) + kd * (0 - vel))
     return kp * (target - pos) + kd * (0 - vel)
 
 class PID:
