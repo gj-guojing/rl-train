@@ -337,7 +337,7 @@ class eval():
         except:
             print("invalid eval name")
 
-        env.stage = 3
+        env.stage = 1
         state, info = env.reset()  # init state
         print(state)
         isdone = False 
@@ -372,10 +372,10 @@ class eval():
             # print("state: ", state)
             # print("action: ", action)
 
-            a.append(action)
-            _a = np.mean(a[-5:], axis = 0)
-            print(action, _a)
-            state, reward, isdone, truncated, info = env.step(_a)
+            # a.append(action)
+            # _a = np.mean(a[-5:], axis = 0)
+            # print(action, _a)
+            state, reward, isdone, truncated, info = env.step(action)
             # state, reward, isdone, truncated, info = env.step(action)
 
             # print('\nstep: ', step)
