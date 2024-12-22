@@ -38,6 +38,7 @@ class TipNewEnv(TipEnv):
         obs, _ = super().reset(seed)
         self.state_buffer = np.array([*self.last_obs, *self.last_action])
         _state = np.array([*self.state_buffer, *self.state_buffer])
+        self._res = np.array([0] * 9)
         # print(_state)
         return _state, {}
     
@@ -57,39 +58,36 @@ class TipNewEnv(TipEnv):
 
         if self.control_type == 'T':
             _action = self.MAX_TORQUE * action
-        elif self.control_type == 'P':
-            # print('nn output: ', action)
-            _action = clamp(pd_controller(action, self.last_obs[1:3], self.last_obs[4:6], 10, 1.5), self.MAX_TORQUE)
-            # print('pd output: ', _action)
-
-        frc = self.mf.cal_friction(v=self.last_obs[3:6], a=self.last_acc)
-        trq_frc = [0, *_action] - frc
-        # print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)
+            _frc = self.mf.cal_friction(v=self.last_obs[3:6], a=self.last_acc)
+            _trq_frc = [0, *_action] - _frc
+            # print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)
         
-        if self.sim == "mujoco":
-            # add external force
-            # self.mj_exfrc(exfrc=-4, t_start=5, t_end=5.1)
-            # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
-            # self.mj_rdexf(exf_max=3)
-            # print("qfrc", self.data.qfrc_applied)
-            # print("xfrc", self.data.xfrc_applied) 
+            if self.sim == "mujoco":
+                # add external force
+                # self.mj_exfrc(exfrc=-4, t_start=5, t_end=5.1)
+                # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
+                # self.mj_rdexf(exf_max=3)
+                # print("qfrc", self.data.qfrc_applied)
+                # print("xfrc", self.data.xfrc_applied) 
 
-            # multi-step
-            self.multi_mj_step([0, *_action], self.frame_skip)
-            # get observation
-            obs = self.mj_get_state()
-        elif self.sim == "sire":
-            # add friction
-            _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
-            result = np.array(self.rws.sendCmd(self.cmd_func(action=trq_frc, 
-                                                             step=self.frame_skip,
-                                                             delay=_delay), 
-                                                            #  delay=0), 
-                                               self.callback)[0:9]).astype(np.float32)  # simu with sire
-            obs = result[0:6]
-            acc = result[6:9]
-            # obs[0] -= np.pi/2
+                # multi-step
+                self.multi_mj_step([0, *_action], self.frame_skip)
+                # get observation
+                obs = self.mj_get_state()
+            elif self.sim == "sire":
+                # add friction
+                _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
+                result = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
+                                                                step=self.frame_skip,
+                                                                delay=_delay), 
+                                                                #  delay=0), 
+                                                self.callback)[0:9]).astype(np.float32)  # simu with sire
+                # obs[0] -= np.pi/2
+        elif self.control_type == "P":
+            result, _action = self.multi_sire_step(action, self.frame_skip)
 
+        obs = result[0:6]
+        acc = result[6:9]
         # sensor noise
         if self.is_noise:
             noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
@@ -121,3 +119,16 @@ class TipNewEnv(TipEnv):
     
     def close(self):
         super().close()
+
+    def multi_sire_step(self, target, step):
+        for i in range(step):
+            _action = clamp(pd_controller(target, self._res[1:3], self._res[4:6], 10, 1.5), self.MAX_TORQUE)
+            _frc = self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9])
+            _trq_frc = [0, *_action] - _frc
+            # print(target, self._res[1:3])
+            self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
+                                                    step=1,
+                                                    delay=0), 
+                                                    #  delay=0), 
+                                    self.callback)[0:9]).astype(np.float32)  # simu with sire
+        return self._res, _action
