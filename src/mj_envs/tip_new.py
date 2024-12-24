@@ -88,13 +88,13 @@ class TipNewEnv(TipEnv):
 
         obs = result[0:6]
         acc = result[6:9]
-        # sensor noise
-        if self.is_noise:
-            noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
-            noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
-            noise = [*noise_q, *noise_v]
-            print("add noise =", noise)
-            obs += noise
+        # # sensor noise
+        # if self.is_noise:
+        #     noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
+        #     noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
+        #     noise = [*noise_q, *noise_v]
+        #     print("add noise =", noise)
+        #     obs += noise
 
         reward = self.cal_reward(obs, _action)
         self.epi_reward += reward
@@ -121,14 +121,26 @@ class TipNewEnv(TipEnv):
         super().close()
 
     def multi_sire_step(self, target, step):
+        # print(target, self._res[1:3])
         for i in range(step):
-            _action = clamp(pd_controller(target, self._res[1:3], self._res[4:6], 10, 1.5), self.MAX_TORQUE)
-            _frc = self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9])
-            _trq_frc = [0, *_action] - _frc
-            # print(target, self._res[1:3])
+            _action = clamp(pd_controller(target,
+                                          self._res[1:3], 
+                                          self._res[4:6], 
+                                          10 * np.random.uniform(0.8, 1.2), 
+                                          1 * np.random.uniform(0.8, 1.2)), self.MAX_TORQUE)
+            _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), self.MAX_TORQUE)
+            # print('friction :', _frc)
+            _trq_frc = [0, *_action] - _frc * np.random.uniform(0.5, 1.5)
             self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
-                                                    step=1,
-                                                    delay=0), 
-                                                    #  delay=0), 
-                                    self.callback)[0:9]).astype(np.float32)  # simu with sire
+                                                  step=1,
+                                                  delay=0), 
+                                                  # delay=0), 
+                                 self.callback)[0:9]).astype(np.float32)  # simu with sire
+            # sensor noise
+            if self.is_noise:
+                noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
+                noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
+                noise = [*noise_q, *noise_v, 0, 0, 0]
+                # print("add noise =", noise)
+                self._res += noise
         return self._res, _action

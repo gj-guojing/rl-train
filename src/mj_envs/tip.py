@@ -147,16 +147,16 @@ class TipEnv(gym.Env):
         if self.stage == 1:
             print("stage: 1")
             self.init_pos = [0.0, 0.0, 0.0]
-            # self.init_pos = [np.random.uniform(-0.05, 0.05), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
         elif self.stage >= 2:
             # self.init_pos = [0.14, 0.0, 0.0]
-            self.init_pos = [np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+            self.init_pos = [np.random.uniform(-0.03, 0.03), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
             if self.stage >= 3:
-                print("stege: 3")
-                # self.reset_flag = 2
-                self.is_noise = not True
+                print("stage: 3")
+                # self.init_pos = [np.random.uniform(-0.03, 0.03), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
+                self.is_noise = True
+                self.reset_flag = 2
             else:
-                print("stege: 2")
+                print("stage: 2")
         print("init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
@@ -172,8 +172,8 @@ class TipEnv(gym.Env):
                                                           position=self.init_pos, 
                                                           random_coefficient=0.1), 
                                             self.callback)[0:6]).astype(np.float32)  # reset sire
-            # if self.reset_flag == 2:
-                # print("with random")
+            if self.reset_flag == 2:
+                print("with random dynamics")
             if self.callback == success_callback_new:
                 obs[0] -= np.pi/2
 

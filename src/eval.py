@@ -310,8 +310,10 @@ class eval():
         plt.show()
 
     def save_xlsx(self):
-        s_data = pd.DataFrame(self.s_list, columns=['joint1', 'joint2', 'joint3', 'velocity1', 'velocity2', 'velocity3'])
-        a_data = pd.DataFrame(self.a_list, columns=['torque1', 'torque2'])
+        # s_data = pd.DataFrame(self.s_list, columns=['joint1', 'joint2', 'joint3', 'velocity1', 'velocity2', 'velocity3'])
+        # a_data = pd.DataFrame(self.a_list, columns=['torque1', 'torque2'])
+        s_data = pd.DataFrame(self.s_list)
+        a_data = pd.DataFrame(self.a_list)
         xy_data = pd.DataFrame(self.xy_list, columns=['x', 'y'])
         data = pd.concat([s_data, a_data, xy_data], axis=1)
         data.to_excel('RL.xlsx', index=False)
@@ -337,7 +339,7 @@ class eval():
         except:
             print("invalid eval name")
 
-        env.stage = 1
+        env.stage = 3
         state, info = env.reset()  # init state
         print(state)
         isdone = False 
