@@ -1,7 +1,7 @@
 # import
 import pandas as pd
 import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
+import os
 
 def get_mean_epi_rew(input, interval=50):
     output = []
@@ -48,7 +48,8 @@ class Recorder:
         df.to_csv(f"{task_name}.csv", index=False)
 
     def save_png(self, task_name):
-        plt.rcParams["font.family"] = "Times New Roman"
+        if os.name == "nt":
+            plt.rcParams["font.family"] = "Times New Roman"
         plt.rcParams['font.size'] = 20
         df = pd.DataFrame(self.epi_info, columns=['Episode Length', 'Episode Reward'])
         df.index = df.index + 1  # start index from 1

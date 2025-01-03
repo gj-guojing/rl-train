@@ -37,7 +37,7 @@ class TipNewEnv(TipEnv):
     def reset(self, seed=None):
         obs, _ = super().reset(seed)
         self.state_buffer = np.array([*self.last_obs, *self.last_action])
-        _state = np.array([*self.state_buffer, *self.state_buffer])
+        _state = np.array([*[0] * 8, *self.state_buffer])
         self._res = np.array([0] * 9)
         # print(_state)
         return _state, {}
@@ -128,6 +128,9 @@ class TipNewEnv(TipEnv):
                                           self._res[4:6], 
                                           10 * np.random.uniform(0.8, 1.2), 
                                           1 * np.random.uniform(0.8, 1.2)), self.MAX_TORQUE)
+            if self.time_step > 200 and self.time_step < 205:
+                _action = [0, -8]
+            print(_action)
             _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), self.MAX_TORQUE)
             # print('friction :', _frc)
             _trq_frc = [0, *_action] - _frc * np.random.uniform(0.5, 1.5)

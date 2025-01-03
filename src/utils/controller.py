@@ -165,8 +165,6 @@ class friction:
             
     def cal_friction(self, v, a):
         _friction = self.frc_coe[:,0] * self.s_sgn(v) + self.frc_coe[:,1] * v + self.frc_coe[:,2] * a
-        # print("v =", v, "a =", a)
-        # print("friction =", _friction)
         return _friction
     
 if __name__ == "__main__":

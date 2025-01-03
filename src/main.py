@@ -40,7 +40,7 @@ def main(args):
         model.learn(total_timesteps=args.step, log_interval=args.log_interval)
         save_json(args, task_name)  # save args as json
         
-        if args.task == "tip_free" or args.task == "tip":
+        if "tip" in args.task:
             env.recorder.save_all('./saves/epi/' + task_name)
         save_model(model, task_name, args.algo)
 if __name__ == '__main__':

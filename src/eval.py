@@ -270,7 +270,7 @@ class eval():
         plt.plot(t, a_list[:,0], linewidth=2)
         plt.plot(t, a_list[:,1], linewidth=2)
         plt.legend(['joint 1', 'joint 2'])
-        plt.ylim([-10,10])
+        plt.ylim([-18,18])
         plt.xlabel('time (s)')
         plt.ylabel('joint torque (Nm)')
 
@@ -390,7 +390,7 @@ class eval():
             self.r.append(reward)
             self.t.append(step * env.frame_skip / 1000)
             self.s_list.append(state)
-            self.a_list.append(action * env.MAX_TORQUE)
+            self.a_list.append(env.last_action)
             self.xy_list.append([x,y])
 
             score += reward
