@@ -25,7 +25,7 @@ def env_registry(args):
     sim = args.sim
     ct = args.ct
 
-    render_mode = True
+    render_mode = not True
     env_tar = {
         'target': TargetEnv,
         'traj': TrajectoryEnv,

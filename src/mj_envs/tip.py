@@ -156,7 +156,7 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            self.init_pos = [0.0, 0, 0]        
+            # self.init_pos = [0.0, 0, 0]        
         elif self.stage >= 2:
             self.reset_flag = 2
         elif self.stage >= 3:  
@@ -214,14 +214,14 @@ class TipEnv(gym.Env):
         # r_integral = 0
 
         # momentum reward
-        r_momentum = exp_neg_L2(real=L, des=0, coef=1)
-        print(L, r_momentum)
+        r_momentum = exp_neg_L2(real=L, des=0, coef=100)
+        # print(L, r_momentum)
 
         # lqr teacher
         # action_lqr = utpr_lqr(obs)
         # r_lqr = exp_neg_L2(real=action, des=action_lqr, coef=10)
 
-        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        reward = max(0.3 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.1 * r_torque + 0.1 * r_smooth + 0.3 * r_momentum + r_integral, 0.1)
         # r_rl = 0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral
         # reward = r_rl
 
@@ -246,7 +246,7 @@ class TipEnv(gym.Env):
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
             # curriculum learning stage change
-            if self.recorder.cnt >= 10:
+            if self.recorder.cnt >= 10 and self.stage < 20:
                 self.recorder.cnt = 0
                 self.stage += 1
 
