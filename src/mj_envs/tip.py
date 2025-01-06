@@ -38,7 +38,7 @@ class TipEnv(gym.Env):
         self.cmd_func = cmd
         self.callback = success_callback_new
         # xml path
-        self.xml_path = "./mj_envs/model/tip.xml"
+        self.xml_path = "./mj_envs/model/tip_ms.xml"
 
     def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
         # set simulation platform
@@ -85,8 +85,8 @@ class TipEnv(gym.Env):
         self.reset_flag = 2 if is_random else 1
         # sensor noise
         self.is_noise = not True
-        self.noise_scale_q = 0.002
-        self.noise_scale_v = 0.01
+        self.noise_scale_q = 0.001
+        self.noise_scale_v = 0.005
         # cur
         self.is_cur = True
         self.stage = 1 if self.is_cur else 3
@@ -103,6 +103,7 @@ class TipEnv(gym.Env):
         data.qacc: joint acceleration (3d)
         data.actuator_force: joint torque(2d)
         """
+    def mj_get_state(self):
         qpos = self.data.qpos
         qvel = self.data.qvel
         qacc = self.data.qacc
@@ -110,9 +111,9 @@ class TipEnv(gym.Env):
         # end = self.tip_model.forward_kinematics(*qpos)
         # print(end)
         # endv = self.tip_model.forward_kinematics_vel(qpos, qvel)
-        obs = np.concatenate([qpos, qvel]).astype(np.float32)
+        result = np.concatenate([qpos, qvel, qacc]).astype(np.float32)
         # print(obs)
-        return obs
+        return result
     
     def mj_set_state(self, state):
         # print(self.data.qpos, state)
@@ -143,21 +144,22 @@ class TipEnv(gym.Env):
         # set init position
         # self.init_pos = self.generator.get_init_pos()
 
-        # cur stage
-        if self.stage == 1:
-            print("stage: 1")
-            self.init_pos = [0.0, 0.0, 0.0]
+        # curriculum
+        # print(self.stage)
+        if self.stage >= 1:
+            # self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
+            #                  np.random.uniform(-0.01, 0.01), 
+            #                  np.random.uniform(-0.01, 0.01)]             
+            self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
+                             np.random.uniform(-0.01, 0.01), 
+                             np.random.uniform(-0.01, 0.01)] 
+            # self.init_pos = [-0.04, 0, 0]        
         elif self.stage >= 2:
-            # self.init_pos = [0.14, 0.0, 0.0]
-            self.init_pos = [np.random.uniform(-0.03, 0.03), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
-            if self.stage >= 3:
-                print("stage: 3")
-                # self.init_pos = [np.random.uniform(-0.03, 0.03), np.random.uniform(-0.01, 0.01), np.random.uniform(-0.01, 0.01)]
-                self.is_noise = True
-                self.reset_flag = 2
-            else:
-                print("stage: 2")
-        print("init_pos:", self.init_pos)
+            self.reset_flag = 2
+        elif self.stage >= 3:  
+            self.is_noise = True
+
+        print("stage:", self.stage, "init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
             # reset the simulation
@@ -165,12 +167,12 @@ class TipEnv(gym.Env):
             self.mj_set_state(self.init_pos)
             # self.data.qvel[0] = -0.395
             # get initial observation
-            obs = self.mj_get_state()
+            obs = self.mj_get_state()[:6]
         elif self.sim == "sire":
             obs = np.array(self.rws.sendCmd(self.cmd_func(step=self.frame_skip, 
                                                           reset=self.reset_flag, 
                                                           position=self.init_pos, 
-                                                          random_coefficient=0.1), 
+                                                          random_coefficient=0.01), 
                                             self.callback)[0:6]).astype(np.float32)  # reset sire
             if self.reset_flag == 2:
                 print("with random dynamics")
@@ -233,7 +235,7 @@ class TipEnv(gym.Env):
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
             # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage < 3:
+            if self.recorder.cnt >= 10:
                 self.recorder.cnt = 0
                 self.stage += 1
 

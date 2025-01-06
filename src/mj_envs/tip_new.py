@@ -8,11 +8,11 @@ class TipNewEnv(TipEnv):
         super().__init__()
         self.cmd_func = cmd_3a
         self.callback = success_callback_3a
-        self.xml_path = "./mj_envs/model/tip_1203.xml"
+        self.xml_path = "./mj_envs/model/tip_ms.xml"
         self.mf = friction()
         # dims and spaces
         self.action_space_dim = 2
-        self.observation_space_dim = 16
+        self.observation_space_dim = 6
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
 
@@ -22,8 +22,16 @@ class TipNewEnv(TipEnv):
         super().make(frame_skip, render_mode, sim, ct)
 
     def mj_get_state(self):
-        obs = super().mj_get_state()
-        return obs
+        qpos = self.data.qpos
+        qvel = self.data.qvel
+        qacc = self.data.qacc
+        qfrc = self.data.actuator_force
+        # end = self.tip_model.forward_kinematics(*qpos)
+        # print(end)
+        # endv = self.tip_model.forward_kinematics_vel(qpos, qvel)
+        result = np.concatenate([qpos, qvel, qacc]).astype(np.float32)
+        # print(result)
+        return result
     
     def mj_set_state(self, state):
         super().mj_set_state(state)
@@ -36,11 +44,14 @@ class TipNewEnv(TipEnv):
 
     def reset(self, seed=None):
         obs, _ = super().reset(seed)
-        self.state_buffer = np.array([*self.last_obs, *self.last_action])
-        _state = np.array([*[0] * 8, *self.state_buffer])
+        # self.state_buffer = np.array([*self.last_obs, *self.last_action])
+        # _state = np.array([*[0] * 8, *self.state_buffer])
+        # self._res = np.array([0] * 9)
+        # self.action_buffer = [np.array([0, 0])] * 10
         self._res = np.array([0] * 9)
-        # print(_state)
-        return _state, {}
+        self.action_buffer = [np.array([0, 0])] * 10
+        # print(obs)
+        return obs, {}
     
     def cal_reward(self, obs, action):
         reward = super().cal_reward(obs, action)
@@ -73,7 +84,7 @@ class TipNewEnv(TipEnv):
                 # multi-step
                 self.multi_mj_step([0, *_action], self.frame_skip)
                 # get observation
-                obs = self.mj_get_state()
+                result = self.mj_get_state()
             elif self.sim == "sire":
                 # add friction
                 _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
@@ -103,8 +114,6 @@ class TipNewEnv(TipEnv):
         self.last_acc = acc
         self.last_action = _action
         self.last_obs = obs
-        _state = np.array([*self.state_buffer, *obs, *_action])
-        self.state_buffer = np.array([*self.last_obs, *self.last_action])
         # print(_state)
         # render the simulation
         if self.render_mode and self.sim == "mujoco":
@@ -112,7 +121,7 @@ class TipNewEnv(TipEnv):
 
         isdone = self.cal_isdone(obs)
         
-        return _state, reward, isdone, False, {}
+        return obs, reward, isdone, False, {}
 
     def render(self):
         super().render()
@@ -126,24 +135,28 @@ class TipNewEnv(TipEnv):
             _action = clamp(pd_controller(target,
                                           self._res[1:3], 
                                           self._res[4:6], 
-                                          10 * np.random.uniform(0.8, 1.2), 
-                                          1 * np.random.uniform(0.8, 1.2)), self.MAX_TORQUE)
-            if self.time_step > 200 and self.time_step < 205:
-                _action = [0, -8]
-            print(_action)
+                                          10, 
+                                          1), self.MAX_TORQUE)
+            # if self.time_step > 200 and self.time_step < 210:
+            #     _action = [0, -1]
+
+            # output torque filter
+            self.action_buffer.append(_action)
+            _action = np.mean(self.action_buffer[-10:], axis = 0)
+            
             _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), self.MAX_TORQUE)
-            # print('friction :', _frc)
-            _trq_frc = [0, *_action] - _frc * np.random.uniform(0.5, 1.5)
+            _trq_frc = [0, *_action] - _frc
             self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
                                                   step=1,
                                                   delay=0), 
                                                   # delay=0), 
                                  self.callback)[0:9]).astype(np.float32)  # simu with sire
             # sensor noise
-            if self.is_noise:
+            if not self.is_noise:
                 noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
                 noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
                 noise = [*noise_q, *noise_v, 0, 0, 0]
                 # print("add noise =", noise)
                 self._res += noise
+            # print(self._res, _action)
         return self._res, _action

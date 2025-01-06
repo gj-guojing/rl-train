@@ -64,7 +64,7 @@ class Recorder:
         ax1.set_ylabel('Episode Reward', color=blue)
         ax1.plot(df.index, df['Episode Reward'].tolist(), color=blue)
         ax1.tick_params(axis='y', labelcolor=blue)
-        ax1.set_ylim([0, 400])
+        # ax1.set_ylim([0, 1000])
 
         # plot episode reward
         ax2 = ax1.twinx()  
@@ -73,7 +73,7 @@ class Recorder:
         # ax2.plot(df.index, df['Episode Reward'].tolist(), color=red)
         ax2.plot(df.index, get_mean_epi_rew(df['Episode Reward'].tolist()), color=red, linestyle='--')
         ax2.tick_params(axis='y', labelcolor=red)
-        ax2.set_ylim([0, 400])
+        # ax2.set_ylim([0, 1000])
 
         # ensure x-axis ticks are integers and suitably spaced
         # ax1.xaxis.set_major_locator(MaxNLocator(integer=True))
@@ -90,7 +90,7 @@ class Recorder:
 
 if __name__ == "__main__":
     recorder = Recorder()
-    recorder.load_csv("./saves/epi/102820_tip")
+    recorder.load_csv("./saves/epi/010523_tip_new")
     # import random
     # for i in range(100):
     #     recorder.record(i*(0.8+0.2*random.random()), i*(0.8+0.2*random.random())**(0.8+0.2*random.random()))
