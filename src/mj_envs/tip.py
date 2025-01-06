@@ -12,6 +12,7 @@ from utils.recorder import Recorder
 from utils.cmd import RobotSocket, cmd, cmd_3a, success_callback_new, success_callback_3a
 from utils.function import exp_neg_L1, exp_neg_L2, neg_quad
 from utils.controller import *
+from utils.momentum import *
 
 class TipEnv(gym.Env):
     def __init__(self):
@@ -39,6 +40,8 @@ class TipEnv(gym.Env):
         self.callback = success_callback_new
         # xml path
         self.xml_path = "./mj_envs/model/tip_ms.xml"
+        # momentum
+        self.momentum = Momentum()
 
     def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
         # set simulation platform
@@ -153,7 +156,7 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [-0.04, 0, 0]        
+            self.init_pos = [0.0, 0, 0]        
         elif self.stage >= 2:
             self.reset_flag = 2
         elif self.stage >= 3:  
@@ -187,6 +190,8 @@ class TipEnv(gym.Env):
     
     def cal_reward(self, obs, action):
         # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
+        # L, dL = self.momentum.get_L_and_dL(obs)
+        L = self.momentum.cal_L(obs)
         _des = [0, 0, 0]
         threshold = 2
         if self.time_step * self.dt > threshold:
@@ -203,8 +208,14 @@ class TipEnv(gym.Env):
             r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0016)         
         r_torque = max(1 + neg_quad(real=action, des=[0,0], coef=0.005), 0)
         r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.005), 0)
-        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
+
+        # integral reward
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)        
         # r_integral = 0
+
+        # momentum reward
+        r_momentum = exp_neg_L2(real=L, des=0, coef=1)
+        print(L, r_momentum)
 
         # lqr teacher
         # action_lqr = utpr_lqr(obs)

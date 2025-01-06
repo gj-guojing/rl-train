@@ -51,6 +51,9 @@ class Momentum():
     def cal_dL(self, state):
         return self.b1 * np.sin(state[0]) + self.b2 * np.sin(state[0] + state[1]) + self.b3 * np.sin(state[0] + state[1] + state[2])
     
+    def get_L_and_dL(self, state):
+        return self.cal_L(state), self.cal_dL(state)
+    
 if __name__ == "__main__":
     m = Momentum()
     s = [0.08, 0, 0, 0, 0, 0]
