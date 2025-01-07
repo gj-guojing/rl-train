@@ -68,7 +68,13 @@ class TipNewEnv(TipEnv):
         self.time_step += 1
 
         if self.control_type == 'T':
+
             _action = self.MAX_TORQUE * action
+
+            # torque filter
+            # self.action_buffer.append(_action)
+            # _action = np.mean(self.action_buffer[-5:], axis = 0)
+            
             _frc = self.mf.cal_friction(v=self.last_obs[3:6], a=self.last_acc)
             _trq_frc = [0, *_action] - _frc
             # print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)

@@ -190,8 +190,7 @@ class TipEnv(gym.Env):
     
     def cal_reward(self, obs, action):
         # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
-        # L, dL = self.momentum.get_L_and_dL(obs)
-        L = self.momentum.cal_L(obs)
+        L, dL = self.momentum.get_L_and_dL(obs)
         _des = [0, 0, 0]
         threshold = 2
         if self.time_step * self.dt > threshold:
@@ -213,17 +212,20 @@ class TipEnv(gym.Env):
         r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)        
         # r_integral = 0
 
-        # momentum reward
-        r_momentum = exp_neg_L2(real=L, des=0, coef=100)
-        # print(L, r_momentum)
-
         # lqr teacher
         # action_lqr = utpr_lqr(obs)
         # r_lqr = exp_neg_L2(real=action, des=action_lqr, coef=10)
 
-        reward = max(0.3 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.1 * r_torque + 0.1 * r_smooth + 0.3 * r_momentum + r_integral, 0.1)
-        # r_rl = 0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral
-        # reward = r_rl
+        # momentum reward
+        r_L = exp_neg_L2(real=L, des=0, coef=100)
+        r_dL = exp_neg_L2(real=dL, des=0, coef=1)
+        # print(L, r_L)
+        # print(dL, r_dL)
+        # print()
+
+        reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_L + 0.2 * r_dL + r_integral, 0.1)
+        # reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        # print(r_jp, r_torque, r_L, r_dL, r_integral)
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
