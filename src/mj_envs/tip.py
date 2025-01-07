@@ -192,7 +192,7 @@ class TipEnv(gym.Env):
         # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
         L, dL = self.momentum.get_L_and_dL(obs)
         _des = [0, 0, 0]
-        threshold = 2
+        threshold = 5
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
         # print("total q_diff:", self.q_diff)
