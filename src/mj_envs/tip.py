@@ -218,9 +218,8 @@ class TipEnv(gym.Env):
 
         # momentum reward
         r_L = exp_neg_L2(real=L, des=0, coef=100)
-        r_dL = exp_neg_L2(real=dL, des=0, coef=1)
-        # print(L, r_L)
-        # print(dL, r_dL)
+        r_dL = exp_neg_L2(real=dL, des=0, coef=10)
+        print(L, dL)
         # print()
 
         reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_L + 0.2 * r_dL + r_integral, 0.1)

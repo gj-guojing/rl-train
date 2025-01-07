@@ -72,11 +72,9 @@ class TipNewEnv(TipEnv):
             _action = self.MAX_TORQUE * action
 
             # torque filter
-            # self.action_buffer.append(_action)
-            # _action = np.mean(self.action_buffer[-5:], axis = 0)
-            
-            _frc = self.mf.cal_friction(v=self.last_obs[3:6], a=self.last_acc)
-            _trq_frc = [0, *_action] - _frc
+            self.action_buffer.append(_action)
+            _action = np.mean(self.action_buffer[-20:], axis = 0)
+
             # print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)
         
             if self.sim == "mujoco":
@@ -92,7 +90,9 @@ class TipNewEnv(TipEnv):
                 # get observation
                 result = self.mj_get_state()
             elif self.sim == "sire":
-                # add friction
+                # add friction  
+                _frc = self.mf.cal_friction(v=self.last_obs[3:6], a=self.last_acc)
+                _trq_frc = [0, *_action] - _frc
                 _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
                 result = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
                                                                 step=self.frame_skip,
