@@ -73,7 +73,7 @@ class TipNewEnv(TipEnv):
 
             # torque filter
             self.action_buffer.append(_action)
-            _action = np.mean(self.action_buffer[-20:], axis = 0)
+            _action = np.mean(self.action_buffer[-2:], axis = 0)
 
             # print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)
         
@@ -148,7 +148,7 @@ class TipNewEnv(TipEnv):
 
             # output torque filter
             self.action_buffer.append(_action)
-            _action = np.mean(self.action_buffer[-10:], axis = 0)
+            _action = np.mean(self.action_buffer[-2:], axis = 0)
             
             _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), self.MAX_TORQUE)
             _trq_frc = [0, *_action] - _frc
