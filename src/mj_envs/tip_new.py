@@ -17,6 +17,7 @@ class TipNewEnv(TipEnv):
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
 
         self.TOTAL_TIME = 10
+        self.filter_length = 0
 
     def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
         super().make(frame_skip, render_mode, sim, ct)
@@ -49,7 +50,8 @@ class TipNewEnv(TipEnv):
         # self._res = np.array([0] * 9)
         # self.action_buffer = [np.array([0, 0])] * 10
         self._res = np.array([0] * 9)
-        self.action_buffer = [np.array([0, 0])] * 10
+        self.action_buffer = [np.array([0, 0])] * 20
+        self.state_buffer = [np.array([0, 0, 0, 0, 0, 0])] * 20
         # print(obs)
         return obs, {}
     
@@ -73,7 +75,9 @@ class TipNewEnv(TipEnv):
 
             # torque filter
             self.action_buffer.append(_action)
-            _action = np.mean(self.action_buffer[-2:], axis = 0)
+            # print("nn_output:", _action)
+            _action = np.mean(self.action_buffer[-self.filter_length:], axis = 0)
+            # print("t_cmd:", _action)
 
             # print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)
         
@@ -104,6 +108,12 @@ class TipNewEnv(TipEnv):
             result, _action = self.multi_sire_step(action, self.frame_skip)
 
         obs = result[0:6]
+        # state filter
+        self.state_buffer.append(obs)
+        # print("state_sim::", obs)
+        obs = np.mean(self.state_buffer[-self.filter_length:], axis = 0)
+        # print("state_filter:", obs)
+
         acc = result[6:9]
         # # sensor noise
         # if self.is_noise:
