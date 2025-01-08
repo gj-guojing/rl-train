@@ -345,6 +345,7 @@ class eval():
         score = 0
         step = 0
         a = [np.array([0, 0])] * 10
+        s = [np.array([0, 0, 0, 0, 0, 0])] * 10
 
         # load trained model
         # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
@@ -374,8 +375,9 @@ class eval():
             # print("action: ", action)
 
             # a.append(action)
-            # _a = np.mean(a[-5:], axis = 0)
-            # print(action, _a)
+            # print("nn_output:", action)
+            # action = np.mean(a[-5:], axis = 0)
+            # print("t_cmd:", action)
             state, reward, isdone, truncated, info = env.step(action)
             # state, reward, isdone, truncated, info = env.step(action)
 

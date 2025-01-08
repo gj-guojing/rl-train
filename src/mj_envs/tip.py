@@ -42,6 +42,7 @@ class TipEnv(gym.Env):
         self.xml_path = "./mj_envs/model/tip_ms.xml"
         # momentum
         self.momentum = Momentum()
+        self.filter_length = 0
 
     def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
         # set simulation platform
@@ -156,11 +157,14 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [0.0, 0, 0]        
+            # self.init_pos = [-0.05, 0, 0]    
         elif self.stage >= 2:
-            self.reset_flag = 2
+            # self.reset_flag = 2
+            self.filter_length = 2
         elif self.stage >= 3:  
-            self.is_noise = True
+            self.is_noise = not True
+            self.filter_length = 3
+        print(self.filter_length)
 
         print("stage:", self.stage, "init_pos:", self.init_pos)
 
@@ -205,8 +209,8 @@ class TipEnv(gym.Env):
             r_jp = exp_neg_L2(real=obs[:3], des=_des, coef=1)
             r_jv = exp_neg_L2(real=obs[-3:], des=[0,0,0], coef=0.04)
             r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0016)         
-        r_torque = max(1 + neg_quad(real=action, des=[0,0], coef=0.002), 0)
-        r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.002), 0)
+        r_torque = max(1 + neg_quad(real=action, des=[0,0], coef=0.005), 0)
+        r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.005), 0)
 
         # integral reward
         r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)        
@@ -219,12 +223,12 @@ class TipEnv(gym.Env):
         # momentum reward
         r_L = exp_neg_L2(real=L, des=0, coef=100)
         r_dL = exp_neg_L2(real=dL, des=0, coef=10)
+        r_momentum = 0.5 * (r_L + r_dL)
         # print(L, dL)
         # print()
 
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_L + 0.1 * r_dL + r_integral, 0.1)
-        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
-        # print(r_jp, r_torque, r_L, r_dL, r_integral)
+        reward = max(0.3 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.1)
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
@@ -247,7 +251,7 @@ class TipEnv(gym.Env):
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
             # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage < 20:
+            if self.recorder.cnt >= 10 and self.stage < 15:
                 self.recorder.cnt = 0
                 self.stage += 1
 
