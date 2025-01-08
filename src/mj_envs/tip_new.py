@@ -17,7 +17,7 @@ class TipNewEnv(TipEnv):
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
 
         self.TOTAL_TIME = 10
-        self.filter_length = 0
+        self.filter_length = 1
 
     def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
         super().make(frame_skip, render_mode, sim, ct)
