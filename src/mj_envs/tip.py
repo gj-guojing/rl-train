@@ -42,7 +42,7 @@ class TipEnv(gym.Env):
         self.xml_path = "./mj_envs/model/tip_ms.xml"
         # momentum
         self.momentum = Momentum()
-        self.filter_length = 0
+        self.filter_length = 1
 
     def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
         # set simulation platform
@@ -93,7 +93,7 @@ class TipEnv(gym.Env):
         self.noise_scale_v = 0.005
         # cur
         self.is_cur = True
-        self.stage = 1 if self.is_cur else 3
+        self.stage = 0 if self.is_cur else 3
         # control type
         self.control_type = ct  # P: position, T: torque
 
@@ -107,7 +107,6 @@ class TipEnv(gym.Env):
         data.qacc: joint acceleration (3d)
         data.actuator_force: joint torque(2d)
         """
-    def mj_get_state(self):
         qpos = self.data.qpos
         qvel = self.data.qvel
         qacc = self.data.qacc
@@ -150,7 +149,7 @@ class TipEnv(gym.Env):
 
         # curriculum
         # print(self.stage)
-        if self.stage >= 1:
+        if self.stage >= 0:
             # self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
             #                  np.random.uniform(-0.01, 0.01), 
             #                  np.random.uniform(-0.01, 0.01)]             
@@ -164,8 +163,7 @@ class TipEnv(gym.Env):
         elif self.stage >= 3:  
             self.is_noise = not True
             self.filter_length = 3
-        print(self.filter_length)
-
+        print("filter length:", self.filter_length)
         print("stage:", self.stage, "init_pos:", self.init_pos)
 
         if self.sim == "mujoco":
@@ -213,8 +211,8 @@ class TipEnv(gym.Env):
         r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.005), 0)
 
         # integral reward
-        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)        
-        # r_integral = 0
+        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)        
+        r_integral = 0
 
         # lqr teacher
         # action_lqr = utpr_lqr(obs)
@@ -228,7 +226,7 @@ class TipEnv(gym.Env):
         # print()
 
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_L + 0.1 * r_dL + r_integral, 0.1)
-        reward = max(0.3 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.1)
+        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
@@ -237,7 +235,7 @@ class TipEnv(gym.Env):
     
     def cal_isdone(self, obs):
         isdone = False
-        y = 0.325 * np.cos(obs[0]) + 0.2 * np.cos(obs[0] + obs[1]) + 0.2 * np.cos(obs[0] + obs[1] + obs[2])
+        y = 0.2 * np.cos(obs[0]) + 0.2 * np.cos(obs[0] + obs[1]) + 0.2 * np.cos(obs[0] + obs[1] + obs[2])
         
         if (
             (abs(obs[0]) >= np.pi/4) or  
