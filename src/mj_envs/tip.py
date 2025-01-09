@@ -32,7 +32,7 @@ class TipEnv(gym.Env):
         self.TOTAL_TIME = 10
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
-        self.tip_model = TIPModel(l1=0.325, l2=0.2, l3=0.2)
+        self.tip_model = TIPModel(l1=0.2, l2=0.2, l3=0.2)
         # external force index
         self.exf_index = 3
         # cmd function
@@ -157,12 +157,12 @@ class TipEnv(gym.Env):
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
             # self.init_pos = [-0.05, 0, 0]    
-        elif self.stage >= 2:
-            # self.reset_flag = 2
-            self.filter_length = 2
-        elif self.stage >= 3:  
+        if self.stage >= 2:
+            self.reset_flag = 2
+            # self.filter_length = 2
+        if self.stage >= 3:  
             self.is_noise = not True
-            self.filter_length = 3
+            # self.filter_length = 3
         print("filter length:", self.filter_length)
         print("stage:", self.stage, "init_pos:", self.init_pos)
 
@@ -211,8 +211,8 @@ class TipEnv(gym.Env):
         r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.005), 0)
 
         # integral reward
-        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)        
-        r_integral = 0
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)        
+        # r_integral = 0
 
         # lqr teacher
         # action_lqr = utpr_lqr(obs)
@@ -249,7 +249,7 @@ class TipEnv(gym.Env):
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
             # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage < 15:
+            if self.recorder.cnt >= 10 and self.stage < 18:
                 self.recorder.cnt = 0
                 self.stage += 1
 

@@ -93,19 +93,19 @@ class TipNewEnv(TipEnv):
                 self.multi_mj_step([0, *_action], self.frame_skip)
                 # get observation
                 result = self.mj_get_state()
-            elif self.sim == "sire":
-                # add friction  
-                _frc = self.mf.cal_friction(v=self.last_obs[3:6], a=self.last_acc)
-                _trq_frc = [0, *_action] - _frc
-                _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
-                result = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
-                                                                step=self.frame_skip,
-                                                                delay=_delay), 
-                                                                #  delay=0), 
-                                                self.callback)[0:9]).astype(np.float32)  # simu with sire
-                # obs[0] -= np.pi/2
-        elif self.control_type == "P":
-            result, _action = self.multi_sire_step(action, self.frame_skip)
+        #     elif self.sim == "sire":
+        #         # add friction  
+        #         _frc = self.mf.cal_friction(v=self.last_obs[3:6], a=self.last_acc)
+        #         _trq_frc = [0, *_action] - _frc
+        #         _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
+        #         result = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
+        #                                                         step=self.frame_skip,
+        #                                                         delay=_delay), 
+        #                                                         #  delay=0), 
+        #                                         self.callback)[0:9]).astype(np.float32)  # simu with sire
+        #         # obs[0] -= np.pi/2
+        # elif self.control_type == "P":
+        #     result, _action = self.multi_sire_step(action, self.frame_skip)
 
         obs = result[0:6]
         # state filter
