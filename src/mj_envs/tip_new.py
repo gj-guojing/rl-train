@@ -77,6 +77,8 @@ class TipNewEnv(TipEnv):
             self.action_buffer.append(_action)
             # print("nn_output:", _action)
             _action = np.mean(self.action_buffer[-self.filter_length:], axis = 0)
+            # _action = 0.2 * self.action_buffer[-2] + 0.8 * self.action_buffer[-1]
+
             # print("t_cmd:", _action)
 
             # print("net_out =", action, "action =", [0, *_action], "-->", trq_frc)
@@ -112,6 +114,7 @@ class TipNewEnv(TipEnv):
         self.state_buffer.append(obs)
         # print("state_sim::", obs)
         obs = np.mean(self.state_buffer[-self.filter_length:], axis = 0)
+        # obs = 0.2 * self.state_buffer[-2] + 0.8 * self.state_buffer[-1]
         # print("state_filter:", obs)
 
         acc = result[6:9]

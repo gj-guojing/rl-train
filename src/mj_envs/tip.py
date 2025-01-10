@@ -156,12 +156,13 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [-0.05, 0, 0]    
+            # self.init_pos = [-0.15, 0, 0]  
+            # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
             # self.filter_length = 2
         if self.stage >= 3:  
-            self.is_noise = not True
+            self.is_noise = True
             # self.filter_length = 3
         print("filter length:", self.filter_length)
         print("stage:", self.stage, "init_pos:", self.init_pos)
@@ -226,7 +227,8 @@ class TipEnv(gym.Env):
         # print()
 
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_L + 0.1 * r_dL + r_integral, 0.1)
-        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        # reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        reward = max(0.3 * r_jp + 0.2 * r_torque + 0.5 * r_momentum + r_integral, 0.2)
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
