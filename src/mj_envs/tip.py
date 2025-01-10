@@ -159,7 +159,7 @@ class TipEnv(gym.Env):
             # self.init_pos = [-0.05, 0, 0]    
         if self.stage >= 2:
             self.reset_flag = 2
-            # self.filter_length = 2
+            self.filter_length = 2
         if self.stage >= 3:  
             self.is_noise = not True
             # self.filter_length = 3
