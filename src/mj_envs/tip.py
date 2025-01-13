@@ -28,7 +28,7 @@ class TipEnv(gym.Env):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # constants
-        self.MAX_TORQUE = 18
+        self.MAX_TORQUE = 10
         self.TOTAL_TIME = 10
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
@@ -156,11 +156,11 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [-0.15, 0, 0]  
+            # self.init_pos = [0.01, 0, 0]  
             # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
-            self.filter_length = 2
+            # self.filter_length = 2
         if self.stage >= 3:  
             self.is_noise = True
             # self.filter_length = 3

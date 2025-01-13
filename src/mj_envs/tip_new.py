@@ -111,20 +111,20 @@ class TipNewEnv(TipEnv):
 
         obs = result[0:6]
         # state filter
-        self.state_buffer.append(obs)
+        # self.state_buffer.append(obs)
         # print("state_sim::", obs)
-        obs = np.mean(self.state_buffer[-self.filter_length:], axis = 0)
+        # obs = np.mean(self.state_buffer[-self.filter_length:], axis = 0)
         # obs = 0.2 * self.state_buffer[-2] + 0.8 * self.state_buffer[-1]
         # print("state_filter:", obs)
 
         acc = result[6:9]
-        # # sensor noise
-        # if self.is_noise:
-        #     noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
-        #     noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
-        #     noise = [*noise_q, *noise_v]
-        #     print("add noise =", noise)
-        #     obs += noise
+        # sensor noise
+        if self.is_noise:
+            noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
+            noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
+            noise = [*noise_q, *noise_v]
+            print("add noise =", noise)
+            obs += noise
 
         reward = self.cal_reward(obs, _action)
         self.epi_reward += reward
