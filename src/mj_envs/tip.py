@@ -28,7 +28,7 @@ class TipEnv(gym.Env):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # constants
-        self.MAX_TORQUE = 10
+        self.MAX_TORQUE = 18
         self.TOTAL_TIME = 10
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
@@ -155,7 +155,7 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [0.17, 0, 0]  
+            # self.init_pos = [0.05, 0, 0]   
             # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
@@ -227,9 +227,9 @@ class TipEnv(gym.Env):
         # print(L, dL)
         # print()
 
-        # reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.2 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
-        reward = max(0.3 * r_jp + 0.2 * r_torque + 0.5 * r_momentum + r_integral, 0.2)
+        # reward = max(0.3 * r_jp + 0.2 * r_torque + 0.5 * r_momentum + r_integral, 0.2)
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
