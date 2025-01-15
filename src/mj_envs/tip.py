@@ -252,7 +252,7 @@ class TipEnv(gym.Env):
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
             # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage < 6:
+            if self.recorder.cnt >= 10 and self.stage < 10:
                 self.recorder.cnt = 0
                 self.stage += 1
 
