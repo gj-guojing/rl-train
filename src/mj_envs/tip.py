@@ -148,7 +148,6 @@ class TipEnv(gym.Env):
         # self.init_pos = self.generator.get_init_pos()
 
         # curriculum
-        # print(self.stage)
         if self.stage >= 0:
             # self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
             #                  np.random.uniform(-0.01, 0.01), 
@@ -156,14 +155,16 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [0.01, 0, 0]  
+            # self.init_pos = [0.17, 0, 0]  
             # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
             # self.filter_length = 2
         if self.stage >= 3:  
-            self.is_noise = True
+            self.is_noise = not True
+            # print("with noise!")
             # self.filter_length = 3
+
         print("filter length:", self.filter_length)
         print("stage:", self.stage, "init_pos:", self.init_pos)
 
@@ -175,13 +176,13 @@ class TipEnv(gym.Env):
             # get initial observation
             obs = self.mj_get_state()[:6]
         elif self.sim == "sire":
-            obs = np.array(self.rws.sendCmd(self.cmd_func(step=self.frame_skip, 
+            obs = np.array(self.rws.sendCmd(self.cmd_func(step=0, 
                                                           reset=self.reset_flag, 
                                                           position=self.init_pos, 
-                                                          random_coefficient=0.01), 
+                                                          random_coefficient=0.01),  # 1% random
                                             self.callback)[0:6]).astype(np.float32)  # reset sire
             if self.reset_flag == 2:
-                print("with random dynamics")
+                print("with random dynamics!")
             if self.callback == success_callback_new:
                 obs[0] -= np.pi/2
 
@@ -226,8 +227,8 @@ class TipEnv(gym.Env):
         # print(L, dL)
         # print()
 
-        # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_L + 0.1 * r_dL + r_integral, 0.1)
         # reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         reward = max(0.3 * r_jp + 0.2 * r_torque + 0.5 * r_momentum + r_integral, 0.2)
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
@@ -251,7 +252,7 @@ class TipEnv(gym.Env):
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
             # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage < 18:
+            if self.recorder.cnt >= 10 and self.stage < 6:
                 self.recorder.cnt = 0
                 self.stage += 1
 
