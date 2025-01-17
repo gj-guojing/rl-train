@@ -196,7 +196,7 @@ class TipEnv(gym.Env):
         # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
         L, dL = self.momentum.get_L_and_dL(obs)
         _des = [0, 0, 0]
-        threshold = 5
+        threshold = 2
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
         # print("total q_diff:", self.q_diff)
@@ -209,11 +209,12 @@ class TipEnv(gym.Env):
             r_jp = exp_neg_L2(real=obs[:3], des=_des, coef=1)
             r_jv = exp_neg_L2(real=obs[-3:], des=[0,0,0], coef=0.04)
             r_ja = exp_neg_L2(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.0016)         
-        r_torque = max(1 + neg_quad(real=action, des=[0,0], coef=0.005), 0)
-        r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.005), 0)
+        r_torque = max(1 + neg_quad(real=action, des=[0,0], coef=0.01), 0)
+        r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.01), 0)
 
         # integral reward
-        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)        
+        r_integral = max(neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002), -0.5)
+        # print(r_integral)    
         # r_integral = 0
 
         # lqr teacher
@@ -227,9 +228,9 @@ class TipEnv(gym.Env):
         # print(L, dL)
         # print()
 
-        reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.2 * r_smooth + r_integral, 0.1)
+        # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.2 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
-        # reward = max(0.3 * r_jp + 0.2 * r_torque + 0.5 * r_momentum + r_integral, 0.2)
+        reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_smooth + 0.2 * r_momentum + r_integral, 0.1)
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
