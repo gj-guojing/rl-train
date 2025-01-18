@@ -166,7 +166,7 @@ class TipEnv(gym.Env):
             # print("with noise!")
             # self.filter_length = 3
         if self.stage == self.MAX_STAGE:
-            self.init_pos = [np.random.uniform([-0.01 * self.stage, 0.01 * self.stage]), 
+            self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
 
@@ -218,7 +218,7 @@ class TipEnv(gym.Env):
         r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.01), 0)
 
         # integral reward
-        r_integral = max(neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002), -0.5)
+        r_integral = max(neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002), -0.4)
         # print(r_integral)    
         # r_integral = 0
 
@@ -233,7 +233,7 @@ class TipEnv(gym.Env):
         # print(L, dL)
         # print()
 
-        reward = max(0.5 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0)
+        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         # reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_smooth + 0.2 * r_momentum + r_integral, 0.1)
 
@@ -251,6 +251,8 @@ class TipEnv(gym.Env):
             (y <= 0.01) or
             # (abs(obs[6]) >= 0.4) or              # x offset check 
             # (obs[7] <= 0.2) or                   # y height check
+            (abs(obs[1] >= 1.9)) or 
+            (abs(obs[2] >= 1.9))
             (self.time_step >= self.max_step)      # max step check
         ):   
             isdone = True
