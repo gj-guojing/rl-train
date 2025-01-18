@@ -155,7 +155,7 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [0.05, 0, 0]   
+            self.init_pos = [0.1, 0, 0]   
             # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
