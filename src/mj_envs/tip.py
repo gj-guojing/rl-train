@@ -155,7 +155,7 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [0.05, 0, 0]   
+            self.init_pos = [0.15, 0, 0]   
             # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
@@ -196,7 +196,7 @@ class TipEnv(gym.Env):
         # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
         L, dL = self.momentum.get_L_and_dL(obs)
         _des = [0, 0, 0]
-        threshold = 5
+        threshold = 2
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
         # print("total q_diff:", self.q_diff)
@@ -227,7 +227,7 @@ class TipEnv(gym.Env):
         # print(L, dL)
         # print()
 
-        reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.2 * r_smooth + r_integral, 0.1)
+        reward = max(0.5 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0)
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         # reward = max(0.3 * r_jp + 0.2 * r_torque + 0.5 * r_momentum + r_integral, 0.2)
 
@@ -252,7 +252,7 @@ class TipEnv(gym.Env):
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
             # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage < 10:
+            if self.recorder.cnt >= 10 and self.stage < 15:
                 self.recorder.cnt = 0
                 self.stage += 1
 
