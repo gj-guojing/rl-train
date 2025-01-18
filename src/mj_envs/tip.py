@@ -94,6 +94,7 @@ class TipEnv(gym.Env):
         # cur
         self.is_cur = True
         self.stage = 0 if self.is_cur else 3
+        self.MAX_STAGE = 15
         # control type
         self.control_type = ct  # P: position, T: torque
 
@@ -164,6 +165,10 @@ class TipEnv(gym.Env):
             self.is_noise = not True
             # print("with noise!")
             # self.filter_length = 3
+        if self.stage == self.MAX_STAGE:
+            self.init_pos = [np.random.uniform([-0.01 * self.stage, 0.01 * self.stage]), 
+                             np.random.uniform(-0.01, 0.01), 
+                             np.random.uniform(-0.01, 0.01)] 
 
         print("filter length:", self.filter_length)
         print("stage:", self.stage, "init_pos:", self.init_pos)
@@ -253,7 +258,7 @@ class TipEnv(gym.Env):
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
             # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage < 15:
+            if self.recorder.cnt >= 10 and self.stage < self.MAX_STAGE:
                 self.recorder.cnt = 0
                 self.stage += 1
 
