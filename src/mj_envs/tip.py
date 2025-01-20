@@ -94,7 +94,7 @@ class TipEnv(gym.Env):
         # cur
         self.is_cur = True
         self.stage = 0 if self.is_cur else 3
-        self.MAX_STAGE = 15
+        self.MAX_STAGE = 5
         # control type
         self.control_type = ct  # P: position, T: torque
 
@@ -165,7 +165,7 @@ class TipEnv(gym.Env):
             self.is_noise = not True
             # print("with noise!")
             # self.filter_length = 3
-        if self.stage == self.MAX_STAGE:
+        if self.stage == self.MAX_STAGE + 1:
             self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
@@ -239,6 +239,8 @@ class TipEnv(gym.Env):
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
+        if  (abs(obs[1] >= 1.9)) or (abs(obs[2] >= 1.9)):
+            reward = -1
 
         return reward
     
@@ -251,8 +253,6 @@ class TipEnv(gym.Env):
             (y <= 0.01) or
             # (abs(obs[6]) >= 0.4) or              # x offset check 
             # (obs[7] <= 0.2) or                   # y height check
-            (abs(obs[1] >= 1.9)) or 
-            (abs(obs[2] >= 1.9))
             (self.time_step >= self.max_step)      # max step check
         ):   
             isdone = True
