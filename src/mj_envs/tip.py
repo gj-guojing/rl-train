@@ -201,7 +201,7 @@ class TipEnv(gym.Env):
         # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
         L, dL = self.momentum.get_L_and_dL(obs)
         _des = [0, 0, 0]
-        threshold = 5
+        threshold = 2
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
         # print("total q_diff:", self.q_diff)
@@ -218,7 +218,7 @@ class TipEnv(gym.Env):
         r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.005), 0)
 
         # integral reward
-        r_integral = max(neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002), -0.4)
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
         # print(r_integral)    
         # r_integral = 0
 
@@ -239,8 +239,6 @@ class TipEnv(gym.Env):
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
-        if  (abs(obs[1] >= 1.9)) or (abs(obs[2] >= 1.9)):
-            reward = -1
 
         return reward
     
@@ -251,6 +249,8 @@ class TipEnv(gym.Env):
         if (
             (abs(obs[0]) >= np.pi/4) or  
             (y <= 0.01) or
+            (abs(obs[1]) >= 1.9) or  
+            (abs(obs[2]) >= 1.9) or  
             # (abs(obs[6]) >= 0.4) or              # x offset check 
             # (obs[7] <= 0.2) or                   # y height check
             (self.time_step >= self.max_step)      # max step check
@@ -260,7 +260,7 @@ class TipEnv(gym.Env):
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
             # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage < self.MAX_STAGE:
+            if self.recorder.cnt >= 10 and self.stage <= self.MAX_STAGE:
                 self.recorder.cnt = 0
                 self.stage += 1
 
