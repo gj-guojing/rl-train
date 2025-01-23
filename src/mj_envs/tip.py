@@ -94,7 +94,7 @@ class TipEnv(gym.Env):
         # cur
         self.is_cur = True
         self.stage = 0 if self.is_cur else 3
-        self.MAX_STAGE = 5
+        self.MAX_STAGE = 10
         # control type
         self.control_type = ct  # P: position, T: torque
 
@@ -239,7 +239,7 @@ class TipEnv(gym.Env):
 
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
-        if  (abs(obs[1] >= 1.9)) or (abs(obs[2] >= 1.9)):
+        if (abs(obs[1] >= 1.9)) or (abs(obs[2] >= 1.9)):
             reward = -1
 
         return reward
