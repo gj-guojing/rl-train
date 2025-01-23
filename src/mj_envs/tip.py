@@ -207,7 +207,8 @@ class TipEnv(gym.Env):
         # print("total q_diff:", self.q_diff)
         dist = "L1"
         if dist == "L1":
-            r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
+            # r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
+            r_jp = exp_neg_L1(real=[*obs[:2], 2 * obs[2]], des=_des, coef=1)
             r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
             r_ja = exp_neg_L1(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.04)
         elif dist == "L2":
@@ -218,7 +219,8 @@ class TipEnv(gym.Env):
         r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.005), 0)
 
         # integral reward
-        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
+        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0005)
+        r_integral = neg_quad(real=[*self.q_diff[:2], 2 * self.q_diff[2]], des=[0,0,0], coef=0.0002)
         # print(r_integral)    
         # r_integral = 0
 
@@ -233,7 +235,7 @@ class TipEnv(gym.Env):
         # print(L, dL)
         # print()
 
-        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.1 * r_torque + 0.2 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         # reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_smooth + 0.2 * r_momentum + r_integral, 0.1)
 
