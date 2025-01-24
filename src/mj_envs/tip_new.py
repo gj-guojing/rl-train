@@ -188,9 +188,9 @@ class TipNewEnv(TipEnv):
         return self._res
     
     def single_sire_step_t_control(self, _action):
-        # _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), self.MAX_TORQUE)
-        # _trq_frc = [0, *_action] - _frc
-        _trq_frc = [0, *_action]
+        _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), 1)
+        _trq_frc = [0, *_action] - _frc
+        # _trq_frc = [0, *_action]
         _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
         self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
                                                 step=self.frame_skip,

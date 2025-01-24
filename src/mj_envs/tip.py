@@ -208,8 +208,9 @@ class TipEnv(gym.Env):
         dist = "L1"
         if dist == "L1":
             # r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
+            # r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
             r_jp = exp_neg_L1(real=[*obs[:2], 5 * obs[2]], des=_des, coef=1)
-            r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
+            r_jv = exp_neg_L1(real=[*obs[3:5], 5 * obs[5]], des=[0,0,0], coef=0.2)
             r_ja = exp_neg_L1(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.04)
         elif dist == "L2":
             r_jp = exp_neg_L2(real=obs[:3], des=_des, coef=1)
@@ -244,7 +245,7 @@ class TipEnv(gym.Env):
 
         if (
             (abs(obs[1]) >= 1.9) or  
-            (abs(obs[2]) >= 1)
+            (abs(obs[2]) >= 1.9)
         ):
             reward = -0.1
 
@@ -257,8 +258,8 @@ class TipEnv(gym.Env):
         if (
             (abs(obs[0]) >= np.pi/4) or  
             (y <= 0.01) or
-            (abs(obs[1]) >= 1.9) or  
-            (abs(obs[2]) >= 1) or  
+            (abs(obs[1]) >= 2.1) or  
+            (abs(obs[2]) >= 2.1) or  
             # (abs(obs[6]) >= 0.4) or              # x offset check 
             # (obs[7] <= 0.2) or                   # y height check
             (self.time_step >= self.max_step)      # max step check
