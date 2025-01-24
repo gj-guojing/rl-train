@@ -242,6 +242,12 @@ class TipEnv(gym.Env):
         # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
 
+        if (
+            (abs(obs[1]) >= 1.9) or  
+            (abs(obs[2]) >= 1.9)
+        ):
+            reward = -0.1
+
         return reward
     
     def cal_isdone(self, obs):
