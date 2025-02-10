@@ -162,7 +162,7 @@ class TipEnv(gym.Env):
             self.reset_flag = 2
             # self.filter_length = 2
         if self.stage >= 3:  
-            self.is_noise = not True
+            self.is_noise = True
             # print("with noise!")
             # self.filter_length = 3
         if self.stage == self.MAX_STAGE + 1:
@@ -184,7 +184,7 @@ class TipEnv(gym.Env):
             obs = np.array(self.rws.sendCmd(self.cmd_func(step=0, 
                                                           reset=self.reset_flag, 
                                                           position=self.init_pos, 
-                                                          random_coefficient=0.01),  # 1% random
+                                                          random_coefficient=0.05),  # 1% random
                                             self.callback)[0:6]).astype(np.float32)  # reset sire
             if self.reset_flag == 2:
                 print("with random dynamics!")
@@ -210,7 +210,9 @@ class TipEnv(gym.Env):
             # r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
             # r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
             r_jp = exp_neg_L1(real=[*obs[:2], 5 * obs[2]], des=_des, coef=1)
-            r_jv = exp_neg_L1(real=[*obs[3:5], 5 * obs[5]], des=[0,0,0], coef=0.2)
+            r_jv = exp_neg_L1(real=[*obs[3:5], 10 * obs[5]], des=[0,0,0], coef=0.2)
+            # r_jp = exp_neg_L1(real=[5 * obs[0], *obs[1:3]], des=_des, coef=1)
+            # r_jv = exp_neg_L1(real=[10 * obs[3], *obs[4:6],], des=[0,0,0], coef=0.2)
             r_ja = exp_neg_L1(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.04)
         elif dist == "L2":
             r_jp = exp_neg_L2(real=obs[:3], des=_des, coef=1)
@@ -221,7 +223,8 @@ class TipEnv(gym.Env):
 
         # integral reward
         # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0005)
-        r_integral = neg_quad(real=[*self.q_diff[:2], 2 * self.q_diff[2]], des=[0,0,0], coef=0.0002)
+        r_integral = neg_quad(real=[*self.q_diff[0:2], 3 * self.q_diff[2]], des=[0,0,0], coef=0.0002)
+        # r_integral = neg_quad(real=[2 * self.q_diff[0], *self.q_diff[1:3]], des=[0,0,0], coef=0.0002)
         # print(r_integral)    
         # r_integral = 0
 
@@ -236,7 +239,7 @@ class TipEnv(gym.Env):
         # print(L, dL)
         # print()
 
-        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.1 * r_ja + 0.1 * r_torque + 0.2 * r_smooth + r_integral, 0.1)
+        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.2 * r_torque + 0.2 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         # reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_smooth + 0.2 * r_momentum + r_integral, 0.1)
 
@@ -247,7 +250,7 @@ class TipEnv(gym.Env):
             (abs(obs[1]) >= 1.9) or  
             (abs(obs[2]) >= 1.9)
         ):
-            reward = -0.1
+            reward = -1
 
         return reward
     

@@ -87,9 +87,11 @@ class TipNewEnv(TipEnv):
                 # print("xfrc", self.data.xfrc_applied) 
 
                 # multi-step
-                self.multi_mj_step([0, *_action], self.frame_skip)
+                _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), 1)
+                self.multi_mj_step([0, *_action] - _frc, self.frame_skip)
                 # get observation
                 result = self.mj_get_state()
+                self._res = result
             elif self.sim == "sire":
                 # result = self.multi_sire_step_t_control(_action)
                 result = self.single_sire_step_t_control(_action)
@@ -150,8 +152,9 @@ class TipNewEnv(TipEnv):
             # self.action_buffer.append(_action)
             # _action = np.mean(self.action_buffer[-2:], axis = 0)
             
-            _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), self.MAX_TORQUE)
-            _trq_frc = [0, *_action] - _frc
+            # _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), self.MAX_TORQUE)
+            # _trq_frc = [0, *_action] - _frc
+            _trq_frc = [0, *_action]
             self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
                                                   step=1,
                                                   delay=0), 
@@ -170,31 +173,37 @@ class TipNewEnv(TipEnv):
     def multi_sire_step_t_control(self, _action):
         # # print(target, self._res[1:3])
         for i in range(self.frame_skip):
-            _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), self.MAX_TORQUE)
+            _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), np.random.uniform(0, 2))
+            # _trq_frc = [0, *_action] - _frc 
+
+            # random trq
             _trq_frc = [0, *_action] - _frc
-            _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
+            
+            # _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
             self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
                                                   step=1,
                                                 #   delay=_delay), 
                                                   delay=0), 
                                  self.callback)[0:9]).astype(np.float32)  # simu with sire
         # sensor noise
-        if self.is_noise:
-            noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
-            noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
-            noise = [*noise_q, *noise_v, 0, 0, 0]
-            # print("add noise =", noise)
-            self._res += noise
+        # if self.is_noise:
+        #     noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
+        #     noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
+        #     noise = [*noise_q, *noise_v, 0, 0, 0]
+        #     # print("add noise =", noise)
+        #     self._res += noise
         return self._res
     
     def single_sire_step_t_control(self, _action):
-        _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), 1)
-        _trq_frc = [0, *_action] - _frc
+        _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), np.random.uniform(0, 1))
+        _trq_frc = [0, *_action]
         # _trq_frc = [0, *_action]
-        _delay = np.random.uniform(0, 5) if self.stage == 3 else 0
+        _delay = np.random.uniform(0, 5)
+        # _delay = 0
+        # print(_delay)
         self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
                                                 step=self.frame_skip,
                                             #   delay=_delay), 
-                                                delay=0), 
+                                                delay=_delay), 
                                 self.callback)[0:9]).astype(np.float32)  # simu with sire
         return self._res
