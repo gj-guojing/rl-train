@@ -270,7 +270,7 @@ class eval():
         plt.plot(t, a_list[:,0], linewidth=2)
         plt.plot(t, a_list[:,1], linewidth=2)
         plt.legend(['joint 1', 'joint 2'])
-        plt.ylim([-10,10])
+        plt.ylim([-18,18])
         plt.xlabel('time (s)')
         plt.ylabel('joint torque (Nm)')
 
@@ -281,8 +281,8 @@ class eval():
         plt.legend(['joint 0', 'joint 1', 'joint 2', 'joint 0_target', 'joint 1_target', 'joint 2_target'])
         plt.xlabel('time (s)')
         plt.ylabel('joint angle (rad)')
-        plt.ylim([-np.pi, np.pi])
-        plt.ylim([-1, 1])
+        # plt.ylim([-np.pi, np.pi])
+        plt.ylim([-1.5, 1.5])
         
         plt.subplot(143)
         plt.plot(t, s_list[:,3], linewidth=2)
@@ -310,8 +310,10 @@ class eval():
         plt.show()
 
     def save_xlsx(self):
-        s_data = pd.DataFrame(self.s_list, columns=['joint1', 'joint2', 'joint3', 'velocity1', 'velocity2', 'velocity3'])
-        a_data = pd.DataFrame(self.a_list, columns=['torque1', 'torque2'])
+        # s_data = pd.DataFrame(self.s_list, columns=['joint1', 'joint2', 'joint3', 'velocity1', 'velocity2', 'velocity3'])
+        # a_data = pd.DataFrame(self.a_list, columns=['torque1', 'torque2'])
+        s_data = pd.DataFrame(self.s_list)
+        a_data = pd.DataFrame(self.a_list)
         xy_data = pd.DataFrame(self.xy_list, columns=['x', 'y'])
         data = pd.concat([s_data, a_data, xy_data], axis=1)
         data.to_excel('RL.xlsx', index=False)
@@ -337,13 +339,13 @@ class eval():
         except:
             print("invalid eval name")
 
-        env.stage = 1
         state, info = env.reset()  # init state
         print(state)
         isdone = False 
         score = 0
         step = 0
         a = [np.array([0, 0])] * 10
+        s = [np.array([0, 0, 0, 0, 0, 0])] * 10
 
         # load trained model
         # trained_actor = torch.load('./saves/actor/' + task_name + '.pt')    
@@ -373,8 +375,9 @@ class eval():
             # print("action: ", action)
 
             # a.append(action)
-            # _a = np.mean(a[-5:], axis = 0)
-            # print(action, _a)
+            # print("nn_output:", action)
+            # action = np.mean(a[-5:], axis = 0)
+            # print("t_cmd:", action)
             state, reward, isdone, truncated, info = env.step(action)
             # state, reward, isdone, truncated, info = env.step(action)
 
@@ -388,7 +391,7 @@ class eval():
             self.r.append(reward)
             self.t.append(step * env.frame_skip / 1000)
             self.s_list.append(state)
-            self.a_list.append(action * env.MAX_TORQUE)
+            self.a_list.append(env.last_action)
             self.xy_list.append([x,y])
 
             score += reward

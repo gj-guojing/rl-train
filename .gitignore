@@ -28,7 +28,7 @@ mjmodel.mjb
 
 # cmd
 cmd.txt
-.xlsx
+src/RL.xlsx
 .png
 .pptx
 src/plot

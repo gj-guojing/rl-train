@@ -15,7 +15,7 @@ from utils.plan import Trajectory
 from utils.registry import *
 from utils.net import Policy
 from utils.model import TIPModel
-from utils.controller import PID
+from utils.controller import PID, pd_controller, clamp
 
 def cmd_test():
     """ 11.21: Tests websocket to communicate with sire and modifies success_callback method.
@@ -283,11 +283,18 @@ def utpr_pd_test():
     plt.ylabel('joint velocity (rad)')
     plt.show()
 
-def test_policy_output():
-    policy = th.jit.load('./saves/traced_actor/121816_tip_new_traced.pt')
-    state = np.array([0]*16)
-    action = policy(th.from_numpy(state.reshape(1,-1))).numpy()[0]
-    print(action)
+def test_policy_output(model_name):
+    policy = th.jit.load('./saves/traced_actor/' + model_name + '.pt')
+    state = np.array([-0.709584,	-0.799892,	-0.310185,	0.0340769,	0.00588668,	-0.0118602, 4.62429,	0.16038,	
+                      -0.709297,	-0.799833,	-0.310175,	0.0153218,	0.00428877,	0.00508506, 4.73388,	0.0206269	])
+    target = policy(th.from_numpy(state.reshape(1,-1))).numpy()[0]
+    torque = clamp(pd_controller(target,
+                                 state[9:11], 
+                                 state[12:14],
+                                 20,
+                                 1), 
+                                 10)
+    print(torque)
     # data = pd.read_csv('./employ/mvbaltap_2024-12-17--13-59-46.txt', delimiter='\t')
     # n = 0
     # for i in range(50):
@@ -299,5 +306,5 @@ def test_policy_output():
     #     print(action * 10, np.array([data['t2_cmd'][i], data['t3_cmd'][i]]))
 
 if __name__ == "__main__":
-    # delete_saves('121923_tip_new')
-    test_policy_output()
+    # delete_saves('122620_tip_new')
+    test_policy_output('122620_tip_new_traced')

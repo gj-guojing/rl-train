@@ -2,6 +2,7 @@ import numpy as np
 from scipy.linalg import solve_discrete_are
 
 def pd_controller(target, pos, vel, kp, kd):
+    # print(target, pos, vel, kp, kd)
     # print(kp * (target - pos) + kd * (0 - vel))
     return kp * (target - pos) + kd * (0 - vel)
 
@@ -163,10 +164,10 @@ class friction:
         return [0 if np.isclose(num, 0, atol=1e-2) else np.sign(num) for num in value]
             
     def cal_friction(self, v, a):
-        _friction = self.frc_coe[:,0] * self.s_sgn(v) + self.frc_coe[:,1] * v + self.frc_coe[:,2] * a
-        # print("v =", v, "a =", a)
-        # print("friction =", _friction)
-        return _friction
+        _friction = np.random.uniform(0.9, 1.1) * self.frc_coe[:,0] * self.s_sgn(v) + \
+                    np.random.uniform(0.9, 1.1) * self.frc_coe[:,1] * v + \
+                    np.random.uniform(0.9, 1.1) * self.frc_coe[:,2] * a
+        return np.random.uniform(0.9, 1.1) * _friction
     
 if __name__ == "__main__":
     mf = friction()

@@ -487,6 +487,7 @@ class OffPolicyAlgorithm(BaseAlgorithm):
             dones,
             infos,
         )
+        # print(replay_buffer.pos)
 
         self._last_obs = new_obs
         # Save the unnormalized observation
