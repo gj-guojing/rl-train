@@ -164,8 +164,10 @@ class friction:
         return [0 if np.isclose(num, 0, atol=1e-2) else np.sign(num) for num in value]
             
     def cal_friction(self, v, a):
-        _friction = self.frc_coe[:,0] * self.s_sgn(v) + self.frc_coe[:,1] * v + self.frc_coe[:,2] * a
-        return _friction
+        _friction = np.random.uniform(0.9, 1.1) * self.frc_coe[:,0] * self.s_sgn(v) + \
+                    np.random.uniform(0.9, 1.1) * self.frc_coe[:,1] * v + \
+                    np.random.uniform(0.9, 1.1) * self.frc_coe[:,2] * a
+        return np.random.uniform(0.9, 1.1) * _friction
     
 if __name__ == "__main__":
     mf = friction()
