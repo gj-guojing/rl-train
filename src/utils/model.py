@@ -2,6 +2,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import fsolve
+from momentum import *
 
 # end_yaw = q1 + q2 + q3
 # init: [q1, q2, q3] = [np.pi / 2, 0 deg, 0 deg], end_yaw = np.pi / 2
@@ -105,14 +106,14 @@ class TIPModel():
         """
         q = q1 + q2 + q3
         # com of link 1
-        xcom1 = self.l1 * np.sin(q1) * 0.5
-        ycom1 = self.l1 * np.cos(q1) * 0.5
+        xcom1 = self.l1 * np.sin(q1) * 0.13666 / 0.2
+        ycom1 = self.l1 * np.cos(q1) * 0.13666 / 0.2
         # com of link 2
-        xcom2 = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) * 0.5
-        ycom2 = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) * 0.5
+        xcom2 = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) * 0.1575 / 0.2
+        ycom2 = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) * 0.1575 / 0.2
         # com of link 3
-        xcom3 = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) + self.l3 * np.sin(q) * 0.5
-        ycom3 = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) + self.l3 * np.cos(q) * 0.5
+        xcom3 = self.l1 * np.sin(q1) + self.l2 * np.sin(q1 + q2) + self.l3 * np.sin(q) * 0.1211 / 0.2
+        ycom3 = self.l1 * np.cos(q1) + self.l2 * np.cos(q1 + q2) + self.l3 * np.cos(q) * 0.1211 / 0.2
         # com of system
         xcom = (self.m1 * xcom1 + self.m2 * xcom2 + self.m3 * xcom3) / self.ms
         ycom = (self.m1 * ycom1 + self.m2 * ycom2 + self.m3 * ycom3) / self.ms
@@ -155,7 +156,7 @@ class TIPModel():
             q3 (double): solution of third joint
             isclose (bool):  whether all solutions are close
         """
-        Q0 = [-0.2, 1, -2]  # init value
+        Q0 = [1, -1, 1]  # init value
         Q = fsolve(self.f, Q0)
         Q = adjust_angle(Q)     # q in [-pi, pi)
         q1, q2, q3 = Q
@@ -259,7 +260,12 @@ def disp_model_video():
         plt.pause(0.001)
 
 if __name__ == "__main__":
-    tip = TIPModel(0.325, 0.2, 0.2, 1.915, 1.469, 1.141)
-    tip.set_target([0.1, 0.5])
+    tip = TIPModel(0.2, 0.2, 0.2, 1.86317, 1.51346, 1.0493)
+    tip.set_target([0.1, 0.4])
     tip.inverse_kinematics(True)
-    print(tip.forward_kinematics(-0.12728417083259205, 0.8919725149487681, -2.1681573403255405))
+    # print(tip.forward_kinematics( 0.5022722,  -1.3681793,   0.64436428))
+    print(tip.forward_kinematics(-0.25470262,  1.03010904,  4.26073379-np.pi*2))
+    print("com:", tip.get_com(-0.25470262,  1.03010904,  4.26073379))
+    m = Momentum()
+    print("dL:", m.cal_dL([-0.25470262,  1.03010904,  4.26073379]))
+    print(4.26073379-np.pi*2)
