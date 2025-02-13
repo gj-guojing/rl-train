@@ -309,14 +309,14 @@ class eval():
         plt.savefig('./figures/' + self.task_name + '.png')
         plt.show()
 
-    def save_xlsx(self):
-        # s_data = pd.DataFrame(self.s_list, columns=['joint1', 'joint2', 'joint3', 'velocity1', 'velocity2', 'velocity3'])
-        # a_data = pd.DataFrame(self.a_list, columns=['torque1', 'torque2'])
-        s_data = pd.DataFrame(self.s_list)
-        a_data = pd.DataFrame(self.a_list)
+    def save_xlsx(self, task_name):
+        s_data = pd.DataFrame(self.s_list, columns=['joint1', 'joint2', 'joint3', 'velocity1', 'velocity2', 'velocity3'])
+        a_data = pd.DataFrame(self.a_list, columns=['torque1', 'torque2'])
+        # s_data = pd.DataFrame(self.s_list)
+        # a_data = pd.DataFrame(self.a_list)
         xy_data = pd.DataFrame(self.xy_list, columns=['x', 'y'])
         data = pd.concat([s_data, a_data, xy_data], axis=1)
-        data.to_excel('RL.xlsx', index=False)
+        data.to_excel('RL_' + task_name + '.xlsx', index=False)
 
     def eval(self):
         """ Evaluates performance of trained model in sire.
@@ -403,7 +403,7 @@ class eval():
             self.plot_two_link()
         else:
             self.plot_paper()
-        self.save_xlsx()
+        self.save_xlsx(task_name)
 
         env.close()
 

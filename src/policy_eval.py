@@ -30,7 +30,7 @@ model.eval()  # 设置为评估模式
 state = np.array([0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
 policys = ['0210_target_point_0.1_0.5_2', '0211_target_point_-0.1_0.5_no', '0210_target_point_0.2_0.4_integral', '0210_target_point_-0.2_0.4_integral', '0212_target_point_0_0.6']
 targets = [[0.1, 0.5], [-0.1, 0.5], [0.2, 0.4], [-0.2, 0.4], [0, 0.6]]
-i = 3
+i = 4
 policy = torch.jit.load('./saves/traced_actor/' + policys[i] + '_traced.pt')
 target = targets[i]
 

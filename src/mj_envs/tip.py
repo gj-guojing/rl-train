@@ -28,7 +28,7 @@ class TipEnv(gym.Env):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # constants
-        self.MAX_TORQUE = 18
+        self.MAX_TORQUE = 10
         self.TOTAL_TIME = 10
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
@@ -74,6 +74,7 @@ class TipEnv(gym.Env):
         self.dt = frame_skip / 1000
         # q difference
         self.q_diff = np.array([0.0, 0.0, 0.0])
+        self.end_diff = np.array([0.0, 0.0])
         # render
         self.render_mode = render_mode
         # init pos generator
@@ -153,10 +154,10 @@ class TipEnv(gym.Env):
             # self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
             #                  np.random.uniform(-0.01, 0.01), 
             #                  np.random.uniform(-0.01, 0.01)]             
-            self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
-                             np.random.uniform(-0.01, 0.01), 
-                             np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [0.15, 0, 0]   
+            # self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
+            #                  np.random.uniform(-0.01, 0.01), 
+            #                  np.random.uniform(-0.01, 0.01)] 
+            self.init_pos = [0, 0, 0]   
             # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
@@ -198,19 +199,32 @@ class TipEnv(gym.Env):
         return obs, {}
     
     def cal_reward(self, obs, action):
-        # _des = [-0.12728417083259205, 0.8919725149487681, -2.1681573403255405]
+        # _des = [0.5022722,  -1.3681793,   0.64436428]  # 0.1_0.5
+        # _des = [-0.5022722,  1.3681793,   -0.64436428] # -0.1_0.5
+        # _des = [ 0.45338654, -0.9510126,  -1.35455597] # 0.2_0.3
+        # _des = [ 0.43002965, -0.88035365, -0.92855591] # 0.2_0.4
+        _des = [ 0.30313721, -0.76180929, -0.46075036] # 0.2_0.5
+        # _des = [ -0.43002965, 0.88035365, 0.92855591] # -0.2_0.4
+        # _des = [ 0.58835449, -1.37855506, -1.34576397] # 0.2_0.2
+        # _des = [-0.25470262,  1.03010904,  4.26073379-np.pi*2]   # 0.2_0.2
+        # _des = [0, 0, 0]
+        end = np.array(self.tip_model.forward_kinematics(*obs[:3])[:2])
+        _des_end = [0.1, 0.5]
         L, dL = self.momentum.get_L_and_dL(obs)
-        _des = [0, 0, 0]
+        print(end, L, dL)
+        # _des = [0, 0, 0]
         threshold = 2
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
+            self.end_diff += np.abs(end - _des_end)
         # print("total q_diff:", self.q_diff)
         dist = "L1"
         if dist == "L1":
-            # r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
-            # r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
-            r_jp = exp_neg_L1(real=[*obs[:2], 5 * obs[2]], des=_des, coef=1)
-            r_jv = exp_neg_L1(real=[*obs[3:5], 10 * obs[5]], des=[0,0,0], coef=0.2)
+            r_end = exp_neg_L1(real=end, des=_des_end, coef=2)
+            r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=2)
+            r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
+            # r_jp = exp_neg_L1(real=[*obs[:2], 5 * obs[2]], des=_des, coef=1)
+            # r_jv = exp_neg_L1(real=[*obs[3:5], 10 * obs[5]], des=[0,0,0], coef=0.2)
             # r_jp = exp_neg_L1(real=[5 * obs[0], *obs[1:3]], des=_des, coef=1)
             # r_jv = exp_neg_L1(real=[10 * obs[3], *obs[4:6],], des=[0,0,0], coef=0.2)
             r_ja = exp_neg_L1(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.04)
@@ -222,10 +236,11 @@ class TipEnv(gym.Env):
         r_smooth = max(1 + neg_quad(real=action, des=self.last_action, coef=0.005), 0)
 
         # integral reward
-        # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0005)
-        r_integral = neg_quad(real=[*self.q_diff[0:2], 3 * self.q_diff[2]], des=[0,0,0], coef=0.0002)
+        r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0002)
+        # r_integral = neg_quad(real=[*self.q_diff[0:2], 3 * self.q_diff[2]], des=[0,0,0], coef=0.0002)
         # r_integral = neg_quad(real=[2 * self.q_diff[0], *self.q_diff[1:3]], des=[0,0,0], coef=0.0002)
         # print(r_integral)    
+        # r_integral = neg_quad(real=self.end_diff, des=[0,0], coef=0.0002)
         # r_integral = 0
 
         # lqr teacher
@@ -233,17 +248,17 @@ class TipEnv(gym.Env):
         # r_lqr = exp_neg_L2(real=action, des=action_lqr, coef=10)
 
         # momentum reward
-        # r_L = exp_neg_L2(real=L, des=0, coef=100)
-        # r_dL = exp_neg_L2(real=dL, des=0, coef=10)
-        # r_momentum = 0.5 * (r_L + r_dL)
+        r_L = exp_neg_L2(real=L, des=0, coef=100)
+        r_dL = exp_neg_L2(real=dL, des=0, coef=10)
+        r_momentum = 0.5 * (r_L + r_dL)
         # print(L, dL)
         # print()
 
-        reward = max(0.4 * r_jp + 0.2 * r_jv + 0.2 * r_torque + 0.2 * r_smooth + r_integral, 0.1)
+        reward = max(0.5 * r_jp + 0.2 * r_jv + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         # reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_smooth + 0.2 * r_momentum + r_integral, 0.1)
 
-        # print(r_jp, r_jv, r_ja, r_torque, r_smooth, r_integral)
+        print(r_end, r_jv, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
 
         if (
@@ -271,10 +286,10 @@ class TipEnv(gym.Env):
             # print(len(self.generator.init_pos))
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
-            # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage <= self.MAX_STAGE:
-                self.recorder.cnt = 0
-                self.stage += 1
+            # # curriculum learning stage change
+            # if self.recorder.cnt >= 10 and self.stage <= self.MAX_STAGE:
+            #     self.recorder.cnt = 0
+            #     self.stage += 1
 
         # del init pos if reach max step
         if self.time_step >= self.max_step:

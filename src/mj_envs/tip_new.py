@@ -87,7 +87,7 @@ class TipNewEnv(TipEnv):
                 # print("xfrc", self.data.xfrc_applied) 
 
                 # multi-step
-                _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), 1)
+                _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), 0)
                 self.multi_mj_step([0, *_action] - _frc, self.frame_skip)
                 # get observation
                 result = self.mj_get_state()

@@ -2,7 +2,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import fsolve
-from momentum import *
+# from momentum import *
 
 # end_yaw = q1 + q2 + q3
 # init: [q1, q2, q3] = [np.pi / 2, 0 deg, 0 deg], end_yaw = np.pi / 2
@@ -156,7 +156,7 @@ class TIPModel():
             q3 (double): solution of third joint
             isclose (bool):  whether all solutions are close
         """
-        Q0 = [1, -1, 1]  # init value
+        Q0 = [0.43002965, -0.88035365, -0.92855591]  # init value
         Q = fsolve(self.f, Q0)
         Q = adjust_angle(Q)     # q in [-pi, pi)
         q1, q2, q3 = Q
@@ -261,7 +261,7 @@ def disp_model_video():
 
 if __name__ == "__main__":
     tip = TIPModel(0.2, 0.2, 0.2, 1.86317, 1.51346, 1.0493)
-    tip.set_target([0.1, 0.4])
+    tip.set_target([0.2, 0.3])
     tip.inverse_kinematics(True)
     # print(tip.forward_kinematics( 0.5022722,  -1.3681793,   0.64436428))
     print(tip.forward_kinematics(-0.25470262,  1.03010904,  4.26073379-np.pi*2))

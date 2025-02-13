@@ -53,7 +53,7 @@ optimizer = optim.Adam(model.parameters(), lr=1e-3)
 loss_fn = nn.MSELoss()
 
 # 训练过程
-num_epochs = 1000  # 假设训练10个epoch
+num_epochs = 500  # 假设训练10个epoch
 for epoch in range(num_epochs):
     model.train()  # 进入训练模式
     
