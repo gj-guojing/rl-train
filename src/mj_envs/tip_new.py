@@ -80,15 +80,15 @@ class TipNewEnv(TipEnv):
         
             if self.sim == "mujoco":
                 # # add external force
-                # self.mj_exfrc(exfrc=-4, t_start=5, t_end=5.1)
+                # self.mj_exfrc(exfrc=-7, t_start=5, t_end=5.1)
                 # self.mj_exfrc(exfrc=-5, t_start=8, t_end=8.1)
                 # self.mj_rdexf(exf_max=3)
                 # print("qfrc", self.data.qfrc_applied)
                 # print("xfrc", self.data.xfrc_applied) 
 
                 # multi-step
-                _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), 0)
-                self.multi_mj_step([0, *_action] - _frc, self.frame_skip)
+                # _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), 0)
+                self.multi_mj_step([0, *_action], self.frame_skip)
                 # get observation
                 result = self.mj_get_state()
                 self._res = result
@@ -109,10 +109,12 @@ class TipNewEnv(TipEnv):
         acc = result[6:9]
         # sensor noise
         if self.is_noise:
-            noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
-            noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
+            # noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
+            # noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)            
+            noise_q = np.random.normal(0, self.noise_scale_q, 3)
+            noise_v = np.random.normal(0, self.noise_scale_v, 3)
             noise = [*noise_q, *noise_v]
-            # print("with noise =", noise)
+            print("with noise =", noise)
             obs += noise
 
         reward = self.cal_reward(obs, _action)
