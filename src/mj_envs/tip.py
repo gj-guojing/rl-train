@@ -94,7 +94,7 @@ class TipEnv(gym.Env):
         self.noise_scale_v = 0.005
         # cur
         self.is_cur = True
-        self.stage = 0 if self.is_cur else 3
+        self.stage = 10 if self.is_cur else 3
         self.MAX_STAGE = 10
         # control type
         self.control_type = ct  # P: position, T: torque
@@ -111,7 +111,7 @@ class TipEnv(gym.Env):
         """
         qpos = self.data.qpos
         qvel = self.data.qvel
-        qacc = self.data.qacc
+        qacc = self.data.qacc  
         qfrc = self.data.actuator_force
         # end = self.tip_model.forward_kinematics(*qpos)
         # print(end)
@@ -154,20 +154,23 @@ class TipEnv(gym.Env):
             # self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
             #                  np.random.uniform(-0.01, 0.01), 
             #                  np.random.uniform(-0.01, 0.01)]             
-            # self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
-            #                  np.random.uniform(-0.01, 0.01), 
-            #                  np.random.uniform(-0.01, 0.01)] 
+            self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
+                             np.random.uniform(-0.01, 0.01), 
+                             np.random.uniform(-0.01, 0.01)] 
             self.init_pos = [0, 0, 0]   
             # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
             # self.filter_length = 2
         if self.stage >= 3:  
-            self.is_noise = True
-            # print("with noise!")
+            self.is_noise = not True
+            self.noise_scale_q = 0.004 * self.stage / self.MAX_STAGE
+            self.noise_scale_v = 0.02 * self.stage / self.MAX_STAGE
+            print("with noise!")
             # self.filter_length = 3
         if self.stage == self.MAX_STAGE + 1:
-            self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
+            self.init_pos = [np.random.uniform(-0.1 * self.stage / self.MAX_STAGE,
+                                                0.1 * self.stage / self.MAX_STAGE), 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
 
@@ -178,7 +181,7 @@ class TipEnv(gym.Env):
             # reset the simulation
             mujoco.mj_resetData(self.model, self.data) 
             self.mj_set_state(self.init_pos)
-            # self.data.qvel[0] = -0.395
+            self.data.qvel[0] = 0.464
             # get initial observation
             obs = self.mj_get_state()[:6]
         elif self.sim == "sire":
@@ -203,15 +206,15 @@ class TipEnv(gym.Env):
         # _des = [-0.5022722,  1.3681793,   -0.64436428] # -0.1_0.5
         # _des = [ 0.45338654, -0.9510126,  -1.35455597] # 0.2_0.3
         # _des = [ 0.43002965, -0.88035365, -0.92855591] # 0.2_0.4
-        _des = [ 0.30313721, -0.76180929, -0.46075036] # 0.2_0.5
+        # _des = [ 0.30313721, -0.76180929, -0.46075036] # 0.2_0.5
         # _des = [ -0.43002965, 0.88035365, 0.92855591] # -0.2_0.4
         # _des = [ 0.58835449, -1.37855506, -1.34576397] # 0.2_0.2
         # _des = [-0.25470262,  1.03010904,  4.26073379-np.pi*2]   # 0.2_0.2
-        # _des = [0, 0, 0]
+        _des = [0, 0, 0]
         end = np.array(self.tip_model.forward_kinematics(*obs[:3])[:2])
         _des_end = [0.1, 0.5]
         L, dL = self.momentum.get_L_and_dL(obs)
-        print(end, L, dL)
+        # print(end, L, dL)
         # _des = [0, 0, 0]
         threshold = 2
         if self.time_step * self.dt > threshold:
@@ -258,7 +261,7 @@ class TipEnv(gym.Env):
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         # reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_smooth + 0.2 * r_momentum + r_integral, 0.1)
 
-        print(r_end, r_jv, r_torque, r_smooth, r_integral)
+        # print(r_end, r_jv, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
 
         if (
@@ -286,10 +289,10 @@ class TipEnv(gym.Env):
             # print(len(self.generator.init_pos))
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
-            # # curriculum learning stage change
-            # if self.recorder.cnt >= 10 and self.stage <= self.MAX_STAGE:
-            #     self.recorder.cnt = 0
-            #     self.stage += 1
+            # curriculum learning stage change
+            if self.recorder.cnt >= 10 and self.stage <= self.MAX_STAGE:
+                self.recorder.cnt = 0
+                self.stage += 1
 
         # del init pos if reach max step
         if self.time_step >= self.max_step:
