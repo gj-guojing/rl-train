@@ -94,8 +94,8 @@ class TipEnv(gym.Env):
         self.noise_scale_v = 0.005
         # cur
         self.is_cur = True
-        self.stage = 10 if self.is_cur else 3
-        self.MAX_STAGE = 10
+        self.stage = 0 if self.is_cur else 3
+        self.MAX_STAGE = 0
         # control type
         self.control_type = ct  # P: position, T: torque
 
@@ -181,7 +181,7 @@ class TipEnv(gym.Env):
             # reset the simulation
             mujoco.mj_resetData(self.model, self.data) 
             self.mj_set_state(self.init_pos)
-            self.data.qvel[0] = 0.464
+            # self.data.qvel[0] = 0.464
             # get initial observation
             obs = self.mj_get_state()[:6]
         elif self.sim == "sire":
@@ -206,15 +206,15 @@ class TipEnv(gym.Env):
         # _des = [-0.5022722,  1.3681793,   -0.64436428] # -0.1_0.5
         # _des = [ 0.45338654, -0.9510126,  -1.35455597] # 0.2_0.3
         # _des = [ 0.43002965, -0.88035365, -0.92855591] # 0.2_0.4
-        # _des = [ 0.30313721, -0.76180929, -0.46075036] # 0.2_0.5
+        _des = [ 0.30313721, -0.76180929, -0.46075036] # 0.2_0.5
         # _des = [ -0.43002965, 0.88035365, 0.92855591] # -0.2_0.4
         # _des = [ 0.58835449, -1.37855506, -1.34576397] # 0.2_0.2
         # _des = [-0.25470262,  1.03010904,  4.26073379-np.pi*2]   # 0.2_0.2
-        _des = [0, 0, 0]
+        # _des = [0, 0, 0]
         end = np.array(self.tip_model.forward_kinematics(*obs[:3])[:2])
         _des_end = [0.1, 0.5]
         L, dL = self.momentum.get_L_and_dL(obs)
-        # print(end, L, dL)
+        print(end, L, dL)
         # _des = [0, 0, 0]
         threshold = 2
         if self.time_step * self.dt > threshold:
@@ -244,7 +244,7 @@ class TipEnv(gym.Env):
         # r_integral = neg_quad(real=[2 * self.q_diff[0], *self.q_diff[1:3]], des=[0,0,0], coef=0.0002)
         # print(r_integral)    
         # r_integral = neg_quad(real=self.end_diff, des=[0,0], coef=0.0002)
-        # r_integral = 0
+        r_integral = 0
 
         # lqr teacher
         # action_lqr = utpr_lqr(obs)
@@ -257,11 +257,11 @@ class TipEnv(gym.Env):
         # print(L, dL)
         # print()
 
-        reward = max(0.5 * r_jp + 0.2 * r_jv + 0.2 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        reward = max(0.5 * r_jp + 0.2 * r_jv + 0.1 * r_momentum + 0.1 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         # reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_smooth + 0.2 * r_momentum + r_integral, 0.1)
 
-        # print(r_end, r_jv, r_torque, r_smooth, r_integral)
+        print(r_end, r_jv, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
 
         if (
@@ -289,10 +289,10 @@ class TipEnv(gym.Env):
             # print(len(self.generator.init_pos))
             self.recorder.record(self.time_step, self.epi_reward, self.TOTAL_TIME / self.dt)
 
-            # curriculum learning stage change
-            if self.recorder.cnt >= 10 and self.stage <= self.MAX_STAGE:
-                self.recorder.cnt = 0
-                self.stage += 1
+            # # curriculum learning stage change
+            # if self.recorder.cnt >= 10 and self.stage <= self.MAX_STAGE:
+            #     self.recorder.cnt = 0
+            #     self.stage += 1
 
         # del init pos if reach max step
         if self.time_step >= self.max_step:

@@ -175,7 +175,7 @@ class TipNewEnv(TipEnv):
     def multi_sire_step_t_control(self, _action):
         # # print(target, self._res[1:3])
         for i in range(self.frame_skip):
-            _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), np.random.uniform(0, 2))
+            _frc = clamp(self.mf.cal_f23riction(v=self._res[3:6], a=self._res[6:9]), np.random.uniform(0, 2))
             # _trq_frc = [0, *_action] - _frc 
 
             # random trq
