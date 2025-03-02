@@ -21,7 +21,7 @@ def main(args):
         # load a trained model
         if args.load:
             # try:
-            load_path = './saves/model/' + args.load + '.zip'
+            load_path = './saves/model/' + args.load
             model = _algo.load(load_path, env)
             # except:
                 # print("invalid load name")
@@ -60,7 +60,7 @@ if __name__ == '__main__':
     parser.add_argument('--window_size', type=int, default=10, help='window size for the rollout logging')
     parser.add_argument('--log_interval', type=int, default=4, help='interval of logging information')
     parser.add_argument('--init', nargs='+', type=int, default=None, help='initial position of each joint')
-    parser.add_argument('--target', nargs='+', type=int, default=[0, 0.725], help='target position of each joint')
+    parser.add_argument('--target', nargs='+', type=int, default=[0, 0.6], help='target position of each joint')
     parser.add_argument('--sim', type=str, default='sire', help='simulation platform')
     parser.add_argument('--ct', type=str, default='T', help='control type')
     args = parser.parse_args()

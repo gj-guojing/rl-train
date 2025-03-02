@@ -2,7 +2,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import fsolve
-# from momentum import *
 
 # end_yaw = q1 + q2 + q3
 # init: [q1, q2, q3] = [np.pi / 2, 0 deg, 0 deg], end_yaw = np.pi / 2
@@ -156,14 +155,17 @@ class TIPModel():
             q3 (double): solution of third joint
             isclose (bool):  whether all solutions are close
         """
-        Q0 = [0.43002965, -0.88035365, -0.92855591]  # init value
+        Q0 = [0.044666205136869204 , 0.06438558925162495 , -0.8212340161520129]  # init value
         Q = fsolve(self.f, Q0)
         Q = adjust_angle(Q)     # q in [-pi, pi)
         q1, q2, q3 = Q
         isclose = np.allclose(self.f(Q), [0, 0, 0])
         # display all information
+        for i in range(3):
+            if Q[i] >= np.pi:
+                Q[i] -= 2 * np.pi
         if _isdisp:
-            print('solution: ', Q)
+            print('solution: ', Q[0], ',', Q[1], ',', Q[2])
             print('result: ', [self.forward_kinematics(q1, q2, q3)[0],
                                self.forward_kinematics(q1, q2, q3)[1],
                                self.get_com(q1, q2, q3)[0]])
@@ -260,12 +262,16 @@ def disp_model_video():
         plt.pause(0.001)
 
 if __name__ == "__main__":
+
+    from momentum import *  
+
     tip = TIPModel(0.2, 0.2, 0.2, 1.86317, 1.51346, 1.0493)
-    tip.set_target([0.2, 0.3])
-    tip.inverse_kinematics(True)
+    tip.set_target([0.15, 0.5])
+    q1, q2, q3, _ = tip.inverse_kinematics(True)
     # print(tip.forward_kinematics( 0.5022722,  -1.3681793,   0.64436428))
-    print(tip.forward_kinematics(-0.25470262,  1.03010904,  4.26073379-np.pi*2))
-    print("com:", tip.get_com(-0.25470262,  1.03010904,  4.26073379))
+    print(tip.forward_kinematics(q1, q2, q3))
+    print("com:", tip.get_com(q1, q2, q3))
     m = Momentum()
-    print("dL:", m.cal_dL([-0.25470262,  1.03010904,  4.26073379]))
-    print(4.26073379-np.pi*2)
+    print("dL:", m.cal_dL([q1, q2, q3]))
+
+    print(4.28099142 - 2 * np.pi)

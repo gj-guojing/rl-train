@@ -28,7 +28,7 @@ class TipEnv(gym.Env):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
         # constants
-        self.MAX_TORQUE = 10
+        self.MAX_TORQUE = 18
         self.TOTAL_TIME = 10
         self.WEIGHT = np.array([0, 0, 0.4, 0.2, 0.2, 0.1, 0.1])
         # tip model
@@ -94,8 +94,8 @@ class TipEnv(gym.Env):
         # cur 
         self.is_cur = True
         # self.stage = 0 if self.is_cur else 3
-        self.stage = 0
-        self.MAX_STAGE = 5
+        self.stage = 10
+        self.MAX_STAGE = 10
         # control type
         self.control_type = ct  # P: position, T: torque
         print("successfully make!")
@@ -158,12 +158,13 @@ class TipEnv(gym.Env):
         self.init_pos = [np.random.choice([-0.1, 0.1]) * self.stage / self.MAX_STAGE, 
                             np.random.uniform(-0.01, 0.01), 
                             np.random.uniform(-0.01, 0.01)] 
-            # self.init_pos = [0.15, 0, 0]  
+        self.init_pos = [0.1, 0, 0]  
         # if self.stage >= 2:
         self.reset_flag = 2
         # if self.stage >= 3:  
-        self.is_noise = True
-        print("with noise!")
+        self.noise_scale_q = 0.002 * self.stage / self.MAX_STAGE
+        self.noise_scale_v = 0.001 * self.stage / self.MAX_STAGE
+        print("with noise scale:", self.noise_scale_q, self.noise_scale_v)
         # if self.stage == self.MAX_STAGE + 1:
         #     self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
         #                      np.random.uniform(-0.01, 0.01), 
@@ -181,7 +182,7 @@ class TipEnv(gym.Env):
             obs = self.mj_get_state()[:6]
         elif self.sim == "sire":
             _rc = 0.05 * self.stage / self.MAX_STAGE
-            print('with dynamics random:', _rc)
+            # print('with dynamics random:', _rc)
             obs = np.array(self.rws.sendCmd(self.cmd_func(step=0, 
                                                           reset=self.reset_flag, 
                                                           position=self.init_pos, 
@@ -224,7 +225,7 @@ class TipEnv(gym.Env):
 
         # integral reward
         # r_integral = neg_quad(real=self.q_diff, des=[0,0,0], coef=0.0005)
-        r_integral = neg_quad(real=[*2 * self.q_diff[0:2], 2 * self.q_diff[2]], des=[0,0,0], coef=0.003)
+        r_integral = neg_quad(real=[*2 * self.q_diff[0:2], 2 * self.q_diff[2]], des=[0,0,0], coef=0.0005)
         # r_integral = neg_quad(real=[2 * self.q_diff[0], *self.q_diff[1:3]], des=[0,0,0], coef=0.0002)
         # print(r_integral)    
         # r_integral = 0

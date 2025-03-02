@@ -297,9 +297,11 @@ class eval():
         plt.subplot(144)
         plt.plot(t, xy_list[:,0], linewidth=2)
         plt.plot(t, xy_list[:,1], linewidth=2)
+        plt.plot(t, self.traj_x, linewidth=2)
+        plt.plot(t, self.traj_y, linewidth=2)
         plt.axhline(y=0, c='g', ls='--')  
-        plt.axhline(y=0.725, c='r', ls='--')
-        plt.legend(['end_x', 'end_y'])
+        plt.axhline(y=0.6, c='r', ls='--')
+        # plt.legend(['end_x', 'end_y'])
         plt.ylim([-0.2, 0.8])
         plt.xlabel('time (s)')
         plt.ylabel('end position (m)')
@@ -315,8 +317,13 @@ class eval():
         # s_data = pd.DataFrame(self.s_list)
         # a_data = pd.DataFrame(self.a_list)
         xy_data = pd.DataFrame(self.xy_list, columns=['x', 'y'])
-        data = pd.concat([s_data, a_data, xy_data], axis=1)
-        data.to_excel('RL_' + task_name + '.xlsx', index=False)
+        # data = pd.concat([s_data, a_data, xy_data], axis=1)
+        # data.to_excel('RL_' + task_name + '.xlsx', index=False)
+        traj_x = pd.DataFrame(self.traj_x, columns=['traj_x'])
+        traj_y = pd.DataFrame(self.traj_y, columns=['traj_y'])
+        data = pd.concat([s_data, a_data, xy_data, traj_x, traj_y], axis=1)
+        data.to_excel('RL_traj.xlsx', index=False)
+        print('RL_' + task_name + '.xlsx save!')
 
     def eval(self):
         """ Evaluates performance of trained model in sire.
@@ -352,6 +359,9 @@ class eval():
         # policy = Policy(trained_actor, env.observation_space_dim, net_dim)
         policy2 = th.jit.load('./saves/traced_actor/111018_tip_traced.pt')
 
+        self.traj_x = []
+        self.traj_y = []
+
         while not isdone:
             # if step % 20 == 1:
             #     print(step)
@@ -363,11 +373,77 @@ class eval():
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)
-            if step < 11 / self.dt:
-                action = policy1(th.from_numpy(state.reshape(1,-1))).numpy()[0]
-            else:
-                action = policy2(th.from_numpy(state.reshape(1,-1))).numpy()[0]
+            # if step < 11 / self.dt:
+            #     action = policy1(th.from_numpy(state.reshape(1,-1))).numpy()[0]
+            # else:
+            #     action = policy2(th.from_numpy(state.reshape(1,-1))).numpy()[0]
 
+            # # trajectory
+            if 0 <= step * self.dt and step * self.dt < 2:
+                action = np.array([0,0])
+                self.traj_x.append(0)
+                self.traj_y.append(0.6)
+            if 2 <= step * self.dt and step * self.dt < 4:
+                p = th.jit.load('./saves/traced_actor/0224_target_point_0.1_0.5_integral_2_traced.pt')
+                action = p(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(0.1)
+                self.traj_y.append(0.5)
+            elif 4 <= step * self.dt and step * self.dt < 6:
+                p = th.jit.load('./saves/traced_actor/traj_0.15_0.5_traced.pt')
+                action = p(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(0.15)
+                self.traj_y.append(0.5)
+            elif 6 <= step * self.dt and step * self.dt < 8:
+                p = th.jit.load('./saves/traced_actor/traj_0.1_0.55_traced.pt')
+                action = p(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(0.1)
+                self.traj_y.append(0.55)
+            elif 8 <= step * self.dt and step * self.dt < 10:
+                p = th.jit.load('./saves/traced_actor/0.05_0.5_3_traced.pt')
+                action = p(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(0.05)
+                self.traj_y.append(0.5)
+            elif 10 <= step * self.dt and step * self.dt < 12:
+                p = th.jit.load('./saves/traced_actor/0.1_0.45_integral4_traced.pt')
+                action = p(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(0.1)
+                self.traj_y.append(0.45)
+            elif 12 <= step * self.dt and step * self.dt < 14:
+                p = th.jit.load('./saves/traced_actor/task1_0.1_2_traced.pt')
+                action = p(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(0)
+                self.traj_y.append(0.6)
+            elif 14 <= step * self.dt and step * self.dt < 16:
+                p = th.jit.load('./saves/traced_actor/0224_target_point_0.1_0.5_integral_2_traced.pt')
+                action = -p(th.from_numpy(-state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(-0.1)
+                self.traj_y.append(0.5)
+            elif 16 <= step * self.dt and step * self.dt < 18:
+                p = th.jit.load('./saves/traced_actor/0.15_0.5_5_traced.pt')
+                action = -p(th.from_numpy(-state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(-0.15)
+                self.traj_y.append(0.5)
+            elif 18 <= step * self.dt and step * self.dt < 20:
+                p = th.jit.load('./saves/traced_actor/0.1_0.55_3_traced.pt')
+                action = -p(th.from_numpy(-state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(-0.1)
+                self.traj_y.append(0.55)
+            elif 20 <= step * self.dt and step * self.dt < 22:
+                p = th.jit.load('./saves/traced_actor/0.05_0.5_3_traced.pt')
+                action = -p(th.from_numpy(-state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(-0.05)
+                self.traj_y.append(0.5)
+            elif 22 <= step * self.dt and step * self.dt < 24:
+                p = th.jit.load('./saves/traced_actor/0.1_0.45_integral4_traced.pt')
+                action = -p(th.from_numpy(-state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(-0.1)
+                self.traj_y.append(0.45)
+            elif 24 <= step * self.dt and step * self.dt <= 26:
+                p = th.jit.load('./saves/traced_actor/task1_0.1_2_traced.pt')
+                action = p(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
+                self.traj_x.append(0)
+                self.traj_y.append(0.6)
+        
             # action = policy1(th.from_numpy(state.reshape(1,-1))).detach().numpy()[0]
 
             # print(step)
@@ -379,6 +455,7 @@ class eval():
             # action = np.mean(a[-5:], axis = 0)
             # print("t_cmd:", action)
             state, reward, isdone, truncated, info = env.step(action)
+
             # state, reward, isdone, truncated, info = env.step(action)
 
             # print('\nstep: ', step)
@@ -390,7 +467,8 @@ class eval():
             # print(x,y,*state[:3])
             self.r.append(reward)
             self.t.append(step * env.frame_skip / 1000)
-            self.s_list.append(state)
+            # self.s_list.append(state)
+            self.s_list.append([*state[:3], *state[3:] * 10])
             self.a_list.append(env.last_action)
             self.xy_list.append([x,y])
 

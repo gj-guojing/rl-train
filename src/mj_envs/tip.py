@@ -157,7 +157,8 @@ class TipEnv(gym.Env):
             self.init_pos = [np.random.choice([-1, 1]) * 0.01 * self.stage, 
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
-            self.init_pos = [0, 0, 0]   
+            # self.init_pos = [ -0.2811797611877947 , 0.9913703108581091 , -1.3846676410358945]
+            self.init_pos = [0.0, 0, 0]
             # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
@@ -202,30 +203,43 @@ class TipEnv(gym.Env):
         return obs, {}
     
     def cal_reward(self, obs, action):
-        # _des = [0.5022722,  -1.3681793,   0.64436428]  # 0.1_0.5
-        # _des = [-0.5022722,  1.3681793,   -0.64436428] # -0.1_0.5
+        # _des = [ 0.5022722,  -1.3681793,   0.64436428] # 0.1_0.5
+        # _des = [ -0.10735856442057065 , 0.5313432023222141 , -1.358385383303044] # 0.1_0.5   ******************
+        # _des = [ 0.19763697206874975 , -0.29238360418927445 , -0.9245656901688964] # 0.15_0.5   ******************
+        # _des = [ 0.044666205164922, 0.06438558917748682, -0.8212340160972101] # 0.1_0.55   ******************
+        # _des = [ -0.2811797611877947 , 0.9913703108581091 , -1.3846676410358945] # 0.05_0.5   ******************
+        _des = [ -0.19449629954644848 , 0.8169628840863267 , -1.7193043621436175] # 0.1_0.45   ******************
+
+        # _des = [ 0.63218565, -2.002193887179586, 1.25877932]  # 0.1_0.4
+        # _des = [ -0.2547026243814422 , 1.0301090404249298 , -2.0224515161675978]  # 0.1_0.4 
         # _des = [ 0.45338654, -0.9510126,  -1.35455597] # 0.2_0.3
         # _des = [ 0.43002965, -0.88035365, -0.92855591] # 0.2_0.4
-        _des = [ 0.30313721, -0.76180929, -0.46075036] # 0.2_0.5
+        # _des = [ 0.30313721, -0.76180929, -0.46075036] # 0.2_0.5
+        # _des = [-0.5022722,  1.3681793,   -0.64436428] # -0.1_0.5
         # _des = [ -0.43002965, 0.88035365, 0.92855591] # -0.2_0.4
         # _des = [ 0.58835449, -1.37855506, -1.34576397] # 0.2_0.2
-        # _des = [-0.25470262,  1.03010904,  4.26073379-np.pi*2]   # 0.2_0.2
+        # _des = [-0.25470262,  1.03010904,  4.26073379-np.pi*2]  # 0.2_0.2
         # _des = [0, 0, 0]
         end = np.array(self.tip_model.forward_kinematics(*obs[:3])[:2])
-        _des_end = [0.1, 0.5]
+        _des_end = [0.1, 0.45]
         L, dL = self.momentum.get_L_and_dL(obs)
         print(end, L, dL)
         # _des = [0, 0, 0]
-        threshold = 2
+        threshold = 1.5
         if self.time_step * self.dt > threshold:
             self.q_diff += np.abs(obs[:3] - _des)
-            self.end_diff += np.abs(end - _des_end)
+            # self.end_diff += np.abs(end - _des_end)
         # print("total q_diff:", self.q_diff)
         dist = "L1"
         if dist == "L1":
-            r_end = exp_neg_L1(real=end, des=_des_end, coef=2)
-            r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=2)
-            r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
+            if self.time_step * self.dt > threshold:
+                r_end = exp_neg_L1(real=end, des=_des_end, coef=20)
+                r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=4)
+                r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
+            else:
+                r_end = exp_neg_L1(real=end, des=_des_end, coef=5)
+                r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
+                r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
             # r_jp = exp_neg_L1(real=[*obs[:2], 5 * obs[2]], des=_des, coef=1)
             # r_jv = exp_neg_L1(real=[*obs[3:5], 10 * obs[5]], des=[0,0,0], coef=0.2)
             # r_jp = exp_neg_L1(real=[5 * obs[0], *obs[1:3]], des=_des, coef=1)
@@ -257,11 +271,11 @@ class TipEnv(gym.Env):
         # print(L, dL)
         # print()
 
-        reward = max(0.5 * r_jp + 0.2 * r_jv + 0.1 * r_momentum + 0.1 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
+        reward = max(0.3 * r_jp + 0.3 * r_end + 0.2 * r_jv + 0 * r_momentum + 0.1 * r_torque + 0.1 * r_smooth + r_integral, 0.1)
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         # reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_smooth + 0.2 * r_momentum + r_integral, 0.1)
 
-        print(r_end, r_jv, r_torque, r_smooth, r_integral)
+        print(r_jp, r_end, r_jv, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
 
         if (

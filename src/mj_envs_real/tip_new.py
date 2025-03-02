@@ -1,5 +1,5 @@
 #import
-from mj_envs.tip import *
+from mj_envs_real.tip import *
 
 class TipNewEnv(TipEnv):
     def __init__(self):
@@ -18,6 +18,7 @@ class TipNewEnv(TipEnv):
 
         self.TOTAL_TIME = 10
         self.filter_length = 1
+        print("This is code only for sim-to-real!")
 
     def make(self, frame_skip=25, render_mode=False, sim=None, ct='T'):
         super().make(frame_skip, render_mode, sim, ct)
@@ -52,6 +53,9 @@ class TipNewEnv(TipEnv):
         self._res = np.array([0] * 9)
         self.action_buffer = [np.array([0, 0])] * 20
         self.state_buffer = [np.array([0, 0, 0, 0, 0, 0])] * 20
+
+        self.random_torque = 0.5 * self.stage / self.MAX_STAGE
+        print('with random torque:', self.random_torque)
         # print(obs)
         return obs, {}
     
@@ -67,9 +71,9 @@ class TipNewEnv(TipEnv):
         if dist == "L1":
             # r_jp = exp_neg_L1(real=obs[:3], des=_des, coef=1)
             # r_jv = exp_neg_L1(real=obs[-3:], des=[0,0,0], coef=0.2)
-            r_jp = exp_neg_L1(real=[*obs[:2], 5 * obs[2]], des=_des, coef=1)
+            r_jp = exp_neg_L1(real=[*obs[:2], 1 * obs[2]], des=_des, coef=2)
             # r_jv = exp_neg_L1(real=[*obs[3:5], 10 * obs[5]], des=[0,0,0], coef=0.2)
-            r_jv = exp_neg_L1(real=[*obs[3:5], 5 * obs[5]], des=[0,0,0], coef=0.2)  # norm
+            r_jv = exp_neg_L1(real=[*obs[3:5], 1 * obs[5]], des=[0,0,0], coef=0.2)  # norm
             # r_jp = exp_neg_L1(real=[5 * obs[0], *obs[1:3]], des=_des, coef=1)
             # r_jv = exp_neg_L1(real=[10 * obs[3], *obs[4:6],], des=[0,0,0], coef=0.2)
             r_ja = exp_neg_L1(real=obs[-3:] / self.dt, des=self.last_obs[-3:] / self.dt, coef=0.04)
@@ -167,8 +171,8 @@ class TipNewEnv(TipEnv):
         if self.is_noise:
             noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
             noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
-            noise = np.array([*noise_q, *noise_v]) * self.stage / self.MAX_STAGE
-            print("with noise =", noise)
+            noise = np.array([*noise_q, *noise_v]) 
+            print("with noise:", noise)
             obs += noise
 
         reward = self.cal_reward(obs, _action)
@@ -252,15 +256,15 @@ class TipNewEnv(TipEnv):
     
     def single_sire_step_t_control(self, _action):
         _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), 2)
-        _n = 0.5 * self.stage / self.MAX_STAGE
-        print('with random torque:', _n)
+        _n = self.random_torque
+        print("with rd force:", _n)
         _trq_frc = [0, *_action] + np.array([np.random.uniform(-_n, _n),
                                              np.random.uniform(-_n, _n),
                                              np.random.uniform(-_n, _n)])
         # print([0, *_action], _trq_frc)
         # _trq_frc = [0, *_action]
         _delay = np.random.uniform(0, 10 * self.stage / self.MAX_STAGE)
-        # print(_delay)
+        print("with delay:", _delay)
         self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
                                                 step=self.frame_skip,
                                             #   delay=_delay), 
