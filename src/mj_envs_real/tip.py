@@ -158,12 +158,12 @@ class TipEnv(gym.Env):
         self.init_pos = [np.random.choice([-0.1, 0.1]) * self.stage / self.MAX_STAGE, 
                             np.random.uniform(-0.01, 0.01), 
                             np.random.uniform(-0.01, 0.01)] 
-        self.init_pos = [0.1, 0, 0]  
+        self.init_pos = [-0.05, 0, 0]  
         # if self.stage >= 2:
         self.reset_flag = 2
         # if self.stage >= 3:  
         self.noise_scale_q = 0.002 * self.stage / self.MAX_STAGE
-        self.noise_scale_v = 0.001 * self.stage / self.MAX_STAGE
+        self.noise_scale_v = 0.01 * self.stage / self.MAX_STAGE
         print("with noise scale:", self.noise_scale_q, self.noise_scale_v)
         # if self.stage == self.MAX_STAGE + 1:
         #     self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 

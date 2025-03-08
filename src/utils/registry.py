@@ -1,7 +1,7 @@
 # import
 from envs import *
-from mj_envs import *  # sim
-# from mj_envs_real import *  # sim-to-real
+# from mj_envs import *  # sim
+from mj_envs_real import *  # sim-to-real
 from datetime import datetime
 import json
 # from utils.log import *

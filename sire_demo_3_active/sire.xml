@@ -10,7 +10,7 @@
 					<Marker name="general_motion_0_j" active="true" pe="{0,0,0,-0,0,-0}"/>
 				</MarkerPoolElement>
 				<GeometryPoolElement __prop_name__="geometry_pool">
-					<BoxGeometry id="0" part_id="0" is_dynamic="false" side="{1, 0.1, 1}" pm="{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}"/>
+					<BoxGeometry id="0" part_id="0" is_dynamic="false" side="{1, 0.01, 1}" pm="{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}"/>
 				</GeometryPoolElement>
 			</Part>
 			<Part name="part_1" active="true" pe="{0,0.13666,0,0.785398163397448,0,0.785398163397448}" vel="{0,0,0,0,0,0}" acc="{0,0,0,0,0,0}" inertia="{1.86317,0,0,0,0,0,0.012742895,0,0,0}">
@@ -214,7 +214,7 @@
 		<WebInterface name="sire_program_websock_interface">
 			<Socket __prop_name__="socket" connect_type="WEB" port="5868"/>
 		</WebInterface>
-		<SireHttpInterface name="http_interface" document_root="D:\code\build" port="8001"/>
+		<SireHttpInterface name="http_interface" document_root="/home/fyf/code/build" port="8001"/>
 	</InterfacePoolObject>
 	<SireMiddleware __prop_name__="middleware">
 		<SimulationLoop __prop_name__="simulator" dt="0.001" global_variable_pool="{impact_threshold_insert:50000,impact_threshold_remove:10000,shrink_dt:0.0000001}">
