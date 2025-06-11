@@ -95,7 +95,7 @@ class TipEnv(gym.Env):
         # cur
         self.is_cur = True
         self.stage = 0 if self.is_cur else 3
-        self.MAX_STAGE = 0
+        self.MAX_STAGE = 10
         # control type
         self.control_type = ct  # P: position, T: torque
 
@@ -158,7 +158,7 @@ class TipEnv(gym.Env):
                              np.random.uniform(-0.01, 0.01), 
                              np.random.uniform(-0.01, 0.01)] 
             # self.init_pos = [ -0.2811797611877947 , 0.9913703108581091 , -1.3846676410358945]
-            self.init_pos = [0.0, 0, 0]
+            self.init_pos = [0.1, 0, 0]
             # self.filter_length = 10  
         if self.stage >= 2:
             self.reset_flag = 2
@@ -223,7 +223,7 @@ class TipEnv(gym.Env):
         end = np.array(self.tip_model.forward_kinematics(*obs[:3])[:2])
         _des_end = [0.1, 0.45]
         L, dL = self.momentum.get_L_and_dL(obs)
-        print(end, L, dL)
+        # print(end, L, dL)
         # _des = [0, 0, 0]
         threshold = 1.5
         if self.time_step * self.dt > threshold:
@@ -275,7 +275,7 @@ class TipEnv(gym.Env):
         # reward = max(0.4 * r_jp + 0.1 * r_jv + 0.1 * r_ja + 0.2 * r_torque + 0.1 * r_smooth + 0.1 * r_momentum + r_integral, 0.2)
         # reward = max(0.4 * r_jp + 0.2 * r_torque + 0.2 * r_smooth + 0.2 * r_momentum + r_integral, 0.1)
 
-        print(r_jp, r_end, r_jv, r_torque, r_smooth, r_integral)
+        # print(r_jp, r_end, r_jv, r_torque, r_smooth, r_integral)
         # print("lqr: ", r_lqr, "rl: ", r_rl, "r: ", reward)
 
         if (

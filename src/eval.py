@@ -413,6 +413,7 @@ class eval():
         except:
             print("invalid eval name")
 
+        print(env)
         state, info = env.reset()  # init state
         print(state)
         isdone = False 
@@ -428,6 +429,7 @@ class eval():
 
         self.traj_x = []
         self.traj_y = []
+        time.sleep(2)
 
         while not isdone:
             # if step % 20 == 1:
@@ -436,7 +438,7 @@ class eval():
             step += 1
             # if step == 2:
                 # time.sleep(5)
-            time.sleep(self.dt * 2)
+            time.sleep(self.dt / 2)
             # action = policy.state_to_action(state)  # actor net forward propagation
             
             # policy: tensor(1, 14) -> tensor(1, 2)

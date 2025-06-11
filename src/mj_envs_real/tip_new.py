@@ -11,12 +11,12 @@ class TipNewEnv(TipEnv):
         self.xml_path = "./mj_envs/model/tip_ms.xml"
         self.mf = friction()
         # dims and spaces
-        self.action_space_dim = 2
+        self.action_space_dim = 1
         self.observation_space_dim = 6
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
 
-        self.TOTAL_TIME = 10
+        self.TOTAL_TIME = 20
         self.filter_length = 1
         print("This is code only for sim-to-real!")
 
@@ -55,7 +55,9 @@ class TipNewEnv(TipEnv):
         self.state_buffer = [np.array([0, 0, 0, 0, 0, 0])] * 20
 
         self.random_torque = 0.5 * self.stage / self.MAX_STAGE
+        self.delay = 10 * self.stage / self.MAX_STAGE
         print('with random torque:', self.random_torque)
+        print("with delay:", self.delay)
         # print(obs)
         return obs, {}
     
@@ -172,7 +174,7 @@ class TipNewEnv(TipEnv):
             noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
             noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
             noise = np.array([*noise_q, *noise_v]) 
-            print("with noise:", noise)
+            # print("with noise:", noise)
             obs += noise
 
         reward = self.cal_reward(obs, _action)
@@ -200,6 +202,7 @@ class TipNewEnv(TipEnv):
     def multi_sire_step_p_control(self, target):
         # print(target, self._res[1:3])
         for i in range(self.frame_skip):
+            # pd controller
             _action = clamp(pd_controller(target,
                                           self._res[1:3], 
                                           self._res[4:6], 
@@ -257,14 +260,19 @@ class TipNewEnv(TipEnv):
     def single_sire_step_t_control(self, _action):
         _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), 2)
         _n = self.random_torque
-        print("with rd force:", _n)
-        _trq_frc = [0, *_action] + np.array([np.random.uniform(-_n, _n),
-                                             np.random.uniform(-_n, _n),
-                                             np.random.uniform(-_n, _n)])
-        # print([0, *_action], _trq_frc)
-        # _trq_frc = [0, *_action]
-        _delay = np.random.uniform(0, 10 * self.stage / self.MAX_STAGE)
-        print("with delay:", _delay)
+        # print("with rd force:", _n)
+        _all_torque = [0, *_action]
+        # _all_torque = [_action[0], 0, _action[1]]
+        # _all_torque = [*_action, 0]
+        # _all_torque = [0, 0, *_action]
+        # print(_all_torque)
+        _trq_frc = _all_torque + np.array([np.random.uniform(-_n, _n),
+                                           np.random.uniform(-_n, _n),
+                                           np.random.uniform(-_n, _n)])
+        
+        # print(_trq_frc)
+        _delay = np.random.uniform(0, self.delay)
+        # print("with delay:", _delay)
         self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
                                                 step=self.frame_skip,
                                             #   delay=_delay), 

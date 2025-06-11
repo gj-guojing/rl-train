@@ -10,6 +10,12 @@ def exp_neg_L1(real, des, coef):
 def neg_quad(real, des, coef):
     return - coef * np.sum((np.array(real) - np.array(des))**2)
 
+def full_action(passive_index, action):
+    if passive_index == 0:
+        return [0, *action]
+    if passive_index == 1:
+        return [action[0], 0, action[1]]
+
 if __name__ == "__main__":
 
     L2, L1, ii = [], [], []

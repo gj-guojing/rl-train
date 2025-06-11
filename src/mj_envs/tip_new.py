@@ -200,8 +200,8 @@ class TipNewEnv(TipEnv):
         _frc = clamp(self.mf.cal_friction(v=self._res[3:6], a=self._res[6:9]), np.random.uniform(0, 1))
         _trq_frc = [0, *_action]
         # _trq_frc = [0, *_action]
-        _delay = np.random.uniform(0, 5)
-        # _delay = 0
+        # _delay = np.random.uniform(0, 5)
+        _delay = 0
         # print(_delay)
         self._res = np.array(self.rws.sendCmd(self.cmd_func(action=_trq_frc, 
                                                 step=self.frame_skip,

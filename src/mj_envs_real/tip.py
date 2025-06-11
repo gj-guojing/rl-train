@@ -23,7 +23,7 @@ class TipEnv(gym.Env):
         self.epi = 0
         self.recorder = Recorder()
         # dims and spaces
-        self.action_space_dim = 2
+        self.action_space_dim = 1
         self.observation_space_dim = 6
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(self.action_space_dim, ), dtype=np.float32)
         self.observation_space = gym.spaces.Box(low=-np.inf, high=np.inf, shape=(self.observation_space_dim, ), dtype=np.float32)
@@ -155,15 +155,18 @@ class TipEnv(gym.Env):
             # self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
             #                  np.random.uniform(-0.01, 0.01), 
             #                  np.random.uniform(-0.01, 0.01)]             
+        # self.init_pos = [np.random.choice([-0.1, 0.1]) * self.stage / self.MAX_STAGE, 
+        #                  np.random.uniform(-0.01, 0.01), 
+        #                  np.random.uniform(-0.01, 0.01)] 
         self.init_pos = [np.random.choice([-0.1, 0.1]) * self.stage / self.MAX_STAGE, 
                             np.random.uniform(-0.01, 0.01), 
                             np.random.uniform(-0.01, 0.01)] 
-        self.init_pos = [-0.05, 0, 0]  
+        self.init_pos = [0.1, 0, 0]  
         # if self.stage >= 2:
         self.reset_flag = 2
         # if self.stage >= 3:  
-        self.noise_scale_q = 0.002 * self.stage / self.MAX_STAGE
-        self.noise_scale_v = 0.01 * self.stage / self.MAX_STAGE
+        self.noise_scale_q = 0.001 * self.stage / self.MAX_STAGE
+        self.noise_scale_v = 0.005 * self.stage / self.MAX_STAGE
         print("with noise scale:", self.noise_scale_q, self.noise_scale_v)
         # if self.stage == self.MAX_STAGE + 1:
         #     self.init_pos = [np.random.uniform(-0.01 * self.stage, 0.01 * self.stage), 
@@ -181,7 +184,8 @@ class TipEnv(gym.Env):
             # get initial observation
             obs = self.mj_get_state()[:6]
         elif self.sim == "sire":
-            _rc = 0.05 * self.stage / self.MAX_STAGE
+            # _rc = 0.05 * self.stage / self.MAX_STAGE
+            _rc = 0.0 * self.stage / self.MAX_STAGE
             # print('with dynamics random:', _rc)
             obs = np.array(self.rws.sendCmd(self.cmd_func(step=0, 
                                                           reset=self.reset_flag, 
@@ -324,7 +328,7 @@ class TipEnv(gym.Env):
             noise_q = np.random.uniform(-self.noise_scale_q, self.noise_scale_q, 3)
             noise_v = np.random.uniform(-self.noise_scale_v, self.noise_scale_v, 3)
             noise = [*noise_q, *noise_v]
-            print("add noise =", noise)
+            # print("add noise =", noise)
             obs += noise
 
         reward = self.cal_reward(obs, _action)
